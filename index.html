@@ -61,6 +61,8 @@
         📥 رفع ملف Excel
         <input type="file" accept=".xlsx,.xls" id="fileInput" class="hidden"/>
       </label>
+      <button id="linkBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl">🔗 ربط الملف للتحديث التلقائي</button>
+      <span id="syncStatus" class="text-xs font-bold text-slate-500 self-center"></span>
       <button id="resetBtn" class="bg-slate-100 hover:bg-slate-200 text-sm font-bold px-3 py-2.5 rounded-xl">حذف البيانات المحفوظة</button>
       <button onclick="window.print()" class="bg-sky-50 text-sky-700 border border-sky-200 text-sm font-bold px-3 py-2.5 rounded-xl">🖨️ طباعة الشاشة</button>
       <button onclick="printMonthly()" class="bg-emerald-600 text-white text-sm font-bold px-3 py-2.5 rounded-xl">📑 تقرير شهري رسمي</button>
@@ -248,7 +250,7 @@ function parseRow(r, idx) {
     id: Number(r['رقم المهمة']) || idx + 1,
     task: String(r['المهمة'] ?? '').trim(),
     staff, rawDept,
-    unified: String(r['القسم الموحد'] ?? '').trim() || S.deptMap[rawDept] || 'غير مصنف',
+    unified: S.deptMap[rawDept] || String(r['القسم الموحد'] ?? '').trim() || 'غير مصنف',
     due, done,
     status: String(r['الحالة'] ?? 'لم تبدأ').trim() || 'لم تبدأ',
     patients,
@@ -651,6 +653,43 @@ function printMonthly() {
   window.print();
 }
 
+// ===================== LIVE SYNC (Chrome / Edge on desktop) =====================
+let fileHandle = null, lastMod = 0, timer = null;
+const setStatus = t => { $('syncStatus').textContent = t; };
+async function syncNow() {
+  if (!fileHandle) return;
+  try {
+    const f = await fileHandle.getFile();
+    if (f.lastModified === lastMod) return; // no change since last read
+    lastMod = f.lastModified;
+    handleFile(f);
+    setStatus('متزامن • ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }));
+  } catch (e) {
+    setStatus('تعذّر قراءة الملف، أعد الربط');
+  }
+}
+function setupSync() {
+  if (!('showOpenFilePicker' in window)) {
+    $('linkBtn').disabled = true;
+    $('linkBtn').classList.add('opacity-50');
+    setStatus('التحديث التلقائي يعمل في Chrome أو Edge على الكمبيوتر فقط، ويمكنك الرفع يدوياً من الزر الرئيسي');
+    return;
+  }
+  $('linkBtn').onclick = async () => {
+    try {
+      [fileHandle] = await window.showOpenFilePicker({
+        types: [{ description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }]
+      });
+      lastMod = 0;
+      await syncNow();
+      clearInterval(timer);
+      timer = setInterval(syncNow, 30000); // فحص كل 30 ثانية
+      window.onfocus = syncNow;            // وفحص عند العودة للصفحة
+      setStatus('مرتبط بالملف ويتحدث تلقائياً');
+    } catch (e) { /* أُلغي الاختيار */ }
+  };
+}
+
 // ===================== INIT =====================
 document.addEventListener('DOMContentLoaded', () => {
   load();
@@ -659,6 +698,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderQR(url);
   bind();
   renderAll();
+  setupSync();
 });
 </script>
 </body>
