@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>لوحة مؤشرات إدارة المعلومات الصحية – مستشفى محايل العام</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<style>
+  body{font-family:'Cairo',sans-serif;background:#f1f5f9;color:#0f172a}
+  .nav-active{background:linear-gradient(90deg,#0096d6,#00b4f0);color:#fff}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1.25rem;box-shadow:0 2px 12px rgba(15,41,66,.06)}
+  .sidebar{background:linear-gradient(180deg,#071728,#13385a)}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th{background:#f8fafc;color:#334155;font-weight:800;padding:.6rem;text-align:center;white-space:nowrap;cursor:pointer}
+  td{padding:.6rem;text-align:center;border-top:1px solid #f1f5f9}
+  .l{text-align:right!important}
+  .wrap{overflow-x:auto}
+  @media print{.no-print,aside,main{display:none!important}#printArea{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="sidebar text-white w-72 fixed lg:sticky top-0 right-0 h-screen z-50 translate-x-full lg:translate-x-0 transition-transform flex flex-col no-print overflow-y-auto">
+  <div class="p-5 border-b border-white/10">
+    <h2 class="font-black text-lg">مستشفى محايل العام</h2>
+    <p class="text-xs text-sky-300 mt-1">التجمع الصحي بعسير • إدارة المعلومات الصحية</p>
+    <div class="mt-3 bg-white/5 rounded-xl px-3 py-2 border border-white/10"><p class="text-[11px] text-slate-300">مدير المستشفى</p><p class="text-sm font-black text-amber-300">د. أحمد معدي آل غنية</p></div>
+  </div>
+  <nav class="p-3 space-y-1 flex-1" id="nav">
+    <button data-tab="director" class="nav-btn nav-active w-full text-right px-4 py-3 rounded-xl font-bold text-sm">🏛️ مكتب المدير</button>
+    <button data-tab="overview" class="nav-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm hover:bg-white/10">📊 لوحة المؤشرات</button>
+    <button data-tab="compare" class="nav-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm hover:bg-white/10">⚖️ المقارنات</button>
+    <button data-tab="staff" class="nav-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm hover:bg-white/10">👥 أداء الموظفين</button>
+    <button data-tab="daily" class="nav-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm hover:bg-white/10">📄 التقرير اليومي والشهري</button>
+    <button data-tab="dept" class="nav-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm hover:bg-white/10">🏥 الأقسام وتدقيق الجودة</button>
+    <button data-tab="records" class="nav-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm hover:bg-white/10">🗂️ سجل المهام</button>
+    <button data-tab="qr" class="nav-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm hover:bg-white/10">📱 الباركود</button>
+  </nav>
+  <div class="p-4 border-t border-white/10 text-xs space-y-1.5 bg-black/20">
+    <div class="flex justify-between"><span class="text-slate-400">مصدر البيانات</span><span id="srcName" class="text-emerald-300 font-bold truncate max-w-[150px]">لا يوجد</span></div>
+    <div class="flex justify-between"><span class="text-slate-400">المستهدف للمهمة</span><span id="targetBadge" class="text-sky-300 font-bold">35 مريض</span></div>
+  </div>
+</aside>
+
+<main class="flex-1 min-w-0 p-4 md:p-8 space-y-6">
+
+  <!-- Header -->
+  <header class="card flex flex-col xl:flex-row xl:items-center justify-between gap-4 no-print">
+    <div>
+      <p class="text-xs font-bold text-slate-500">مستشفى محايل العام • إدارة المعلومات الصحية</p>
+      <h1 id="pageTitle" class="text-xl md:text-2xl font-black mt-1">مكتب المدير</h1>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="menuBtn" class="lg:hidden bg-slate-100 px-3 py-2 rounded-xl text-sm font-bold">☰ القائمة</button>
+      <label class="cursor-pointer bg-[#0f2942] text-white text-sm font-bold px-4 py-2.5 rounded-xl">
+        📥 رفع ملف Excel
+        <input type="file" accept=".xlsx,.xls" id="fileInput" class="hidden"/>
+      </label>
+      <button id="resetBtn" class="bg-slate-100 hover:bg-slate-200 text-sm font-bold px-3 py-2.5 rounded-xl">حذف البيانات المحفوظة</button>
+      <button onclick="window.print()" class="bg-sky-50 text-sky-700 border border-sky-200 text-sm font-bold px-3 py-2.5 rounded-xl">🖨️ طباعة الشاشة</button>
+      <button onclick="printMonthly()" class="bg-emerald-600 text-white text-sm font-bold px-3 py-2.5 rounded-xl">📑 تقرير شهري رسمي</button>
+    </div>
+  </header>
+
+  <!-- Empty state -->
+  <div id="emptyState" class="card text-center py-10 hidden">
+    <p class="text-lg font-black">ارفع ملف Excel للبدء</p>
+    <p class="text-sm text-slate-500 mt-2">يجب أن يحتوي الملف على شيت «سجل المهام» بالأعمدة المعتمدة، واختيارياً شيت «تصنيف الأقسام» وشيت «إعدادات».</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="card flex flex-wrap items-center gap-3 no-print !py-3">
+    <span class="text-xs font-black">🔍 تصفية:</span>
+    <select id="f-dept" class="filter border rounded-xl px-3 py-2 text-xs font-bold"></select>
+    <select id="f-staff" class="filter border rounded-xl px-3 py-2 text-xs font-bold"></select>
+    <select id="f-status" class="filter border rounded-xl px-3 py-2 text-xs font-bold"></select>
+    <select id="f-month" class="filter border rounded-xl px-3 py-2 text-xs font-bold"></select>
+    <label class="text-xs font-bold">من <input type="date" id="f-from" class="filter border rounded-xl px-2 py-1.5 text-xs"/></label>
+    <label class="text-xs font-bold">إلى <input type="date" id="f-to" class="filter border rounded-xl px-2 py-1.5 text-xs"/></label>
+    <button id="clearBtn" class="text-xs font-bold text-sky-700 mr-auto px-2">إعادة ضبط</button>
+  </div>
+
+  <!-- 01 Director -->
+  <section id="v-director" class="view space-y-6">
+    <div class="rounded-3xl p-6 text-white bg-gradient-to-l from-[#071728] to-[#17426b]">
+      <p class="text-xs text-sky-300 font-bold">المكتب التنفيذي</p>
+      <h2 class="text-2xl font-black mt-1">د. أحمد معدي آل غنية</h2>
+      <p class="text-sm text-sky-200">مدير مستشفى محايل العام • التجمع الصحي بعسير</p>
+    </div>
+    <div id="dirCards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card lg:col-span-2 space-y-3">
+        <div class="flex justify-between items-center"><h3 class="font-black">توصيات اتخاذ القرار</h3><span class="text-xs bg-sky-50 text-sky-700 font-bold px-3 py-1 rounded-full">تُولَّد من البيانات</span></div>
+        <div id="dirRecs" class="space-y-3"></div>
+      </div>
+      <div class="card flex flex-col items-center justify-center text-center space-y-2">
+        <h3 class="font-black">مؤشر الكفاءة العام</h3>
+        <div id="dirGauge"></div>
+      </div>
+    </div>
+    <div class="card wrap">
+      <h3 class="font-black mb-3">ملخص الأداء حسب القسم الموحد</h3>
+      <table><thead><tr><th class="l">القسم</th><th>المرضى</th><th>المهام</th><th>المراجعة</th><th>الالتزام بالموعد</th><th>الكفاءة</th></tr></thead><tbody id="dirDepts"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 02 Overview -->
+  <section id="v-overview" class="view hidden space-y-6">
+    <div id="kpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card"><h3 class="font-black mb-3">المرضى والمهام حسب القسم</h3><div class="h-72"><canvas id="cDept"></canvas></div></div>
+      <div class="card"><h3 class="font-black mb-3">إنتاجية الموظفين</h3><div class="h-72"><canvas id="cStaff"></canvas></div></div>
+      <div class="card"><h3 class="font-black mb-3">حالة المهام</h3><div class="h-64"><canvas id="cStatus"></canvas></div></div>
+      <div class="card lg:col-span-2"><h3 class="font-black mb-3">المهام والمرضى حسب تاريخ الاستحقاق</h3><div class="h-64"><canvas id="cTime"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- 03 Compare -->
+  <section id="v-compare" class="view hidden space-y-6">
+    <div class="card space-y-4">
+      <div class="flex flex-wrap gap-2 items-center">
+        <select id="cmpMode" class="border rounded-xl px-3 py-2 text-xs font-bold">
+          <option value="staff">مقارنة موظفين</option><option value="dept">مقارنة أقسام</option>
+        </select>
+        <select id="cmpA" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
+        <span class="font-black text-slate-400">VS</span>
+        <select id="cmpB" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
+      </div>
+      <div id="cmpOut" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card space-y-3"><h3 class="font-black">متابعة الأطباء وملاحظات الملفات</h3><div id="docNotes" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="card"><h3 class="font-black mb-3">توزيع أحمال العمل (المرضى)</h3><div class="h-72"><canvas id="cLoad"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- 04 Staff -->
+  <section id="v-staff" class="view hidden space-y-6">
+    <div id="staffCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    <div class="card wrap">
+      <h3 class="font-black mb-3">بطاقة الأداء التفصيلية</h3>
+      <table><thead><tr><th class="l">الموظف</th><th>المهام</th><th>المسلّمة</th><th>المراجعة</th><th>متوسط التأخير</th><th>في الموعد</th><th>المرضى</th><th>الكفاءة</th></tr></thead><tbody id="staffTbl"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 05 Daily / Monthly -->
+  <section id="v-daily" class="view hidden space-y-6">
+    <div id="monthCards" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    <div class="card wrap">
+      <h3 class="font-black mb-3">التقرير اليومي</h3>
+      <table><thead><tr><th>التاريخ</th><th>المهام</th><th>المنجزة</th><th>المسلّمة</th><th>المتأخرة</th><th>المرضى</th><th class="l">الأقسام</th></tr></thead><tbody id="dailyTbl"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 06 Departments -->
+  <section id="v-dept" class="view hidden space-y-6">
+    <div class="card wrap">
+      <h3 class="font-black mb-3">مؤشرات الأقسام الموحدة</h3>
+      <table><thead><tr><th class="l">القسم</th><th>المهام</th><th>المسلّمة</th><th>المراجعة</th><th>متوسط الإنجاز</th><th>متوسط التأخير</th><th>في الموعد</th><th>المرضى</th></tr></thead><tbody id="deptTbl"></tbody></table>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card"><h3 class="font-black mb-3">الأجنحة كما في السجل</h3><div id="rawDepts" class="space-y-2"></div></div>
+      <div class="card"><h3 class="font-black mb-3 text-amber-700">تنبيهات التدقيق</h3><div id="audit" class="space-y-2 text-sm"></div></div>
+    </div>
+  </section>
+
+  <!-- 07 Records -->
+  <section id="v-records" class="view hidden space-y-4">
+    <div class="card space-y-3">
+      <div class="flex flex-col md:flex-row justify-between gap-3">
+        <input id="search" type="text" placeholder="ابحث برقم المهمة أو الموظف أو القسم أو الطبيب..." class="border rounded-xl px-3 py-2 text-sm w-full md:w-96"/>
+        <button id="exportBtn" class="bg-emerald-600 text-white text-sm font-bold px-4 py-2 rounded-xl">📤 تصدير Excel</button>
+      </div>
+      <div class="wrap">
+        <table><thead><tr>
+          <th data-k="id">#</th><th data-k="task" class="l">المهمة</th><th data-k="staff" class="l">الموظف</th><th data-k="rawDept" class="l">القسم (السجل)</th><th data-k="unified">القسم الموحد</th><th data-k="due">الاستحقاق</th><th data-k="status">الحالة</th><th data-k="patients">المرضى</th><th data-k="delay">التأخير</th><th class="l">ملاحظات</th>
+        </tr></thead><tbody id="recTbl"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 QR -->
+  <section id="v-qr" class="view hidden">
+    <div class="card max-w-md mx-auto text-center space-y-4">
+      <h3 class="font-black text-lg">امسح الباركود لفتح اللوحة</h3>
+      <div id="qrBox" class="flex justify-center p-4 bg-white border-2 border-dashed border-sky-300 rounded-2xl"></div>
+      <input id="qrUrl" dir="ltr" class="w-full border rounded-xl px-3 py-2 text-xs font-mono"/>
+      <div class="grid grid-cols-3 gap-2">
+        <button id="qrUpd" class="bg-[#0f2942] text-white text-xs font-bold py-2 rounded-xl">تحديث</button>
+        <button id="qrDl" class="bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">تحميل PNG</button>
+        <button id="qrCopy" class="bg-slate-100 text-xs font-bold py-2 rounded-xl">نسخ الرابط</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="printArea" class="hidden"></div>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+    <div class="bg-[#0f2942] text-white px-6 py-4 flex justify-between"><h3 id="mTitle" class="font-black"></h3><button id="mClose" class="text-xl">✕</button></div>
+    <div id="mBody" class="p-5 overflow-y-auto space-y-2 text-sm"></div>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+const KEY = 'him_dashboard_v2';
+const S = { rows: [], deptMap: {}, target: 35, source: '' };
+let charts = {}, sortKey = 'id', sortDir = 1;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (n, d) => d ? Math.round(n / d * 1000) / 10 : 0;
+const fmt = (n, dp = 1) => Number(n || 0).toFixed(dp);
+const DONE = 'مكتملة';
+const TARGET = { rev: 90, dlv: 90, ot: 90 }; // المستهدفات بالنسبة المئوية
+const TITLES = { director:'مكتب المدير', overview:'لوحة المؤشرات التحليلية', compare:'المقارنات واستخراج النتائج', staff:'أداء الموظفين', daily:'التقرير اليومي والشهري', dept:'الأقسام وتدقيق الجودة', records:'سجل المهام التفصيلي', qr:'رمز الوصول السريع' };
+
+// ===================== DATA =====================
+function toISO(v) {
+  if (v === '' || v == null) return '';
+  if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return ''; // invalid dates are flagged as empty instead of guessed
+}
+const flag = (v, fallback) => (v === undefined || v === '') ? fallback : Number(v) ? 1 : 0;
+const yes = v => ['تم','نعم','1','مكتمل'].includes(String(v ?? '').trim());
+
+function parseRow(r, idx) {
+  const staff = String(r['الموظف المسؤول'] ?? '').trim();
+  if (!staff) return null;
+  const rawDept = String(r['القسم / الجناح (كما في السجل)'] ?? '').trim();
+  const due = toISO(r['تاريخ الاستحقاق']), done = toISO(r['تاريخ الإكمال']);
+  const patients = Number(r['عدد المرضى']) || 0;
+  const delay = (due && done) ? Math.max(0, Math.round((new Date(done) - new Date(due)) / 864e5)) : 0;
+  const explicitDelay = Number(r['أيام التأخير']);
+  return {
+    id: Number(r['رقم المهمة']) || idx + 1,
+    task: String(r['المهمة'] ?? '').trim(),
+    staff, rawDept,
+    unified: String(r['القسم الموحد'] ?? '').trim() || S.deptMap[rawDept] || 'غير مصنف',
+    due, done,
+    status: String(r['الحالة'] ?? 'لم تبدأ').trim() || 'لم تبدأ',
+    patients,
+    delivered: flag(r['مسلّم (1/0)'], yes(r['تسليم الملف']) ? 1 : 0),
+    fileComplete: flag(r['مكتمل (1/0)'], yes(r['اكتمال الملف']) ? 1 : 0),
+    reviewed: flag(r['مراجعة (1/0)'], yes(r['تمت المراجعة']) ? 1 : 0),
+    delay: Number.isFinite(explicitDelay) && r['أيام التأخير'] !== '' ? explicitDelay : delay,
+    onTime: 0,
+    progress: patients / S.target,
+    notes: String(r['ملاحظات'] ?? '').trim()
+  };
+}
+
+function ingest(rows) {
+  rows.forEach(r => { r.onTime = r.delay <= 0 ? 1 : 0; });
+  return rows;
+}
+
+function handleFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
+      if (wb.Sheets['إعدادات']) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['إعدادات'], { header: 1 });
+        const t = Number(rows[1]?.[1]); if (t > 0) S.target = t;
+      }
+      if (wb.Sheets['تصنيف الأقسام']) {
+        const m = {};
+        XLSX.utils.sheet_to_json(wb.Sheets['تصنيف الأقسام']).forEach(r => {
+          const raw = String(r['القسم كما يُكتب في السجل'] ?? '').trim();
+          const uni = String(r['القسم الموحد'] ?? '').trim();
+          if (raw && uni) m[raw] = uni;
+        });
+        if (Object.keys(m).length) S.deptMap = m;
+      }
+      const sheet = wb.Sheets['سجل المهام'] || wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+      const parsed = raw.map(parseRow).filter(Boolean);
+      if (!parsed.length) return toast('لم يتم العثور على مهام صالحة في الملف', false);
+      S.rows = ingest(parsed.map((r, i) => r));
+      S.source = file.name;
+      save();
+      refreshAll();
+      const skipped = raw.length - parsed.length;
+      toast(`تم تحديث اللوحة: ${parsed.length} مهمة${skipped ? ` (تم تجاهل ${skipped} صف فارغ)` : ''}`);
+    } catch (err) {
+      console.error(err);
+      toast('تعذّر قراءة الملف. تأكد أنه ملف Excel صالح', false);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ }
+}
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && Array.isArray(saved.rows)) Object.assign(S, saved);
+  } catch (e) {}
+}
+
+// ===================== CALCULATIONS =====================
+const group = (items, fn) => items.reduce((m, r) => { const k = fn(r); (m[k] = m[k] || []).push(r); return m; }, {});
+function agg(it) {
+  const n = it.length, sum = k => it.reduce((a, r) => a + (+r[k] || 0), 0);
+  const del = sum('delivered'), rev = sum('reviewed'), ot = sum('onTime');
+  return {
+    n, patients: sum('patients'), delivered: del, reviewed: rev, onTime: ot,
+    notStarted: it.filter(r => r.status !== DONE).length,
+    delayed: it.filter(r => r.delay > 0).length,
+    delayAvg: n ? sum('delay') / n : 0,
+    progress: n ? sum('progress') / n : 0,
+    eff: n ? Math.round((del / n * .35 + rev / n * .45 + ot / n * .2) * 100) : 0,
+    dlvPct: pct(del, n), revPct: pct(rev, n), otPct: pct(ot, n),
+    incomplete: it.filter(r => !r.fileComplete).length
+  };
+}
+const filtered = () => {
+  const f = { d: $('f-dept').value, s: $('f-staff').value, st: $('f-status').value, m: $('f-month').value };
+  return S.rows.filter(r => (f.d === 'ALL' || r.unified === f.d) && (f.s === 'ALL' || r.staff === f.s) &&
+    (f.st === 'ALL' || r.status === f.st) && (f.m === 'ALL' || r.due.startsWith(f.m)) &&
+    (!$('f-from').value || r.due >= $('f-from').value) && (!$('f-to').value || r.due <= $('f-to').value));
+};
+const monthLabel = ym => ym ? new Date(ym + '-01').toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' }) : 'غير محدد';
+
+function chart(id, cfg) {
+  if (typeof Chart === 'undefined') return;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart($(id), cfg);
+}
+const card = (label, val, sub, accent) => `<div class="card border-r-4 ${accent}"><p class="text-xs font-bold text-slate-500">${esc(label)}</p><p class="text-3xl font-black my-2">${esc(val)}</p><p class="text-xs font-semibold text-slate-500">${esc(sub)}</p></div>`;
+const empty = msg => `<p class="text-sm text-slate-500 col-span-full">${msg}</p>`;
+
+// ===================== RENDER =====================
+function renderDirector(d) {
+  const a = agg(d);
+  $('dirCards').innerHTML = [
+    card('إجمالي المرضى المشمولين', a.patients, `عبر ${a.n} مهمة`, 'border-[#0f2942]'),
+    card('نسبة المراجعة', a.revPct + '%', `${a.reviewed} مهمة مراجعة`, 'border-emerald-500'),
+    card('نسبة التسليم', a.dlvPct + '%', `${a.delivered} من ${a.n} مسلّمة`, 'border-sky-500'),
+    card('تحتاج متابعة', a.notStarted + a.delayed, `${a.notStarted} لم تبدأ • ${a.delayed} متأخرة`, 'border-amber-500')
+  ].join('');
+
+  const tone = a.eff >= 80 ? 'text-emerald-600' : a.eff >= 65 ? 'text-sky-600' : 'text-amber-600';
+  const label = a.eff >= 80 ? 'أداء متميز' : a.eff >= 65 ? 'أداء جيد مع فرص تحسين' : 'يتطلب متابعة وتوجيه';
+  $('dirGauge').innerHTML = `<p class="text-5xl font-black ${tone}">${a.eff}%</p><p class="font-bold mt-1">${label}</p><p class="text-[11px] text-slate-400 mt-1">التسليم 35% • المراجعة 45% • الالتزام بالوقت 20%</p>`;
+
+  const recs = [];
+  if (a.n && a.revPct < TARGET.rev) recs.push(['warn', 'نسبة المراجعة دون المستهدف', `المراجعة ${a.revPct}% مقابل مستهدف ${TARGET.rev}%.`]);
+  if (a.n && a.dlvPct < TARGET.dlv) recs.push(['warn', 'نسبة التسليم دون المستهدف', `التسليم ${a.dlvPct}% مقابل مستهدف ${TARGET.dlv}%.`]);
+  if (a.n && a.otPct < TARGET.ot) recs.push(['info', 'الالتزام بالموعد دون المستهدف', `الالتزام بالموعد ${a.otPct}% مقابل مستهدف ${TARGET.ot}%.`]);
+  if (a.incomplete) recs.push(['warn', 'استكمال نواقص توثيق الأطباء', `${a.incomplete} مهمة ملفها غير مكتمل. يُوجَّه رؤساء الأقسام لمتابعة الأطباء المعالجين.`]);
+  const pendingBy = Object.entries(group(d.filter(r => r.status !== DONE), r => r.staff)).sort((x, y) => y[1].length - x[1].length)[0];
+  if (pendingBy) recs.push(['info', 'مهام لم تبدأ', `${a.notStarted} مهمة لم تبدأ، وأكثرها عند ${pendingBy[0]} (${pendingBy[1].length} مهمة). يُنصح بجدولتها فوراً.`]);
+  if (a.delayed) recs.push(['warn', 'تأخيرات في التسليم', `${a.delayed} مهمة تجاوزت موعد الاستحقاق بمتوسط ${fmt(agg(d.filter(r => r.delay > 0)).delayAvg)} يوم.`]);
+  const staffRank = Object.entries(group(d, r => r.staff)).map(([k, v]) => [k, agg(v)]).sort((x, y) => y[1].eff - x[1].eff);
+  if (staffRank[0] && staffRank[0][1].eff >= 90) recs.push(['good', 'تميّز في الأداء', `${staffRank[0][0]} حقق كفاءة ${staffRank[0][1].eff}%، ويُنصح بالإشادة.`]);
+  const deptRows = Object.entries(group(d, r => r.unified)).map(([k, v]) => [k, v, agg(v)]).sort((x, y) => y[2].patients - x[2].patients);
+  const weakest = [...deptRows].sort((x, y) => x[2].eff - y[2].eff)[0];
+  if (weakest && weakest[2].eff < 60) recs.push(['warn', `قسم يحتاج تدخلاً: ${weakest[0]}`, `كفاءة القسم ${weakest[2].eff}%. يُنصح بمراجعة توزيع المهام فيه.`]);
+  const tones = { warn: 'bg-amber-50 border-amber-200 text-amber-900', info: 'bg-sky-50 border-sky-200 text-sky-900', good: 'bg-emerald-50 border-emerald-200 text-emerald-900' };
+  $('dirRecs').innerHTML = recs.length
+    ? recs.map(([t, h, p]) => `<div class="p-3.5 rounded-xl border text-sm ${tones[t]}"><p class="font-black">${esc(h)}</p><p class="mt-1">${esc(p)}</p></div>`).join('')
+    : empty('لا توجد توصيات في النطاق الحالي.');
+
+  $('dirDepts').innerHTML = deptRows.map(([name, , s]) => `<tr><td class="l font-black">${esc(name)}</td><td class="font-black">${s.patients}</td><td>${s.n}</td><td class="text-emerald-700 font-bold">${s.revPct}%</td><td>${s.otPct}%</td><td class="font-black">${s.eff}%</td></tr>`).join('')
+    || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+}
+
+function renderOverview(d) {
+  const a = agg(d);
+  $('kpis').innerHTML = [
+    card('إجمالي المهام', a.n, `${a.n - a.notStarted} منجزة • ${a.notStarted} لم تبدأ`, 'border-[#0f2942]'),
+    card('المهام المسلّمة', a.delivered, `${a.dlvPct}% من الإجمالي`, 'border-sky-500'),
+    card('نسبة المراجعة', a.revPct + '%', `${a.reviewed} مهمة تمت مراجعتها`, 'border-emerald-500'),
+    card('إجمالي المرضى', a.patients, `متوسط ${a.n ? fmt(a.patients / a.n) : 0} لكل مهمة`, 'border-indigo-500'),
+    card('متوسط الإنجاز', fmt(a.progress * 100) + '%', `المستهدف ${S.target} مريض/مهمة`, 'border-cyan-500'),
+    card('الالتزام بالموعد', a.otPct + '%', `متوسط التأخير ${fmt(a.delayAvg, 2)} يوم`, 'border-teal-500'),
+    card('المهام المنجزة', a.n - a.notStarted, `${pct(a.n - a.notStarted, a.n)}% من الإجمالي`, 'border-blue-600'),
+    card('ملفات غير مكتملة', a.incomplete, 'تحتاج استكمال توثيق', 'border-amber-500')
+  ].join('');
+
+  const byDept = group(d, r => r.unified), dk = Object.keys(byDept);
+  chart('cDept', { type: 'bar', data: { labels: dk, datasets: [
+    { label: 'المرضى', data: dk.map(k => agg(byDept[k]).patients), backgroundColor: '#0f2942' },
+    { label: 'المهام', data: dk.map(k => byDept[k].length), backgroundColor: '#00a8e8' }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } } });
+
+  const byStaff = group(d, r => r.staff), sk = Object.keys(byStaff);
+  chart('cStaff', { type: 'bar', data: { labels: sk, datasets: [
+    { label: 'المسندة', data: sk.map(k => byStaff[k].length), backgroundColor: '#0f2942' },
+    { label: 'المسلّمة', data: sk.map(k => agg(byStaff[k]).delivered), backgroundColor: '#00a8e8' },
+    { label: 'المراجَعة', data: sk.map(k => agg(byStaff[k]).reviewed), backgroundColor: '#10b981' }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+
+  chart('cStatus', { type: 'doughnut', data: { labels: ['مكتملة', 'لم تبدأ'], datasets: [{ data: [a.n - a.notStarted, a.notStarted], backgroundColor: ['#10b981', '#cbd5e1'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+
+  const byDate = group(d, r => r.due || 'غير محدد'), tk = Object.keys(byDate).sort();
+  chart('cTime', { type: 'line', data: { labels: tk, datasets: [
+    { label: 'المرضى', data: tk.map(k => agg(byDate[k]).patients), borderColor: '#00a8e8', backgroundColor: 'rgba(0,168,232,.12)', fill: true, tension: .3 },
+    { label: 'المهام', data: tk.map(k => byDate[k].length), borderColor: '#0f2942', borderDash: [5, 5], tension: .3 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } } });
+}
+
+function renderCompare(d) {
+  const mode = $('cmpMode').value;
+  const pool = mode === 'staff' ? S.rows : S.rows;
+  const keyFn = mode === 'staff' ? r => r.staff : r => r.unified;
+  const options = [...new Set(pool.map(keyFn))].sort();
+  ['cmpA', 'cmpB'].forEach((id, i) => {
+    const s = $(id), prev = s.value;
+    s.innerHTML = options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+    s.value = options.includes(prev) ? prev : options[i] || '';
+  });
+  const box = (name, color) => {
+    const items = S.rows.filter(r => keyFn(r) === name), a = agg(items);
+    return `<div class="p-5 rounded-2xl bg-slate-50 border space-y-3"><div class="flex justify-between items-center"><h4 class="font-black">${esc(name || '—')}</h4><span class="text-xs font-black px-3 py-1 rounded-full ${color}">كفاءة ${a.eff}%</span></div>
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="bg-white p-3 rounded-xl"><span class="text-slate-400 block">المهام</span><b class="text-lg">${a.n}</b></div>
+        <div class="bg-white p-3 rounded-xl"><span class="text-slate-400 block">المراجَعة</span><b class="text-lg text-emerald-700">${a.reviewed}</b></div>
+        <div class="bg-white p-3 rounded-xl"><span class="text-slate-400 block">المرضى</span><b class="text-lg text-sky-700">${a.patients}</b></div></div>
+      <div class="text-xs flex justify-between"><span>نسبة التسليم: <b>${a.dlvPct}%</b></span><span>متوسط المرضى: <b>${a.n ? fmt(a.patients / a.n) : 0}</b></span></div></div>`;
+  };
+  $('cmpOut').innerHTML = box($('cmpA').value, 'bg-sky-100 text-sky-800') + box($('cmpB').value, 'bg-indigo-100 text-indigo-800');
+
+  const notes = d.filter(r => r.notes && r.notes !== 'لم تتم المراجعة');
+  $('docNotes').innerHTML = notes.length ? notes.map(r => `<div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs space-y-1">
+    <div class="flex justify-between font-black text-sky-950"><span>مهمة #${esc(r.id)} • ${esc(r.rawDept)}</span><span>${esc(r.staff)}</span></div>
+    <p class="font-bold">${esc(r.notes)}</p><p class="text-slate-500">${esc(r.due)} • ${r.patients} مريض</p></div>`).join('')
+    : '<p class="text-sm text-slate-500">لا توجد ملاحظات أطباء في النطاق الحالي.</p>';
+
+  const load = {}; d.forEach(r => load[r.staff] = (load[r.staff] || 0) + r.patients);
+  chart('cLoad', { type: 'pie', data: { labels: Object.keys(load), datasets: [{ data: Object.values(load), backgroundColor: ['#0f2942','#00a8e8','#10b981','#f59e0b','#6366f1','#ec4899'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+}
+
+function renderStaff(d) {
+  const groups = Object.entries(group(d, r => r.staff)).sort((x, y) => y[1].length - x[1].length);
+  $('staffCards').innerHTML = groups.map(([name, items]) => {
+    const a = agg(items);
+    const bar = (label, val, pctv, color) => `<div><div class="flex justify-between text-xs font-bold mb-1"><span class="text-slate-600">${label} (${val}/${a.n})</span><span>${pctv}%</span></div>
+      <div class="w-full bg-slate-100 h-2 rounded-full"><div class="${color} h-2 rounded-full" style="width:${pctv}%"></div></div></div>`;
+    return `<div class="card space-y-3">
+      <div class="flex justify-between items-center"><div><h4 class="font-black">${esc(name)}</h4><p class="text-xs text-slate-500">${a.n} مهام • ${a.patients} مريض • كفاءة ${a.eff}%</p></div>
+      <button data-staff="${esc(name)}" class="open-staff text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-lg">المهام</button></div>
+      ${bar('التسليم', a.delivered, a.dlvPct, 'bg-sky-500')}${bar('المراجعة', a.reviewed, a.revPct, 'bg-emerald-500')}</div>`;
+  }).join('') || empty('لا توجد بيانات.');
+
+  $('staffTbl').innerHTML = groups.map(([name, items]) => {
+    const a = agg(items);
+    return `<tr><td class="l font-black">${esc(name)}</td><td>${a.n}</td><td class="text-sky-700">${a.delivered}</td><td class="text-emerald-700">${a.reviewed}</td><td>${fmt(a.delayAvg, 2)}</td><td>${a.otPct}%</td><td class="font-black">${a.patients}</td><td class="font-black">${a.eff}%</td></tr>`;
+  }).join('');
+}
+
+function renderDaily(d) {
+  const months = Object.entries(group(d, r => r.due.slice(0, 7) || 'غير محدد')).sort((x, y) => x[0].localeCompare(y[0]));
+  $('monthCards').innerHTML = months.map(([m, items]) => {
+    const a = agg(items);
+    return `<div class="card space-y-3"><div class="flex justify-between"><h4 class="font-black text-[#0f2942]">${monthLabel(m)}</h4><span class="text-xs bg-sky-50 text-sky-700 font-bold px-3 py-1 rounded-full">${a.n} مهام</span></div>
+      <div class="grid grid-cols-3 gap-3 text-center"><div class="bg-slate-50 p-3 rounded-xl"><span class="block text-xs text-slate-500">المرضى</span><b class="text-xl">${a.patients}</b></div>
+      <div class="bg-emerald-50 p-3 rounded-xl"><span class="block text-xs text-emerald-700">منجزة</span><b class="text-xl text-emerald-800">${a.n - a.notStarted}</b></div>
+      <div class="bg-amber-50 p-3 rounded-xl"><span class="block text-xs text-amber-700">متأخرة</span><b class="text-xl text-amber-800">${a.delayed}</b></div></div></div>`;
+  }).join('') || empty('لا توجد بيانات.');
+
+  const days = Object.entries(group(d, r => r.due || 'غير محدد')).sort((x, y) => x[0].localeCompare(y[0]));
+  $('dailyTbl').innerHTML = days.map(([date, items]) => {
+    const a = agg(items);
+    return `<tr><td class="font-black" dir="ltr">${esc(date)}</td><td>${a.n}</td><td class="text-emerald-700">${a.n - a.notStarted}</td><td class="text-sky-700">${a.delivered}</td><td class="${a.delayed ? 'text-rose-600 font-bold' : ''}">${a.delayed}</td><td class="font-black">${a.patients}</td><td class="l text-xs">${esc([...new Set(items.map(r => r.unified))].join('، '))}</td></tr>`;
+  }).join('') || `<tr><td colspan="7">لا توجد بيانات</td></tr>`;
+}
+
+function renderDepartments(d) {
+  const depts = [...new Set([...Object.keys(group(d, r => r.unified)), ...Object.values(S.deptMap)])];
+  const byDept = group(d, r => r.unified);
+  $('deptTbl').innerHTML = Object.keys(byDept).sort().map(k => {
+    const a = agg(byDept[k]);
+    return `<tr><td class="l font-black">${esc(k)}</td><td>${a.n}</td><td>${a.delivered}</td><td>${a.reviewed}</td><td>${fmt(a.progress * 100)}%</td><td>${fmt(a.delayAvg, 2)}</td><td>${a.otPct}%</td><td class="font-black">${a.patients}</td></tr>`;
+  }).join('') || `<tr><td colspan="8">لا توجد بيانات</td></tr>`;
+
+  const raw = group(d, r => r.rawDept);
+  $('rawDepts').innerHTML = Object.entries(raw).sort((x, y) => agg(y[1]).patients - agg(x[1]).patients).map(([k, items]) => `
+    <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border text-sm"><div><b>${esc(k)}</b> <span class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full mr-2">${esc(items[0].unified)}</span></div>
+    <span class="font-bold">${agg(items).patients} مريض <span class="text-slate-400 font-normal">(${items.length} مهام)</span></span></div>`).join('') || empty('لا توجد بيانات.');
+
+  const alerts = [];
+  d.filter(r => r.delay > 0).forEach(r => alerts.push(['rose', `تأخير ${r.delay} يوم`, `مهمة #${r.id} (${r.task}) – ${r.staff} – الاستحقاق ${r.due} والإكمال ${r.done}`]));
+  d.filter(r => r.status !== DONE && r.patients > 0).forEach(r => alerts.push(['amber', 'تناقض في البيانات', `مهمة #${r.id} حالتها "${r.status}" وبها ${r.patients} مريض`]));
+  d.filter(r => !r.due).forEach(r => alerts.push(['amber', 'تاريخ غير صالح', `مهمة #${r.id} بدون تاريخ استحقاق صحيح`]));
+  const conflict = d.filter(r => r.status === DONE && !r.fileComplete);
+  if (conflict.length) alerts.push(['amber', 'تعارض الحالة مع اكتمال الملف', `${conflict.length} مهمة حالتها "مكتملة" بينما ملفها غير مكتمل. يُنصح بتحديد تعريف موحد للإنجاز.`]);
+  const at = { rose: 'bg-rose-50 border-rose-200 text-rose-900', amber: 'bg-amber-50 border-amber-200 text-amber-900' };
+  $('audit').innerHTML = alerts.map(([c, h, p]) => `<div class="p-3 rounded-xl border ${at[c]}"><b>${esc(h)}:</b> ${esc(p)}</div>`).join('') || '<p class="text-slate-500">لا توجد تنبيهات في النطاق الحالي.</p>';
+}
+
+function renderRecords(d) {
+  const q = $('search').value.trim().toLowerCase();
+  let rows = d.filter(r => !q || `${r.id} ${r.task} ${r.staff} ${r.rawDept} ${r.unified} ${r.notes}`.toLowerCase().includes(q));
+  const keyOf = r => sortKey === 'unified' ? r.unified : r[sortKey];
+  rows = rows.sort((a, b) => { const x = keyOf(a), y = keyOf(b); return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'ar')) * sortDir; });
+  $('recTbl').innerHTML = rows.map(r => `<tr>
+    <td class="font-black">${esc(r.id)}</td><td class="l font-bold">${esc(r.task)}</td><td class="l">${esc(r.staff)}</td><td class="l text-slate-600">${esc(r.rawDept)}</td>
+    <td><span class="bg-sky-50 text-sky-800 font-bold px-2 py-0.5 rounded">${esc(r.unified)}</span></td><td dir="ltr">${esc(r.due)}</td>
+    <td><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.status === DONE ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${esc(r.status)}</span></td>
+    <td class="font-black">${r.patients}</td><td class="${r.delay ? 'text-rose-600 font-bold' : ''}">${r.delay}</td><td class="l text-xs text-slate-500">${esc(r.notes || '—')}</td></tr>`).join('')
+    || `<tr><td colspan="10">لا توجد نتائج</td></tr>`;
+  window._recRows = rows;
+}
+
+function renderAll() {
+  const hasData = S.rows.length > 0;
+  $('emptyState').classList.toggle('hidden', hasData);
+  $('srcName').textContent = S.source || 'لا يوجد';
+  $('targetBadge').textContent = `${S.target} مريض`;
+  populateFilters();
+  const d = filtered();
+  renderDirector(d); renderOverview(d); renderCompare(d);
+  renderStaff(d); renderDaily(d); renderDepartments(d); renderRecords(d);
+}
+function refreshAll() { renderAll(); }
+
+function fillSelect(id, items, label) {
+  const s = $(id), prev = s.value;
+  s.innerHTML = `<option value="ALL">${label}</option>` + items.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  s.value = [...s.options].some(o => o.value === prev) ? prev : 'ALL';
+}
+function populateFilters() {
+  fillSelect('f-dept', [...new Set(S.rows.map(r => r.unified))].sort(), 'جميع الأقسام');
+  fillSelect('f-staff', [...new Set(S.rows.map(r => r.staff))].sort(), 'جميع الموظفين');
+  fillSelect('f-status', [DONE, 'لم تبدأ'], 'جميع الحالات');
+  const months = [...new Set(S.rows.map(r => r.due.slice(0, 7)).filter(Boolean))].sort();
+  const s = $('f-month'), prev = s.value;
+  s.innerHTML = '<option value="ALL">جميع الفترات</option>' + months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+  s.value = months.includes(prev) ? prev : 'ALL';
+}
+
+// ===================== MODAL / TOAST / QR =====================
+function toast(msg, ok = true) {
+  const t = document.createElement('div');
+  t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl text-sm font-bold text-white shadow-lg z-[60] ${ok ? 'bg-emerald-600' : 'bg-rose-600'}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+function openStaff(name) {
+  const items = S.rows.filter(r => r.staff === name).sort((a, b) => a.id - b.id);
+  $('mTitle').textContent = `مهام: ${name} (${items.length} مهمة، ${agg(items).patients} مريض)`;
+  $('mBody').innerHTML = items.map(r => `<div class="p-3 rounded-xl border bg-slate-50"><div class="font-black">#${esc(r.id)} ${esc(r.task)}</div>
+    <div class="text-xs text-slate-600 mt-1">${esc(r.rawDept)} (${esc(r.unified)}) • ${esc(r.due)} • ${r.patients} مريض • ${esc(r.status)}</div>
+    ${r.notes ? `<div class="text-xs text-sky-800 bg-sky-100 px-2 py-1 rounded mt-1">${esc(r.notes)}</div>` : ''}</div>`).join('');
+  $('modal').classList.replace('hidden', 'flex');
+}
+function renderQR(url) {
+  const box = $('qrBox'); box.innerHTML = '';
+  if (window.QRCode) new QRCode(box, { text: url, width: 210, height: 210, colorDark: '#0f2942', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+}
+
+// ===================== EVENTS =====================
+function bind() {
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('nav-active'); b.classList.add('hover:bg-white/10'); });
+    btn.classList.add('nav-active'); btn.classList.remove('hover:bg-white/10');
+    document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+    $('v-' + btn.dataset.tab).classList.remove('hidden');
+    $('pageTitle').textContent = TITLES[btn.dataset.tab];
+    $('sidebar').classList.add('translate-x-full');
+  }));
+  $('menuBtn').onclick = () => $('sidebar').classList.toggle('translate-x-full');
+  document.querySelectorAll('.filter').forEach(s => s.addEventListener('change', renderAll));
+  $('clearBtn').onclick = () => { document.querySelectorAll('.filter').forEach(s => s.value = 'ALL'); renderAll(); };
+  $('fileInput').onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); e.target.value = ''; };
+  $('resetBtn').onclick = () => {
+    if (!confirm('سيتم حذف البيانات المحفوظة في هذا المتصفح. هل أنت متأكد؟')) return;
+    localStorage.removeItem(KEY); Object.assign(S, { rows: [], deptMap: {}, target: 35, source: '' }); renderAll();
+  };
+  ['cmpMode', 'cmpA', 'cmpB'].forEach(id => $(id).addEventListener('change', renderAll));
+  $('search').addEventListener('input', () => renderRecords(filtered()));
+  document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; renderRecords(filtered());
+  }));
+  $('exportBtn').onclick = () => {
+    const rows = (window._recRows || []).map(r => ({ 'رقم المهمة': r.id, 'المهمة': r.task, 'الموظف': r.staff, 'القسم (السجل)': r.rawDept,
+      'القسم الموحد': r.unified, 'الاستحقاق': r.due, 'الإكمال': r.done, 'الحالة': r.status, 'المرضى': r.patients, 'التأخير (أيام)': r.delay, 'ملاحظات': r.notes }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'تقرير المهام');
+    XLSX.writeFile(wb, `تقرير_HIM_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+  $('staffTbl').parentElement.onclick = null;
+  $('staffCards').addEventListener('click', e => { const b = e.target.closest('.open-staff'); if (b) openStaff(b.dataset.staff); });
+  $('mClose').onclick = () => $('modal').classList.replace('flex', 'hidden');
+  $('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').classList.replace('flex', 'hidden'); });
+  $('qrUpd').onclick = () => renderQR($('qrUrl').value.trim());
+  $('qrCopy').onclick = () => { navigator.clipboard?.writeText($('qrUrl').value); toast('تم نسخ الرابط'); };
+  $('qrDl').onclick = () => { const c = document.querySelector('#qrBox canvas'); if (!c) return; const a = document.createElement('a'); a.download = 'QR_HIM.png'; a.href = c.toDataURL('image/png'); a.click(); };
+}
+
+// ===================== OFFICIAL MONTHLY REPORT =====================
+function printMonthly() {
+  const d = filtered();
+  if (!d.length) return toast('لا توجد بيانات لإصدار التقرير', false);
+  const a = agg(d);
+  const period = [...new Set(d.map(r => r.due.slice(0, 7)).filter(Boolean))].sort().map(monthLabel).join('، ') || 'غير محدد';
+  const depts = Object.entries(group(d, r => r.unified)).map(([k, v]) => [k, agg(v)]).sort((x, y) => y[1].patients - x[1].patients);
+  const staff = Object.entries(group(d, r => r.staff)).map(([k, v]) => [k, agg(v)]).sort((x, y) => y[1].n - x[1].n);
+  const td = (v, extra = '') => `<td style="border:1px solid #94a3b8;padding:6px;text-align:center;${extra}">${v}</td>`;
+  const th = v => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:center">${v}</th>`;
+  $('printArea').innerHTML = `
+  <div style="font-family:Cairo,sans-serif;direction:rtl;padding:20px;color:#0f172a;font-size:13px">
+    <div style="text-align:center;border-bottom:3px solid #0f2942;padding-bottom:10px">
+      <h1 style="margin:0;font-size:18px">مستشفى محايل العام – التجمع الصحي بعسير</h1>
+      <p style="margin:4px 0;font-weight:bold">إدارة المعلومات الصحية (HIM) – التقرير الشهري لمراجعة ملفات التنويم</p>
+      <p style="margin:0;font-size:12px">الفترة: ${esc(period)} • تاريخ الإصدار: ${new Date().toLocaleDateString('ar-SA')}</p>
+    </div>
+    <h3 style="margin:16px 0 6px">أولاً: المؤشرات الرئيسية</h3>
+    <table style="border-collapse:collapse;width:100%">
+      <tr>${th('إجمالي المهام')}${th('المسلّمة')}${th('نسبة المراجعة')}${th('الالتزام بالموعد')}${th('إجمالي المرضى')}${th('الكفاءة العامة')}</tr>
+      <tr>${td(a.n)}${td(a.delivered)}${td(a.revPct + '%')}${td(a.otPct + '%')}${td(a.patients)}${td(a.eff + '%', 'font-weight:bold')}</tr>
+    </table>
+    <h3 style="margin:16px 0 6px">ثانياً: الأداء حسب القسم الموحد</h3>
+    <table style="border-collapse:collapse;width:100%">
+      <tr>${th('القسم')}${th('المهام')}${th('المسلّمة')}${th('المراجعة')}${th('الالتزام بالموعد')}${th('المرضى')}</tr>
+      ${depts.map(([k, s]) => `<tr>${td(esc(k), 'text-align:right')}${td(s.n)}${td(s.delivered)}${td(s.revPct + '%')}${td(s.otPct + '%')}${td(s.patients)}</tr>`).join('')}
+    </table>
+    <h3 style="margin:16px 0 6px">ثالثاً: أداء الموظفين</h3>
+    <table style="border-collapse:collapse;width:100%">
+      <tr>${th('الموظف')}${th('المهام')}${th('المسلّمة')}${th('المراجعة')}${th('متوسط التأخير (يوم)')}${th('الكفاءة')}</tr>
+      ${staff.map(([k, s]) => `<tr>${td(esc(k), 'text-align:right')}${td(s.n)}${td(s.delivered)}${td(s.reviewed)}${td(fmt(s.delayAvg, 2))}${td(s.eff + '%')}</tr>`).join('')}
+    </table>
+    <h3 style="margin:16px 0 6px">رابعاً: ملاحظات</h3>
+    <p style="min-height:50px;border-bottom:1px dotted #64748b"></p>
+    <div style="display:flex;justify-content:space-between;margin-top:40px;text-align:center">
+      <div style="width:30%"><p>أعدّه</p><p style="margin-top:36px;border-top:1px solid #334155">الاسم والتوقيع</p></div>
+      <div style="width:30%"><p>راجعه</p><p style="margin-top:36px;border-top:1px solid #334155">الاسم والتوقيع</p></div>
+      <div style="width:30%"><p>اعتمده</p><p style="font-weight:bold">د. أحمد معدي آل غنية</p><p style="margin-top:20px;border-top:1px solid #334155">مدير المستشفى والتوقيع</p></div>
+    </div>
+  </div>`;
+  window.print();
+}
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  load();
+  const url = location.href.startsWith('http') ? location.href : 'https://YOUR-USER.github.io/him-dashboard/';
+  $('qrUrl').value = url;
+  renderQR(url);
+  bind();
+  renderAll();
+});
+</script>
+</body>
+</html>
