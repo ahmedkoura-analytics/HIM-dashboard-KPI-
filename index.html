@@ -35,8 +35,9 @@
   <div class="p-5 border-b border-white/10 flex items-center gap-3">
     <img alt="HIMS" width="46" height="46" class="rounded-xl shrink-0" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAA4S0lEQVR42u2de5xcZZnnf8/7nnOqqrvTuZGESxIQyK0DAiEhSJDmohLxArrTjDCrg3dn1Nl1RnfcmZ1pehXUZXbHy+6sszrMuK46ph0HvAwiIEQRkXAJhHQSCAQSkkhC7n2pyznvs3+cU1Wnqqu6q05duqrzvH5aUt3n1Hve877f53ne533e5wWkSJEiRYoUKVKkSJEiRYoUKVKkSJEiRYoUKVKkSJEiRYoUKVKkSJFStvx/T9l4VJ4K5TwAAAAASUVORK5CYII="/>
     <div>
-      <h2 class="font-black leading-tight">مؤشرات التنويم والتدقيق</h2>
-      <p class="text-xs text-sky-300">إدارة المعلومات الصحية • محايل</p>
+      <p class="text-[11px] text-sky-300 font-bold">تجمع عسير الصحي</p>
+      <h2 class="font-black leading-tight text-sm">مستشفى محايل العام</h2>
+      <p class="text-xs text-amber-300 font-bold mt-0.5">إدارة المعلومات الصحية</p>
     </div>
   </div>
   <div class="p-4">
@@ -572,7 +573,12 @@ function printMonthly() {
   const th = v => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:center">${v}</th>`;
   const depts = Object.entries(group(T, r => r.unified)).map(([k, v]) => [k, agg(v)]);
   $('printArea').innerHTML = `<div style="font-family:Cairo,sans-serif;direction:rtl;padding:20px;color:#0f172a;font-size:13px">
-    <div style="text-align:center;border-bottom:3px solid #0f2942;padding-bottom:10px"><h1 style="margin:0;font-size:18px">مستشفى محايل العام – التجمع الصحي بعسير</h1><p style="margin:4px 0;font-weight:bold">إدارة المعلومات الصحية – التقرير الشهري</p><p style="margin:0;font-size:12px">الفترة: ${esc(period)} • تاريخ الإصدار: ${new Date().toLocaleDateString('ar-SA')}</p></div>
+    <div style="text-align:center;border-bottom:3px solid #0f2942;padding-bottom:10px">
+      <p style="margin:0;font-size:14px;font-weight:bold;color:#0f2942">تجمع عسير الصحي</p>
+      <h1 style="margin:2px 0;font-size:18px">مستشفى محايل العام</h1>
+      <p style="margin:2px 0 6px;font-weight:bold;font-size:14px">إدارة المعلومات الصحية – التقرير الشهري</p>
+      <p style="margin:0;font-size:12px">الفترة: ${esc(period)} • تاريخ الإصدار: ${new Date().toLocaleDateString('ar-SA')}</p>
+    </div>
     <h3 style="margin:16px 0 6px">أولاً: مؤشرات التنويم</h3>
     <table style="border-collapse:collapse;width:100%"><tr>${th('المهام')}${th('المسلّمة')}${th('نسبة المراجعة')}${th('الالتزام بالموعد')}${th('المرضى')}${th('الكفاءة')}</tr><tr>${td(a.n)}${td(a.delivered)}${td(a.revPct + '%')}${td(a.otPct + '%')}${td(a.patients)}${td(a.eff + '%', 'font-weight:bold')}</tr></table>
     <h3 style="margin:16px 0 6px">ثانياً: الأقسام الموحدة</h3>
@@ -696,4 +702,3 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-```[cite: 1]
