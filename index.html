@@ -20,6 +20,34 @@
   td{padding:.55rem;text-align:center;border-top:1px solid #f1f5f9}
   .l{text-align:right!important}
   .wrap{overflow-x:auto}
+  .hdr-anim{position:relative;overflow:hidden;background:linear-gradient(120deg,#e0f2fe,#ffffff,#cffafe,#e0f2fe);background-size:300% 300%;animation:hdrGrad 14s ease infinite}
+  @keyframes hdrGrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .hdr-orb{position:absolute;border-radius:50%;filter:blur(36px);opacity:.45;pointer-events:none;animation:hdrFloat 9s ease-in-out infinite}
+  @keyframes hdrFloat{50%{transform:translate(14px,-16px)}}
+  .hdr-shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:hdrShine 5s ease-in-out infinite;pointer-events:none}
+  @keyframes hdrShine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .hdr-line{position:absolute;bottom:0;right:0;left:0;height:3px;background:linear-gradient(90deg,#0096d6,#10b981,#0096d6);background-size:200% 100%;animation:hdrGrad 6s linear infinite}
+  .hdr-inner{position:relative;z-index:1}
+  .fade-up{animation:fadeUp .7s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .title-shine{background:linear-gradient(90deg,#0f2942,#0096d6,#10b981,#0f2942);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleShine 7s linear infinite}
+  @keyframes titleShine{to{background-position:300% 0}}
+  .hdr-chips>span{animation:chipIn .6s cubic-bezier(.2,.8,.2,1) both}
+  .hdr-chips>span:nth-child(2){animation-delay:.08s}.hdr-chips>span:nth-child(3){animation-delay:.16s}.hdr-chips>span:nth-child(4){animation-delay:.24s}
+  @keyframes chipIn{from{opacity:0;transform:translateY(-6px) scale(.9)}to{opacity:1;transform:none}}
+  .sync-dot{position:relative}
+  .sync-dot::after{content:"";position:absolute;inset:0;border-radius:9999px;background:#10b981;animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite}
+  @keyframes ping{75%,100%{transform:scale(2.4);opacity:0}}
+  .brand{display:inline-flex;align-items:center;gap:.75rem;cursor:default}
+  .brand-mark{position:relative;isolation:isolate;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;letter-spacing:.5px;background:linear-gradient(135deg,#0096d6,#10b981);box-shadow:0 8px 20px rgba(0,150,214,.35);animation:brandFloat 3s ease-in-out infinite;transition:transform .3s}
+  .brand-mark::after{content:"";position:absolute;inset:-4px;border-radius:18px;z-index:-1;background:conic-gradient(#0096d6,#10b981,#f59e0b,#0096d6);filter:blur(6px);opacity:.6;animation:brandSpin 4s linear infinite}
+  .brand:hover .brand-mark{transform:scale(1.08) rotate(-6deg)}
+  .brand-name{font-weight:900;font-size:1rem;background:linear-gradient(90deg,#0f2942,#0096d6,#10b981,#0f2942);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleShine 6s linear infinite}
+  .brand-name:hover{animation-duration:1.5s}
+  .brand-tag{font-size:.7rem;color:#64748b;font-weight:700;letter-spacing:.3px}
+  @keyframes brandFloat{50%{transform:translateY(-4px)}}
+  @keyframes brandSpin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.hdr-anim,.hdr-orb,.hdr-shine,.hdr-line,.fade-up,.title-shine,.hdr-chips>span,.sync-dot::after,.brand-mark,.brand-mark::after,.brand-name{animation:none}}
   #printArea{display:none}
   @media print{
     body>*:not(#printArea){display:none!important}
@@ -70,17 +98,21 @@
 <main class="flex-1 min-w-0 p-4 md:p-6 lg:p-8 flex flex-col gap-6">
 
   <!-- Header -->
-  <header class="card flex flex-col xl:flex-row xl:items-center justify-between gap-4 no-print">
-    <div class="space-y-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>مزامنة ثنائية الاتجاه</span>
+  <header class="card hdr-anim flex flex-col xl:flex-row xl:items-center justify-between gap-4 no-print">
+    <span class="hdr-orb w-56 h-56 bg-sky-300 -top-16 -right-10"></span>
+    <span class="hdr-orb w-44 h-44 bg-emerald-300 -bottom-16 left-10" style="animation-delay:-4s"></span>
+    <span class="hdr-shine"></span>
+    <span class="hdr-line"></span>
+    <div class="space-y-2 hdr-inner fade-up">
+      <div class="flex flex-wrap items-center gap-2 hdr-chips">
+        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full"><span class="w-2 h-2 rounded-full bg-emerald-500 sync-dot"></span>مزامنة ثنائية الاتجاه</span>
         <span id="liveDay" class="text-xs font-extrabold text-[#0f2942] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full"></span>
         <span id="liveDate" class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full"></span>
         <span id="liveTime" dir="ltr" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full font-mono"></span>
       </div>
-      <h1 id="pageTitle" class="text-xl md:text-2xl font-black">لوحة المؤشرات الرئيسية</h1>
+      <h1 id="pageTitle" class="text-xl md:text-2xl font-black title-shine w-fit">لوحة المؤشرات الرئيسية</h1>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 hdr-inner">
       <label class="cursor-pointer bg-[#0f2942] hover:bg-[#173d63] text-white text-sm font-bold px-4 py-2.5 rounded-xl">📥 رفع Excel
         <input type="file" accept=".xlsx,.xls" id="fileInput" class="hidden"/></label>
       <button id="linkBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl">🔗 ربط ملف حي (قراءة/كتابة)</button>
@@ -91,7 +123,7 @@
       <button onclick="window.print()" class="bg-sky-50 text-sky-700 border border-sky-200 text-sm font-bold px-3 py-2.5 rounded-xl">🖨️ طباعة الشاشة</button>
       <button id="resetBtn" class="bg-slate-100 hover:bg-slate-200 text-sm font-bold px-3 py-2.5 rounded-xl">مسح المحفوظ</button>
     </div>
-    <p id="syncStatus" class="text-xs font-bold text-slate-600 w-full">💡 لربط ثنائي مباشر يسمّع أي تعديل في الشيت فوراً والعكس: اضغط «ربط ملف حي (قراءة/كتابة)» في Chrome أو Edge.</p>
+    <p id="syncStatus" class="text-xs font-bold text-slate-600 w-full hdr-inner">💡 لربط ثنائي مباشر يسمّع أي تعديل في الشيت فوراً والعكس: اضغط «ربط ملف حي (قراءة/كتابة)» في Chrome أو Edge.</p>
   </header>
 
   <div id="emptyState" class="card text-center py-12 hidden no-print">
@@ -453,8 +485,17 @@
   </section>
 
   <footer class="card !py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm no-print">
-    <div class="font-extrabold">تم التنفيذ والتصميم بواسطة <span class="text-[#0096d6]">Ahmed Koura</span></div>
-    <a href="https://wa.me/201140535768" target="_blank" rel="noopener" dir="ltr" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold px-3.5 py-1.5 rounded-xl">WhatsApp: 01140535768</a>
+    <div class="flex flex-col gap-1">
+      <span class="brand-tag">تصميم وتطوير</span>
+      <div class="brand">
+        <span class="brand-mark">AK</span>
+        <span class="brand-name">Ahmed Abdullah Ali Koura</span>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 justify-center">
+      <a href="https://wa.me/201140535768" target="_blank" rel="noopener" dir="ltr" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold px-3.5 py-1.5 rounded-xl">WhatsApp: 01140535768</a>
+      <a href="mailto:akoura46@gmail.com" dir="ltr" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold px-3.5 py-1.5 rounded-xl">✉️ akoura46@gmail.com</a>
+    </div>
   </footer>
 </main>
 
@@ -1830,6 +1871,8 @@ function printMonthly() {
   const depts = Object.entries(group(T, r => r.unified)).map(([k, v]) => [k, agg(v)]);
   $('printArea').innerHTML = wrapPrintDocument(`
     ${buildOfficialHeaderHtml('التقرير الشهري الرسمي', `الفترة: ${period} • الإصدار: ${new Date().toLocaleDateString('ar-SA')}`)}
+    <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">ملخص تنفيذي</h3>
+    <p style="margin:0 0 10px;line-height:1.9">تم إنجاز <b>${a.n}</b> مهمة، بنسبة مراجعة <b>${a.revPct}%</b> ونسبة التزام بالموعد <b>${a.otPct}%</b>، وبلغ عدد المرضى <b>${a.patients}</b>. وبلغت نسبة اكتمال تدقيق الملفات <b>${pct(fd, F.length)}%</b>.</p>
     <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">أولاً: مؤشرات التنويم</h3>
     <table style="border-collapse:collapse;width:100%"><tr>${th('المهام')}${th('المسلّمة')}${th('نسبة المراجعة')}${th('الالتزام بالموعد')}${th('المرضى')}${th('الكفاءة')}</tr><tr>${td(a.n)}${td(a.delivered)}${td(a.revPct + '%')}${td(a.otPct + '%')}${td(a.patients)}${td(a.eff + '%', 'font-weight:bold')}</tr></table>
     <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">ثانياً: الأقسام الموحدة</h3>
