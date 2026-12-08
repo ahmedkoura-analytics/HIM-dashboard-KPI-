@@ -47,11 +47,11 @@
   </div>
   <nav id="nav" class="px-3 pb-3 space-y-1 flex-1">
     <button data-tab="overview" class="nav-btn nav-active w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm">📊 لوحة المؤشرات</button>
-    <button data-tab="audit" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">📋 تدقيق الملفات والأطباء والتمريض</button>
     <button data-tab="compare" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">⚖️ المقارنات</button>
     <button data-tab="staff" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">👥 أداء الموظفين</button>
     <button data-tab="daily" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">📄 التقرير اليومي والشهري</button>
     <button data-tab="depts" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">🏥 الأقسام والوحدات</button>
+    <button data-tab="audit" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">📋 تدقيق الملفات والأطباء</button>
     <button data-tab="roster" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">🩺 كادر التمريض</button>
     <button data-tab="records" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">🗂️ سجل المهام</button>
     <button data-tab="share" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">📱 الباركود</button>
@@ -92,7 +92,7 @@
   <div id="emptyState" class="card text-center py-12 hidden no-print">
     <div class="text-5xl mb-3">📂</div>
     <p class="text-lg font-black">ارفع ملف الإكسل الموحد أو ملف سجل تدقيق الملفات للبدء</p>
-    <p class="text-sm text-slate-500 mt-2">يدعم الملف شيت «سجل تدقيق الملفات» بمفرده أو ضمن الملف الموحد مع «سجل المهام» و«كادر التمريض».</p>
+    <p class="text-sm text-slate-500 mt-2">يقرأ الملف شيتات «سجل تدقيق الملفات»، و«سجل المهام»، و«كادر التمريض»، و«تصنيف الأقسام»، و«إعدادات».</p>
   </div>
 
   <!-- Filters (task pages) -->
@@ -121,62 +121,10 @@
       </div>
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="card"><h3 class="font-black mb-2">النماذج الناقصة في ملفات التدقيق</h3><div class="h-72"><canvas id="cForms"></canvas></div></div>
       <div class="card"><h3 class="font-black mb-2">المرضى والمهام حسب القسم الموحد</h3><div class="h-72"><canvas id="cDept"></canvas></div></div>
+      <div class="card"><h3 class="font-black mb-2">النماذج الناقصة في ملفات التدقيق</h3><div class="h-72"><canvas id="cForms"></canvas></div></div>
       <div class="card"><h3 class="font-black mb-2">حالة المهام</h3><div class="h-64"><canvas id="cStatus"></canvas></div></div>
-      <div class="card"><h3 class="font-black mb-2">المنحنى الزمني حسب الاستحقاق</h3><div class="h-64"><canvas id="cTime"></canvas></div></div>
-    </div>
-  </section>
-
-  <!-- Audit (Expanded & Upgraded) -->
-  <section id="v-audit" class="view hidden space-y-6">
-    <!-- Top Audit Filter -->
-    <div class="card !py-3 flex flex-wrap items-center gap-3 no-print">
-      <span class="text-xs font-black">🔍 تصفية التدقيق:</span>
-      <select id="auFilterDept" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
-      <select id="auFilterRev" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
-      <select id="auFilterStatus" class="border rounded-xl px-3 py-2 text-xs font-bold">
-        <option value="ALL">جميع الحالات</option>
-        <option value="DONE">مكتملة فقط</option>
-        <option value="INC">غير مكتملة فقط</option>
-      </select>
-      <button id="auClearBtn" class="text-xs font-bold text-sky-700 mr-auto px-2">إعادة ضبط</button>
-    </div>
-
-    <!-- 8 KPIs for Audit -->
-    <div id="auKpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
-
-    <!-- Highlight Leaders Cards -->
-    <div id="auLeaders" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="card wrap"><h3 class="font-black mb-3">📊 النماذج الناقصة الأكثر تكراراً</h3>
-        <table><thead><tr><th class="l">النموذج</th><th>عدد الملفات</th><th class="l">النسبة من المدقق</th></tr></thead><tbody id="auForms"></tbody></table></div>
-      <div class="card wrap"><h3 class="font-black mb-3">🕵️ المراجعون حسب عدد الملفات المراجَعة</h3>
-        <table><thead><tr><th class="l">المراجع</th><th>إجمالي الملفات</th><th>مكتمل</th><th>غير مكتمل</th><th class="l">الأقسام</th></tr></thead><tbody id="auRev"></tbody></table></div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="card wrap"><h3 class="font-black mb-3 text-rose-800">👨‍⚕️ ترتيب الأطباء حسب الملفات غير المكتملة</h3>
-        <table><thead><tr><th class="l">الطبيب المسؤول</th><th>الملفات غير المكتملة</th><th>النسبة من النواقص</th></tr></thead><tbody id="auDocs"></tbody></table></div>
-      <div class="card wrap"><h3 class="font-black mb-3 text-amber-800">👩‍⚕️ ترتيب التمريض / الممرضات حسب الملفات غير المكتملة</h3>
-        <table><thead><tr><th class="l">الممرضة / التمريض المسؤول</th><th>الملفات غير المكتملة</th><th>النسبة من النواقص</th></tr></thead><tbody id="auNurses"></tbody></table></div>
-    </div>
-
-    <!-- Follow-up Panel for Doctors & Nurses -->
-    <div class="card space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-black">📋 متابعة تفصيلية للملفات الناقصة (الأطباء والتمريض)</h3>
-        <div class="flex flex-wrap gap-2">
-          <select id="auRoleType" class="border rounded-xl px-3 py-2 text-xs font-bold">
-            <option value="doc">متابعة طبيب</option>
-            <option value="nurse">متابعة ممرضة / تمريض</option>
-          </select>
-          <select id="auDoc" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
-          <button id="auExport" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">📊 تصدير متابعة النواقص Excel</button>
-        </div>
-      </div>
-      <div class="wrap"><table><thead><tr><th>رقم الملف</th><th class="l">القسم</th><th class="l">الطبيب</th><th class="l">التمريض</th><th class="l">النواقص</th><th class="l">المراجع</th></tr></thead><tbody id="auFollow"></tbody></table></div>
+      <div class="card lg:col-span-2"><h3 class="font-black mb-2">المنحنى الزمني حسب الاستحقاق</h3><div class="h-64"><canvas id="cTime"></canvas></div></div>
     </div>
   </section>
 
@@ -224,6 +172,52 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="card"><h3 class="font-black mb-3">الأجنحة كما في السجل</h3><div id="rawDepts" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
       <div class="card"><h3 class="font-black mb-3 text-amber-700">تنبيهات الجودة والتأخير</h3><div id="quality" class="space-y-2 text-sm max-h-96 overflow-y-auto"></div></div>
+    </div>
+  </section>
+
+  <!-- Audit -->
+  <section id="v-audit" class="view hidden space-y-6">
+    <div class="card !py-3 flex flex-wrap items-center gap-3 no-print">
+      <span class="text-xs font-black">🔍 تصفية التدقيق:</span>
+      <select id="auFilterDept" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
+      <select id="auFilterRev" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
+      <select id="auFilterStatus" class="border rounded-xl px-3 py-2 text-xs font-bold">
+        <option value="ALL">جميع الحالات</option>
+        <option value="DONE">المكتملة فقط</option>
+        <option value="INC">غير المكتملة فقط</option>
+      </select>
+      <button id="auClearBtn" class="text-xs font-bold text-sky-700 mr-auto px-2">إعادة ضبط</button>
+    </div>
+
+    <div id="auKpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card wrap"><h3 class="font-black mb-3">النماذج الناقصة الأكثر تكراراً</h3>
+        <table><thead><tr><th class="l">النموذج</th><th>الملفات</th><th class="l">النسبة</th></tr></thead><tbody id="auForms"></tbody></table></div>
+      <div class="card wrap"><h3 class="font-black mb-3">المراجعون حسب الدفعات</h3>
+        <table><thead><tr><th class="l">المراجع</th><th>الملفات</th><th>مكتمل</th><th>غير مكتمل</th><th class="l">الأقسام</th></tr></thead><tbody id="auRev"></tbody></table></div>
+    </div>
+
+    <div class="card space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-black">متابعة الأطباء والتمريض: الملفات الناقصة</h3>
+        <div class="flex flex-wrap gap-2">
+          <select id="auRoleType" class="border rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="doc">متابعة طبيب</option>
+            <option value="nurse">متابعة ممرضة / تمريض</option>
+          </select>
+          <select id="auDoc" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
+          <button id="auExport" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">📊 تصدير متابعة النواقص</button>
+        </div>
+      </div>
+      <div class="wrap"><table><thead><tr><th>رقم الملف</th><th class="l">القسم</th><th class="l">الطبيب</th><th class="l">التمريض</th><th class="l">النواقص</th><th class="l">المراجع</th></tr></thead><tbody id="auFollow"></tbody></table></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card wrap"><h3 class="font-black mb-3">ترتيب الأطباء حسب النواقص</h3>
+        <table><thead><tr><th class="l">الطبيب</th><th>الملفات غير المكتملة</th><th>النسبة</th></tr></thead><tbody id="auDocs"></tbody></table></div>
+      <div class="card wrap"><h3 class="font-black mb-3">ترتيب الممرضات / التمريض حسب النواقص</h3>
+        <table><thead><tr><th class="l">الممرضة / التمريض</th><th>الملفات غير المكتملة</th><th>النسبة</th></tr></thead><tbody id="auNurses"></tbody></table></div>
     </div>
   </section>
 
@@ -289,7 +283,7 @@
 // ===================== CONFIG =====================
 const TARGET = { rev: 90, dlv: 90, ot: 90 };
 const DONE = 'مكتملة';
-const WB_KEY = 'him_wb_v4';
+const WB_KEY = 'him_wb_v3';
 const EMBED_NAME = 'لوحة المؤشرات الموحدة النهائية.xlsx';
 const EMBED_B64 = "";
 const UNITS = [
@@ -303,17 +297,7 @@ const UNITS = [
   { en: 'PEDIA', label: 'الأطفال', ar: ['الأطفال', 'األطفال'], uni: 'الأطفال' }
 ];
 const TONE = { rose: 'bg-rose-50 border-rose-200 text-rose-900', amber: 'bg-amber-50 border-amber-200 text-amber-900', sky: 'bg-sky-50 border-sky-200 text-sky-900', emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900' };
-const TITLES = {
-  overview: 'لوحة المؤشرات الرئيسية',
-  audit: 'تدقيق الملفات ومتابعة الأطباء والتمريض',
-  compare: 'المقارنات واستخراج النتائج',
-  staff: 'أداء الموظفين والمراجعين',
-  daily: 'التقرير اليومي والشهري',
-  depts: 'الأقسام والوحدات والجودة',
-  roster: 'كادر التمريض',
-  records: 'سجل المهام التفصيلي',
-  share: 'الباركود والمشاركة'
-};
+const TITLES = { overview: 'لوحة المؤشرات الرئيسية', compare: 'المقارنات واستخراج النتائج', staff: 'أداء الموظفين والمراجعين', daily: 'التقرير اليومي والشهري', depts: 'الأقسام والوحدات والجودة', audit: 'تدقيق الملفات ومتابعة الأطباء والتمريض', roster: 'كادر التمريض', records: 'سجل المهام التفصيلي', share: 'الباركود والمشاركة' };
 const TASK_PAGES = ['overview', 'compare', 'staff', 'daily', 'depts', 'records'];
 
 // ===================== STATE =====================
@@ -367,8 +351,7 @@ function parseTask(r, i) {
   };
 }
 
-// تنظيف وتوحيد أسماء المسؤولين (الأطباء والتمريض)
-function cleanPersonName(raw) {
+function cleanName(raw) {
   return String(raw ?? '')
     .replace(/^[\s\.\-\/]+/, '')
     .replace(/^د\.?\s*/, '')
@@ -381,15 +364,10 @@ function parseAudit(ws) {
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
   const out = [];
   let rev = '';
-  // البحث الديناميكي عن صف العناوين
   let headerIdx = rows.findIndex(r => r.some(c => String(c).includes('رقم الملف')));
   if (headerIdx < 0) headerIdx = 5;
-
   const hdr = rows[headerIdx] || [];
-  const colIdx = (kw, def) => {
-    const idx = hdr.findIndex(c => String(c).includes(kw));
-    return idx >= 0 ? idx : def;
-  };
+  const colIdx = (kw, def) => { const idx = hdr.findIndex(c => String(c).includes(kw)); return idx >= 0 ? idx : def; };
 
   const cFile = colIdx('رقم الملف', 1);
   const cDept = colIdx('القسم', 2);
@@ -398,6 +376,7 @@ function parseAudit(ws) {
   const cResp = colIdx('المسؤول', 5);
   const cNote = colIdx('ملاحظات', 6);
   const cMark = colIdx('✅', 7);
+  const cExit = colIdx('ملفات الخروج', 8);
   const cRev  = colIdx('اسم المراجع', 9);
 
   for (let i = headerIdx + 1; i < rows.length; i++) {
@@ -409,51 +388,49 @@ function parseAudit(ws) {
     const no = String(r[cFile] ?? '').trim();
     if (!no || !/\d/.test(no) || no === 'رقم الملف') continue;
 
-    const rawForms = normForm(r[cForm]);
-    const forms = rawForms.split('/').map(s => s.trim()).filter(Boolean)
+    const forms = normForm(r[cForm]).split('/').map(s => s.trim()).filter(Boolean)
       .map(s => s === 'VTE' ? 'VTE ASSESSMENT' : (s === 'DISCHARGE' || s === 'DAMA') ? 'DISCHARGE DAMA' : s);
 
     const statusText = String(r[cStat] ?? '').trim();
     const markText = String(r[cMark] ?? '').trim();
     const isDone = statusText === 'مكتمل' || markText === '✅';
 
+    const dept = String(r[cDept] ?? '').trim() || 'غير محدد';
     const respRaw = String(r[cResp] ?? '').trim();
     const noteRaw = String(r[cNote] ?? '').trim();
-    const cleanedResp = cleanPersonName(respRaw);
+    const cleanedResp = cleanName(respRaw);
 
-    // تحديد الطبيب والتمريض بذكاء سواء كان اسم الممرضة في عمود المسؤول أو في الملاحظات
     const isRespNurse = /^(ممرضة|ممرض|التمريض|تمريض|nurse)/i.test(respRaw);
     let doc = '';
-    let nurse = '';
+    let nurseName = '';
 
     if (isRespNurse) {
-      nurse = cleanedResp ? `ممرضة / ${cleanedResp}` : 'تمريض القسم';
+      nurseName = cleanedResp ? `ممرضة / ${cleanedResp}` : `تمريض (${dept})`;
     } else if (cleanedResp && cleanedResp !== 'طبيب' && cleanedResp !== 'تمريض') {
       doc = cleanedResp;
     } else if (cleanedResp === 'تمريض') {
-      nurse = 'تمريض القسم';
+      nurseName = `تمريض (${dept})`;
     }
 
-    // استخراج مسؤولية التمريض من عمود الملاحظات مثل (RISK: Nurse) أو اسم ممرضة في الملاحظات
     if (/nurse|تمريض|ممرض/i.test(noteRaw)) {
       const m = noteRaw.match(/(?:ممرضة|ممرض|Nurse)\s*[:\-]\s*([^\-\/]+)/i);
       if (m && m[1] && !/doctor|طبيب/i.test(m[1])) {
-        nurse = `ممرضة / ${m[1].trim()}`;
-      } else if (!nurse) {
-        const deptName = String(r[cDept] ?? '').trim();
-        nurse = deptName ? `تمريض (${deptName})` : 'تمريض القسم';
+        nurseName = `ممرضة / ${m[1].trim()}`;
+      } else if (!nurseName) {
+        nurseName = `تمريض (${dept})`;
       }
     }
 
     out.push({
       no,
-      dept: String(r[cDept] ?? '').trim() || 'غير محدد',
+      dept,
       missing: [...new Set(forms)],
       done: isDone,
       doc: doc || 'غير محدد',
-      nurse: nurse || '',
-      hasNurseIssue: Boolean(nurse),
+      nurseName: nurseName || '',
+      nurse: Boolean(nurseName),
       note: noteRaw,
+      exitCount: Number(r[cExit]) || 0,
       reviewer: rev || 'غير محدد'
     });
   }
@@ -547,11 +524,11 @@ function alerts() {
   if (a.delayed) out.push(['amber', 'مهام متأخرة', `${a.delayed} مهمة تجاوزت الاستحقاق`]);
   if (S.audit.length && F.length) out.push(['rose', 'نواقص التدقيق', `${F.length} من ${S.audit.length} ملف غير مكتمل (${pct(F.length, S.audit.length)}%)`]);
   const td = topOf(count(F.filter(f => f.doc !== 'غير محدد').map(f => f.doc)));
-  if (td[1] >= 1) out.push(['rose', 'أكثر طبيب بنواقص', `د. ${td[0]} (${td[1]} ملفات غير مكتملة)`]);
-  const tn = topOf(count(F.filter(f => f.hasNurseIssue).map(f => f.nurse)));
-  if (tn[1] >= 1) out.push(['amber', 'أكثر جهة تمريض بنواقص', `${tn[0]} (${tn[1]} ملفات غير مكتملة)`]);
+  if (td[1] >= 1) out.push(['rose', 'أكثر طبيب بنواقص', `د. ${td[0]}: ${td[1]} ملفات غير مكتملة`]);
+  const tn = topOf(count(F.filter(f => f.nurse).map(f => f.nurseName)));
+  if (tn[1] >= 1) out.push(['amber', 'أكثر ممرضة / تمريض بنواقص', `${tn[0]}: ${tn[1]} ملفات غير مكتملة`]);
   const fm = topOf(count(F.flatMap(f => f.missing)));
-  if (S.audit.length && fm[1] >= 1) out.push(['amber', 'أكثر نموذج ناقص', `${fm[0]} (${fm[1]} ملف)`]);
+  if (S.audit.length && fm[1] >= 1) out.push(['amber', 'أكثر نموذج ناقص', `${fm[0]}: ${fm[1]} ملف`]);
   units().filter(u => u.ratio !== null && u.ratio >= 0.5).forEach(u => out.push(['rose', 'عبء نواقص مرتفع', `${u.label}: ${fmt(u.ratio, 2)} ملف ناقص لكل موظف`]));
   return out;
 }
@@ -559,152 +536,36 @@ function alerts() {
 // ===================== RENDERERS =====================
 function renderOverview() {
   const T = ft(), a = agg(T), F = S.audit, fd = F.filter(f => f.done).length, finc = F.length - fd;
-  const incFiles = F.filter(f => !f.done);
-  const topDoc = topOf(count(incFiles.filter(f => f.doc !== 'غير محدد').map(f => f.doc)));
-  const topNurse = topOf(count(incFiles.filter(f => f.hasNurseIssue).map(f => f.nurse)));
+  const incF = F.filter(f => !f.done);
+  const topDoc = topOf(count(incF.filter(f => f.doc !== 'غير محدد').map(f => f.doc)));
+  const topNurse = topOf(count(incF.filter(f => f.nurse).map(f => f.nurseName)));
   const topRev = topOf(count(F.filter(f => f.reviewer !== 'غير محدد').map(f => f.reviewer)));
-  const topForm = topOf(count(incFiles.flatMap(f => f.missing)));
+  const topForm = topOf(count(incF.flatMap(f => f.missing)));
 
   $('kpis').innerHTML = [
-    card('إجمالي ملفات التدقيق', F.length, `نسبة الاكتمال ${pct(fd, F.length)}%`, 'border-[#0f2942]'),
-    card('الملفات المكتملة', fd, `${pct(fd, F.length)}% من إجمالي المدقق`, 'border-emerald-500'),
-    card('الملفات غير المكتملة', finc, `${pct(finc, F.length)}% تحتاج استكمال`, 'border-rose-500'),
-    card('أكثر طبيب لديه نواقص', topDoc[0] === '—' ? '—' : `د. ${topDoc[0]}`, `${topDoc[1]} ملفات غير مكتملة`, 'border-amber-500'),
+    card('المهام', a.n, `${a.delivered} مسلّمة • ${a.notStarted} غير منجزة`, 'border-[#0f2942]'),
+    card('نسبة التسليم', a.dlvPct + '%', `الهدف ${TARGET.dlv}%`, 'border-sky-500'),
+    card('نسبة المراجعة', a.revPct + '%', `الهدف ${TARGET.rev}%`, 'border-emerald-500'),
+    card('الالتزام بالموعد', a.otPct + '%', `الهدف ${TARGET.ot}% • متوسط التأخير ${fmt(a.delayAvg, 2)} يوم`, 'border-teal-500'),
+    card('ملفات التدقيق', F.length, `مكتملة: ${fd} (${pct(fd, F.length)}%) • غير مكتملة: ${finc}`, 'border-amber-500'),
+    card('أكثر طبيب نواقص', topDoc[0] === '—' ? '—' : `د. ${topDoc[0]}`, `${topDoc[1]} ملفات غير مكتملة`, 'border-rose-500'),
     card('أكثر تمريض / ممرضة نواقص', topNurse[0], `${topNurse[1]} ملفات غير مكتملة`, 'border-orange-500'),
-    card('أكثر موظف راجع ملفات', topRev[0], `راجع ${topRev[1]} ملف`, 'border-sky-500'),
-    card('أكثر نموذج عليه نقص', topForm[0], `ناقص في ${topForm[1]} ملف`, 'border-indigo-500'),
-    card('سجل المهام والمرضى', `${a.n} مهمة`, `${a.patients} مريض • كفاءة ${a.eff}%`, 'border-teal-500')
+    card('أكثر مراجع / نموذج ناقص', topRev[0], `راجع ${topRev[1]} ملف • أكثر نقص: ${topForm[0]} (${topForm[1]})`, 'border-indigo-500')
   ].join('');
-
   $('exec').innerHTML = [
-    `ملفات التدقيق: <b>${fd}</b> مكتمل و<b>${finc}</b> غير مكتمل من أصل <b>${F.length}</b> ملف مدقق.`,
-    `أكثر طبيب نواقص: <b>${topDoc[0] === '—' ? '—' : 'د. ' + topDoc[0]}</b> (${topDoc[1]})، وأكثر تمريض: <b>${topNurse[0]}</b> (${topNurse[1]}).`,
-    `أكثر نموذج ناقص: <b>${topForm[0]}</b> (${topForm[1]} ملف)، وأكثر مراجع: <b>${topRev[0]}</b> (${topRev[1]} ملف).`
+    `تم إنجاز <b>${a.n - a.notStarted}</b> من <b>${a.n}</b> مهمة، بكفاءة تشغيلية <b>${a.eff}%</b>.`,
+    `ملفات التدقيق: <b>${fd}</b> مكتمل و<b>${finc}</b> غير مكتمل من <b>${F.length}</b>، وأكثر نموذج ناقص: <b>${topForm[0]}</b> (${topForm[1]}).`,
+    `أكثر طبيب نواقص: <b>${topDoc[0] === '—' ? '—' : 'د. ' + topDoc[0]}</b> (${topDoc[1]})، وأكثر مراجع: <b>${topRev[0]}</b> (${topRev[1]}).`
   ].map(t => `<p class="bg-white/10 rounded-xl p-3">${t}</p>`).join('');
-
   $('alerts').innerHTML = alerts().map(([c, h, p]) => `<div class="p-3 rounded-xl border text-sm ${TONE[c]}"><b>${esc(h)}:</b> ${esc(p)}</div>`).join('') || '<p class="text-sm text-slate-500">لا توجد تنبيهات.</p>';
-
-  const fc = count(incFiles.flatMap(f => f.missing)), fk = Object.keys(fc).sort((x, y) => fc[y] - fc[x]);
-  ch('cForms', { type: 'bar', data: { labels: fk, datasets: [{ label: 'ملفات ناقصة', data: fk.map(k => fc[k]), backgroundColor: '#f59e0b', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
 
   const byD = group(T, r => r.unified), dk = Object.keys(byD);
   ch('cDept', { type: 'bar', data: { labels: dk, datasets: [{ label: 'المرضى', data: dk.map(k => agg(byD[k]).patients), backgroundColor: '#0f2942', borderRadius: 6 }, { label: 'المهام', data: dk.map(k => byD[k].length), backgroundColor: '#00a8e8', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } } });
   ch('cStatus', { type: 'doughnut', data: { labels: ['مكتملة', 'لم تبدأ', 'أخرى'], datasets: [{ data: [T.filter(r => r.status === DONE).length, T.filter(r => r.status === 'لم تبدأ').length, T.filter(r => r.status !== DONE && r.status !== 'لم تبدأ').length], backgroundColor: ['#10b981', '#cbd5e1', '#00a8e8'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
+  const fc = count(incF.flatMap(f => f.missing)), fk = Object.keys(fc).sort((x, y) => fc[y] - fc[x]);
+  ch('cForms', { type: 'bar', data: { labels: fk, datasets: [{ label: 'ملفات ناقصة', data: fk.map(k => fc[k]), backgroundColor: '#f59e0b', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
   const byDt = group(T, r => r.due || '—'), tk = Object.keys(byDt).sort();
   ch('cTime', { type: 'line', data: { labels: tk, datasets: [{ label: 'المرضى', data: tk.map(k => agg(byDt[k]).patients), borderColor: '#00a8e8', backgroundColor: 'rgba(0,168,232,.12)', fill: true, tension: .3 }, { label: 'المهام', data: tk.map(k => byDt[k].length), borderColor: '#0f2942', borderDash: [5, 5], tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } } });
-}
-
-function renderAudit() {
-  // تحديث قوائم فلاتر التدقيق
-  const allDepts = [...new Set(S.audit.map(f => f.dept))].sort();
-  const curD = $('auFilterDept').value;
-  $('auFilterDept').innerHTML = '<option value="ALL">جميع الأقسام</option>' + allDepts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  if (allDepts.includes(curD)) $('auFilterDept').value = curD;
-
-  const allRevs = [...new Set(S.audit.map(f => f.reviewer))].sort();
-  const curR = $('auFilterRev').value;
-  $('auFilterRev').innerHTML = '<option value="ALL">جميع المراجعين</option>' + allRevs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
-  if (allRevs.includes(curR)) $('auFilterRev').value = curR;
-
-  const F = fa(), n = F.length, done = F.filter(f => f.done).length, inc = n - done;
-  const incList = F.filter(f => !f.done);
-
-  const docsCount = count(incList.filter(f => f.doc !== 'غير محدد').map(f => f.doc));
-  const nursesCount = count(incList.filter(f => f.hasNurseIssue).map(f => f.nurse));
-  const revCount = count(F.filter(f => f.reviewer !== 'غير محدد').map(f => f.reviewer));
-  const formsCount = count(incList.flatMap(f => f.missing));
-
-  const topDoc = topOf(docsCount);
-  const topNurse = topOf(nursesCount);
-  const topRev = topOf(revCount);
-  const topForm = topOf(formsCount);
-
-  $('auKpis').innerHTML = [
-    card('إجمالي الملفات المدققة', n, 'في النطاق المحدد', 'border-[#0f2942]'),
-    card('الملفات المكتملة', done, `${pct(done, n)}% من الإجمالي`, 'border-emerald-500'),
-    card('الملفات غير المكتملة', inc, `${pct(inc, n)}% من الإجمالي`, 'border-rose-500'),
-    card('ملفات بها نواقص تمريض', incList.filter(f => f.hasNurseIssue).length, `${pct(incList.filter(f => f.hasNurseIssue).length, inc)}% من غير المكتملة`, 'border-teal-500')
-  ].join('');
-
-  $('auLeaders').innerHTML = [
-    card('👨‍⚕️ أكثر طبيب عنده ملفات غير مكتملة', topDoc[0] === '—' ? '—' : `د. ${topDoc[0]}`, `${topDoc[1]} ملفات (${pct(topDoc[1], inc)}% من النواقص)`, 'border-rose-600'),
-    card('👩‍⚕️ أكثر ممرضة / تمريض نواقص', topNurse[0], `${topNurse[1]} ملفات (${pct(topNurse[1], inc)}% من النواقص)`, 'border-amber-600'),
-    card('🕵️ أكثر موظف راجع ملفات', topRev[0], `راجع ${topRev[1]} ملف (${pct(topRev[1], n)}%)`, 'border-sky-600'),
-    card('📄 أكثر نموذج عليه نقص', topForm[0], `ناقص في ${topForm[1]} ملف (${pct(topForm[1], n)}%)`, 'border-indigo-600')
-  ].join('');
-
-  // جدول النماذج الناقصة
-  $('auForms').innerHTML = Object.entries(formsCount).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td class="l font-bold">${esc(k)}</td><td class="font-black">${v}</td><td class="l"><div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-amber-500 h-2 rounded-full" style="width:${pct(v, n)}%"></div></div><span class="text-xs">${pct(v, n)}%</span></td></tr>`).join('') || '<tr><td colspan="3">لا توجد نواقص</td></tr>';
-
-  // جدول المراجعين
-  const revStats = {};
-  F.forEach(f => {
-    const r = f.reviewer;
-    if (!revStats[r]) revStats[r] = { total: 0, done: 0, inc: 0, depts: new Set() };
-    revStats[r].total++;
-    f.done ? revStats[r].done++ : revStats[r].inc++;
-    revStats[r].depts.add(f.dept);
-  });
-  $('auRev').innerHTML = Object.entries(revStats).sort((a, b) => b[1].total - a[1].total).map(([k, st]) => `<tr><td class="l font-bold">${esc(k)}</td><td class="font-black text-sky-800">${st.total}</td><td class="text-emerald-700 font-bold">${st.done}</td><td class="text-rose-700 font-bold">${st.inc}</td><td class="l text-xs">${esc([...st.depts].join('، '))}</td></tr>`).join('') || '<tr><td colspan="5">لا توجد بيانات</td></tr>';
-
-  // جدول ترتيب الأطباء
-  const dk = Object.keys(docsCount).sort((a, b) => docsCount[b] - docsCount[a]);
-  $('auDocs').innerHTML = dk.map(d => `<tr><td class="l font-bold">د. ${esc(d)}</td><td class="font-black text-rose-700">${docsCount[d]}</td><td>${pct(docsCount[d], inc)}%</td></tr>`).join('') || '<tr><td colspan="3">لا توجد نواقص مسجلة للأطباء</td></tr>';
-
-  // جدول ترتيب التمريض / الممرضات
-  const nk = Object.keys(nursesCount).sort((a, b) => nursesCount[b] - nursesCount[a]);
-  $('auNurses').innerHTML = nk.map(nr => `<tr><td class="l font-bold">${esc(nr)}</td><td class="font-black text-amber-700">${nursesCount[nr]}</td><td>${pct(nursesCount[nr], inc)}%</td></tr>`).join('') || '<tr><td colspan="3">لا توجد نواقص مسجلة للتمريض</td></tr>';
-
-  updateFollowSelect(docsCount, nursesCount);
-}
-
-function updateFollowSelect(docsCount, nursesCount) {
-  const F = fa().filter(f => !f.done);
-  const dc = docsCount || count(F.filter(f => f.doc !== 'غير محدد').map(f => f.doc));
-  const nc = nursesCount || count(F.filter(f => f.hasNurseIssue).map(f => f.nurse));
-  const role = $('auRoleType').value;
-  const sel = $('auDoc');
-  const cur = sel.value;
-
-  if (role === 'doc') {
-    const keys = Object.keys(dc).sort((a, b) => dc[b] - dc[a]);
-    sel.innerHTML = keys.length ? keys.map(d => `<option value="${esc(d)}">د. ${esc(d)} (${dc[d]} ملف)</option>`).join('') : '<option value="">لا يوجد أطباء بنواقص</option>';
-    if (keys.includes(cur)) sel.value = cur;
-  } else {
-    const keys = Object.keys(nc).sort((a, b) => nc[b] - nc[a]);
-    sel.innerHTML = keys.length ? keys.map(nr => `<option value="${esc(nr)}">${esc(nr)} (${nc[nr]} ملف)</option>`).join('') : '<option value="">لا يوجد تمريض بنواقص</option>';
-    if (keys.includes(cur)) sel.value = cur;
-  }
-  showFollow();
-}
-
-function showFollow() {
-  const role = $('auRoleType').value;
-  const targetVal = $('auDoc').value;
-  const list = fa().filter(f => !f.done && (role === 'doc' ? f.doc === targetVal : f.nurse === targetVal));
-  $('auFollow').innerHTML = list.length ? list.map(f => `<tr>
-    <td class="font-black">${esc(f.no)}</td>
-    <td class="l">${esc(f.dept)}</td>
-    <td class="l font-bold">${f.doc !== 'غير محدد' ? 'د. ' + esc(f.doc) : '—'}</td>
-    <td class="l text-amber-800 font-bold">${esc(f.nurse || '—')}</td>
-    <td class="l text-xs">${esc(f.missing.join('، '))}</td>
-    <td class="l text-xs">${esc(f.reviewer)}</td>
-  </tr>`).join('') : '<tr><td colspan="6">لا توجد ملفات ناقصة مطابقة للاختيار الحالي</td></tr>';
-}
-
-function exportFollow() {
-  if (!S.audit.length) return toast('لا توجد بيانات تدقيق', false);
-  const rows = fa().filter(f => !f.done).map(f => ({
-    'رقم الملف': f.no,
-    'القسم': f.dept,
-    'الطبيب المسؤول': f.doc !== 'غير محدد' ? 'د. ' + f.doc : 'غير محدد',
-    'التمريض / الممرضة': f.nurse || '—',
-    'النواقص': f.missing.join('، '),
-    'الملاحظات': f.note,
-    'المراجع': f.reviewer
-  }));
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'متابعة النواقص');
-  XLSX.writeFile(wb, `متابعة_نواقص_التدقيق_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
 function renderCompare() {
@@ -750,6 +611,103 @@ function renderDepts() {
   $('quality').innerHTML = q.map(([c, h, p]) => `<div class="p-3 rounded-xl border ${TONE[c]}"><b>${esc(h)}:</b> ${esc(p)}</div>`).join('') || '<p class="text-slate-500">لا توجد تنبيهات.</p>';
 }
 
+function renderAudit() {
+  const allDepts = [...new Set(S.audit.map(f => f.dept))].sort();
+  const curD = $('auFilterDept').value;
+  $('auFilterDept').innerHTML = '<option value="ALL">جميع الأقسام</option>' + allDepts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  if (allDepts.includes(curD)) $('auFilterDept').value = curD;
+
+  const allRevs = [...new Set(S.audit.map(f => f.reviewer))].sort();
+  const curR = $('auFilterRev').value;
+  $('auFilterRev').innerHTML = '<option value="ALL">جميع المراجعين</option>' + allRevs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+  if (allRevs.includes(curR)) $('auFilterRev').value = curR;
+
+  const F = fa(), n = F.length, done = F.filter(f => f.done).length, inc = n - done;
+  const incList = F.filter(f => !f.done);
+
+  const docs = count(incList.filter(f => f.doc !== 'غير محدد').map(f => f.doc));
+  const nurses = count(incList.filter(f => f.nurse).map(f => f.nurseName));
+  const rv = count(F.filter(f => f.reviewer !== 'غير محدد').map(f => f.reviewer));
+  const fc = count(incList.flatMap(f => f.missing));
+
+  const topDoc = topOf(docs);
+  const topNurse = topOf(nurses);
+  const topRev = topOf(rv);
+  const topForm = topOf(fc);
+
+  $('auKpis').innerHTML = [
+    card('إجمالي الملفات المدققة', n, 'من سجل التدقيق', 'border-[#0f2942]'),
+    card('الملفات المكتملة', done, `${pct(done, n)}% من الإجمالي`, 'border-emerald-500'),
+    card('الملفات غير المكتملة', inc, `${pct(inc, n)}% من الإجمالي`, 'border-rose-500'),
+    card('ملفات بها نواقص تمريض', incList.filter(f => f.nurse).length, `${pct(incList.filter(f => f.nurse).length, inc)}% من غير المكتملة`, 'border-teal-500'),
+    card('أكثر طبيب عنده نواقص', topDoc[0] === '—' ? '—' : `د. ${topDoc[0]}`, `${topDoc[1]} ملفات غير مكتملة`, 'border-rose-600'),
+    card('أكثر ممرضة / تمريض نواقص', topNurse[0], `${topNurse[1]} ملفات غير مكتملة`, 'border-amber-600'),
+    card('أكثر موظف راجع ملفات', topRev[0], `راجع ${topRev[1]} ملف`, 'border-sky-600'),
+    card('أكثر نموذج عليه نقص', topForm[0], `ناقص في ${topForm[1]} ملف`, 'border-indigo-600')
+  ].join('');
+
+  $('auForms').innerHTML = Object.entries(fc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td class="l font-bold">${esc(k)}</td><td>${v}</td><td class="l"><div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-amber-500 h-2 rounded-full" style="width:${pct(v, n)}%"></div></div><span class="text-xs">${pct(v, n)}%</span></td></tr>`).join('') || '<tr><td colspan="3">لا توجد بيانات</td></tr>';
+
+  const revMeta = {};
+  F.forEach(f => {
+    if (!revMeta[f.reviewer]) revMeta[f.reviewer] = { total: 0, done: 0, inc: 0, depts: new Set() };
+    revMeta[f.reviewer].total++;
+    f.done ? revMeta[f.reviewer].done++ : revMeta[f.reviewer].inc++;
+    revMeta[f.reviewer].depts.add(f.dept);
+  });
+  $('auRev').innerHTML = Object.entries(revMeta).sort((a, b) => b[1].total - a[1].total).map(([k, m]) => `<tr><td class="l font-bold">${esc(k)}</td><td class="font-black">${m.total}</td><td class="text-emerald-700 font-bold">${m.done}</td><td class="text-rose-700 font-bold">${m.inc}</td><td class="l text-xs">${esc([...m.depts].join('، '))}</td></tr>`).join('') || '<tr><td colspan="5">لا توجد بيانات</td></tr>';
+
+  const dk = Object.keys(docs).sort((a, b) => docs[b] - docs[a]);
+  $('auDocs').innerHTML = dk.map(d => `<tr><td class="l font-bold">د. ${esc(d)}</td><td class="font-black text-rose-700">${docs[d]}</td><td>${pct(docs[d], inc)}%</td></tr>`).join('') || '<tr><td colspan="3">لا توجد نواقص</td></tr>';
+
+  const nk = Object.keys(nurses).sort((a, b) => nurses[b] - nurses[a]);
+  $('auNurses').innerHTML = nk.map(nr => `<tr><td class="l font-bold">${esc(nr)}</td><td class="font-black text-amber-700">${nurses[nr]}</td><td>${pct(nurses[nr], inc)}%</td></tr>`).join('') || '<tr><td colspan="3">لا توجد نواقص</td></tr>';
+
+  updateFollowSelect(docs, nurses);
+}
+
+function updateFollowSelect(docs, nurses) {
+  const F = fa().filter(f => !f.done);
+  const dc = docs || count(F.filter(f => f.doc !== 'غير محدد').map(f => f.doc));
+  const nc = nurses || count(F.filter(f => f.nurse).map(f => f.nurseName));
+  const role = $('auRoleType').value;
+  const sel = $('auDoc'), cur = sel.value;
+
+  if (role === 'doc') {
+    const dk = Object.keys(dc).sort((a, b) => dc[b] - dc[a]);
+    sel.innerHTML = dk.length ? dk.map(d => `<option value="${esc(d)}">د. ${esc(d)} (${dc[d]})</option>`).join('') : '<option value="">لا يوجد أطباء بنواقص</option>';
+    if (dk.includes(cur)) sel.value = cur;
+  } else {
+    const nk = Object.keys(nc).sort((a, b) => nc[b] - nc[a]);
+    sel.innerHTML = nk.length ? nk.map(nr => `<option value="${esc(nr)}">${esc(nr)} (${nc[nr]})</option>`).join('') : '<option value="">لا يوجد تمريض بنواقص</option>';
+    if (nk.includes(cur)) sel.value = cur;
+  }
+  showFollow();
+}
+
+function showFollow() {
+  const role = $('auRoleType').value;
+  const val = $('auDoc').value;
+  const list = fa().filter(f => !f.done && (role === 'doc' ? f.doc === val : f.nurseName === val));
+  $('auFollow').innerHTML = list.length ? list.map(f => `<tr><td class="font-black">${esc(f.no)}</td><td class="l">${esc(f.dept)}</td><td class="l font-bold">${f.doc !== 'غير محدد' ? 'د. ' + esc(f.doc) : '—'}</td><td class="l text-amber-800">${esc(f.nurseName || '—')}</td><td class="l text-xs">${esc(f.missing.join('، '))}</td><td class="l text-xs">${esc(f.reviewer)}</td></tr>`).join('') : '<tr><td colspan="6">لا توجد ملفات ناقصة مطابقة للاختيار</td></tr>';
+}
+
+function exportFollow() {
+  if (!S.audit.length) return toast('لا توجد بيانات تدقيق', false);
+  const rows = fa().filter(f => !f.done).map(f => ({
+    'رقم الملف': f.no,
+    'القسم': f.dept,
+    'الطبيب': f.doc !== 'غير محدد' ? 'د. ' + f.doc : 'غير محدد',
+    'التمريض / الممرضة': f.nurseName || '—',
+    'النواقص': f.missing.join('، '),
+    'الملاحظات': f.note,
+    'المراجع': f.reviewer
+  }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'متابعة النواقص');
+  XLSX.writeFile(wb, `متابعة_النواقص_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+let rosSort = null;
 function renderRoster() {
   const depts = [...new Set(S.roster.map(r => r.dept))].sort();
   const cur = $('rosDept').value;
@@ -784,25 +742,23 @@ function printMonthly() {
   const T = ft();
   if (!T.length && !S.audit.length) return toast('لا توجد بيانات لإصدار التقرير', false);
   const a = agg(T), F = S.audit, fd = F.filter(f => f.done).length, finc = F.length - fd;
-  const incFiles = F.filter(f => !f.done);
-  const topDoc = topOf(count(incFiles.filter(f => f.doc !== 'غير محدد').map(f => f.doc)));
-  const topNurse = topOf(count(incFiles.filter(f => f.hasNurseIssue).map(f => f.nurse)));
+  const incF = F.filter(f => !f.done);
+  const topDoc = topOf(count(incF.filter(f => f.doc !== 'غير محدد').map(f => f.doc)));
+  const topNurse = topOf(count(incF.filter(f => f.nurse).map(f => f.nurseName)));
   const topRev = topOf(count(F.filter(f => f.reviewer !== 'غير محدد').map(f => f.reviewer)));
-  const topForm = topOf(count(incFiles.flatMap(f => f.missing)));
-
+  const topForm = topOf(count(incF.flatMap(f => f.missing)));
   const period = [...new Set(T.map(r => r.due.slice(0, 7)).filter(Boolean))].sort().join('، ') || 'غير محدد';
   const td = (v, x = '') => `<td style="border:1px solid #94a3b8;padding:6px;text-align:center;${x}">${v}</td>`;
   const th = v => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:center">${v}</th>`;
   const depts = Object.entries(group(T, r => r.unified)).map(([k, v]) => [k, agg(v)]);
   $('printArea').innerHTML = `<div style="font-family:Cairo,sans-serif;direction:rtl;padding:20px;color:#0f172a;font-size:13px">
     <div style="text-align:center;border-bottom:3px solid #0f2942;padding-bottom:10px"><h1 style="margin:0;font-size:18px">مستشفى محايل العام – التجمع الصحي بعسير</h1><p style="margin:4px 0;font-weight:bold">إدارة المعلومات الصحية – التقرير الشهري</p><p style="margin:0;font-size:12px">الفترة: ${esc(period)} • تاريخ الإصدار: ${new Date().toLocaleDateString('ar-SA')}</p></div>
-    <h3 style="margin:16px 0 6px">أولاً: تدقيق الملفات الطبية</h3>
-    <table style="border-collapse:collapse;width:100%"><tr>${th('الإجمالي')}${th('المكتملة')}${th('غير المكتملة')}${th('نسبة الاكتمال')}${th('أكثر طبيب نواقص')}${th('أكثر تمريض نواقص')}${th('أكثر مراجع')}${th('أكثر نموذج ناقص')}</tr>
-    <tr>${td(F.length)}${td(fd)}${td(finc)}${td(pct(fd, F.length) + '%')}${td(topDoc[0] === '—' ? '—' : 'د. ' + esc(topDoc[0]) + ' (' + topDoc[1] + ')')}${td(esc(topNurse[0]) + ' (' + topNurse[1] + ')')}${td(esc(topRev[0]) + ' (' + topRev[1] + ')')}${td(esc(topForm[0]) + ' (' + topForm[1] + ')')}</tr></table>
-    <h3 style="margin:16px 0 6px">ثانياً: مؤشرات التنويم</h3>
+    <h3 style="margin:16px 0 6px">أولاً: مؤشرات التنويم</h3>
     <table style="border-collapse:collapse;width:100%"><tr>${th('المهام')}${th('المسلّمة')}${th('نسبة المراجعة')}${th('الالتزام بالموعد')}${th('المرضى')}${th('الكفاءة')}</tr><tr>${td(a.n)}${td(a.delivered)}${td(a.revPct + '%')}${td(a.otPct + '%')}${td(a.patients)}${td(a.eff + '%', 'font-weight:bold')}</tr></table>
-    <h3 style="margin:16px 0 6px">ثالثاً: الأقسام الموحدة</h3>
+    <h3 style="margin:16px 0 6px">ثانياً: الأقسام الموحدة</h3>
     <table style="border-collapse:collapse;width:100%"><tr>${th('القسم')}${th('المهام')}${th('المسلّمة')}${th('المراجعة')}${th('الالتزام')}${th('المرضى')}</tr>${depts.map(([k, s]) => `<tr>${td(esc(k), 'text-align:right')}${td(s.n)}${td(s.delivered)}${td(s.revPct + '%')}${td(s.otPct + '%')}${td(s.patients)}</tr>`).join('')}</table>
+    <h3 style="margin:16px 0 6px">ثالثاً: تدقيق الملفات</h3>
+    <table style="border-collapse:collapse;width:100%"><tr>${th('الإجمالي')}${th('المكتملة')}${th('غير المكتملة')}${th('نسبة الاكتمال')}${th('أكثر طبيب نواقص')}${th('أكثر تمريض نواقص')}${th('أكثر مراجع')}${th('أكثر نموذج ناقص')}</tr><tr>${td(F.length)}${td(fd)}${td(finc)}${td(pct(fd, F.length) + '%')}${td(topDoc[0] === '—' ? '—' : 'د. ' + esc(topDoc[0]) + ' (' + topDoc[1] + ')')}${td(esc(topNurse[0]) + ' (' + topNurse[1] + ')')}${td(esc(topRev[0]) + ' (' + topRev[1] + ')')}${td(esc(topForm[0]) + ' (' + topForm[1] + ')')}</tr></table>
     <h3 style="margin:16px 0 6px">رابعاً: ملاحظات</h3><p style="min-height:50px;border-bottom:1px dotted #64748b"></p>
     <div style="display:flex;justify-content:space-between;margin-top:40px;text-align:center">
       <div style="width:30%"><p>أعدّه</p><p style="margin-top:36px;border-top:1px solid #334155">الاسم والتوقيع</p></div>
@@ -829,8 +785,8 @@ function renderAll() {
   const has = S.tasks.length || S.audit.length;
   $('emptyState').classList.toggle('hidden', !!has);
   populateFilters();
-  renderOverview(); renderAudit(); renderCompare(); renderStaff(); renderDaily(); renderDepts();
-  renderRoster(); renderRecords();
+  renderOverview(); renderCompare(); renderStaff(); renderDaily(); renderDepts();
+  renderAudit(); renderRoster(); renderRecords();
 }
 
 // ===================== NAVIGATION =====================
