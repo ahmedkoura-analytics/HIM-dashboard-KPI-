@@ -20,6 +20,34 @@
   td{padding:.55rem;text-align:center;border-top:1px solid #f1f5f9}
   .l{text-align:right!important}
   .wrap{overflow-x:auto}
+  .hdr-anim{position:relative;overflow:hidden;background:linear-gradient(120deg,#e0f2fe,#ffffff,#cffafe,#e0f2fe);background-size:300% 300%;animation:hdrGrad 14s ease infinite}
+  @keyframes hdrGrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .hdr-orb{position:absolute;border-radius:50%;filter:blur(36px);opacity:.45;pointer-events:none;animation:hdrFloat 9s ease-in-out infinite}
+  @keyframes hdrFloat{50%{transform:translate(14px,-16px)}}
+  .hdr-shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:hdrShine 5s ease-in-out infinite;pointer-events:none}
+  @keyframes hdrShine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .hdr-line{position:absolute;bottom:0;right:0;left:0;height:3px;background:linear-gradient(90deg,#0096d6,#10b981,#0096d6);background-size:200% 100%;animation:hdrGrad 6s linear infinite}
+  .hdr-inner{position:relative;z-index:1}
+  .fade-up{animation:fadeUp .7s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .title-shine{background:linear-gradient(90deg,#0f2942,#0096d6,#10b981,#0f2942);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleShine 7s linear infinite}
+  @keyframes titleShine{to{background-position:300% 0}}
+  .hdr-chips>span{animation:chipIn .6s cubic-bezier(.2,.8,.2,1) both}
+  .hdr-chips>span:nth-child(2){animation-delay:.08s}.hdr-chips>span:nth-child(3){animation-delay:.16s}.hdr-chips>span:nth-child(4){animation-delay:.24s}
+  @keyframes chipIn{from{opacity:0;transform:translateY(-6px) scale(.9)}to{opacity:1;transform:none}}
+  .sync-dot{position:relative}
+  .sync-dot::after{content:"";position:absolute;inset:0;border-radius:9999px;background:#10b981;animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite}
+  @keyframes ping{75%,100%{transform:scale(2.4);opacity:0}}
+  .brand{display:inline-flex;align-items:center;gap:.75rem;cursor:default}
+  .brand-mark{position:relative;isolation:isolate;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;letter-spacing:.5px;background:linear-gradient(135deg,#0096d6,#10b981);box-shadow:0 8px 20px rgba(0,150,214,.35);animation:brandFloat 3s ease-in-out infinite;transition:transform .3s}
+  .brand-mark::after{content:"";position:absolute;inset:-4px;border-radius:18px;z-index:-1;background:conic-gradient(#0096d6,#10b981,#f59e0b,#0096d6);filter:blur(6px);opacity:.6;animation:brandSpin 4s linear infinite}
+  .brand:hover .brand-mark{transform:scale(1.08) rotate(-6deg)}
+  .brand-name{font-weight:900;font-size:1rem;background:linear-gradient(90deg,#0f2942,#0096d6,#10b981,#0f2942);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleShine 6s linear infinite}
+  .brand-name:hover{animation-duration:1.5s}
+  .brand-tag{font-size:.7rem;color:#64748b;font-weight:700;letter-spacing:.3px}
+  @keyframes brandFloat{50%{transform:translateY(-4px)}}
+  @keyframes brandSpin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.hdr-anim,.hdr-orb,.hdr-shine,.hdr-line,.fade-up,.title-shine,.hdr-chips>span,.sync-dot::after,.brand-mark,.brand-mark::after,.brand-name{animation:none}}
   #printArea{display:none}
   @media print{
     body>*:not(#printArea){display:none!important}
@@ -33,16 +61,17 @@
 <!-- Sidebar -->
 <aside id="side" class="side text-white w-72 fixed lg:sticky top-0 right-0 h-screen z-50 translate-x-full lg:translate-x-0 transition-transform flex flex-col no-print overflow-y-auto">
   <div class="p-5 border-b border-white/10 flex items-center gap-3">
-    <img alt="HIMS" width="46" height="46" class="rounded-xl shrink-0" src="data:image/png;base64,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"/>
+    <img id="sideLogo" alt="HIMS" width="46" height="46" class="rounded-xl shrink-0 object-cover bg-white/10" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAA4S0lEQVR42u2de5xcZZnnf8/7nnOqqrvTuZGESxIQyK0DAiEhSJDmohLxArrTjDCrg3dn1Nl1RnfcmZ1pehXUZXbHy+6sszrMuK46ph0HvAwiIEQRkXAJhHQSCAQSkkhC7n2pyznvs3+cU1Wnqqu6q05duqrzvH5aUt3n1Hve877f53ne533e5wWkSJEiRYoUKVKkSJEiRYoUKVKkSJEiRYoUKVKkSJEiRYoUKVKkSJFStvx/T9l4VJ4K5TwAAAAASUVORK5CYII="/>
     <div>
-      <h2 class="font-black leading-tight">مؤشرات التنويم والتدقيق</h2>
-      <p class="text-xs text-sky-300">إدارة المعلومات الصحية • محايل</p>
+      <p id="sideCluster" class="text-[11px] text-sky-300 font-bold">تجمع عسير الصحي</p>
+      <h2 id="sideHospital" class="font-black leading-tight text-sm">مستشفى محايل العام</h2>
+      <p id="sideDept" class="text-xs text-amber-300 font-bold mt-0.5">إدارة المعلومات الصحية</p>
     </div>
   </div>
   <div class="p-4">
     <div class="bg-white/5 rounded-xl p-3 border border-white/10">
-      <p class="text-[11px] text-slate-300">مدير المستشفى</p>
-      <p class="text-sm font-black text-amber-300">د. أحمد معدي آل غنية</p>
+      <p id="sideMgrTitle" class="text-[11px] text-slate-300">مدير إدارة المعلومات الصحية</p>
+      <p id="sideMgrName" class="text-sm font-black text-amber-300">احمد حمزه عبيد عسيري</p>
     </div>
   </div>
   <nav id="nav" class="px-3 pb-3 space-y-1 flex-1">
@@ -54,10 +83,13 @@
     <button data-tab="audit" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">📋 تدقيق الملفات والأطباء</button>
     <button data-tab="roster" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">🩺 كادر التمريض</button>
     <button data-tab="records" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">🗂️ سجل المهام</button>
+    <button data-tab="settings" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">⚙️ الإعدادات والتصنيف</button>
+    <button data-tab="activity" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">🕒 سجل العمليات والتنبيهات</button>
     <button data-tab="share" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-white/10">📱 الباركود</button>
   </nav>
   <div class="p-4 border-t border-white/10 text-xs space-y-1.5 bg-black/20">
     <div class="flex justify-between"><span class="text-slate-400">المصدر</span><span id="srcName" class="text-emerald-300 font-bold truncate max-w-[150px]">لا يوجد</span></div>
+    <div class="flex justify-between"><span class="text-slate-400">المزامنة المباشرة</span><span id="syncBadge" class="text-amber-300 font-bold">غير مربوط</span></div>
     <div class="flex justify-between"><span class="text-slate-400">آخر تحديث</span><span id="lastUpd" class="text-sky-300 font-bold">—</span></div>
     <div class="flex justify-between"><span class="text-slate-400">المستهدف للمهمة</span><span id="targetBadge" class="text-sky-300 font-bold">35 مريض</span></div>
   </div>
@@ -66,33 +98,93 @@
 <main class="flex-1 min-w-0 p-4 md:p-6 lg:p-8 flex flex-col gap-6">
 
   <!-- Header -->
-  <header class="card flex flex-col xl:flex-row xl:items-center justify-between gap-4 no-print">
-    <div class="space-y-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>تحديث تلقائي</span>
-        <span id="liveDay" class="text-xs font-extrabold text-[#0f2942] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full"></span>
-        <span id="liveDate" class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full"></span>
-        <span id="liveTime" dir="ltr" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full font-mono"></span>
+  <header class="card no-print space-y-4">
+    <!-- الصف 1: الهوية والحالة -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="document.getElementById('side').classList.toggle('translate-x-full')" class="lg:hidden bg-slate-100 text-sm font-bold px-3 py-2 rounded-xl shrink-0">☰</button>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-slate-500">إدارة المعلومات الصحية</p>
+          <h1 id="pageTitle" class="text-xl md:text-2xl font-black title-shine w-fit">لوحة المؤشرات الرئيسية</h1>
+        </div>
       </div>
-      <h1 id="pageTitle" class="text-xl md:text-2xl font-black">لوحة المؤشرات الرئيسية</h1>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <span class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full"><span class="w-2 h-2 rounded-full bg-emerald-500 sync-dot"></span>مزامنة ثنائية</span>
+        <span id="liveDay" class="text-[#0f2942] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full"></span>
+        <span id="liveDate" class="text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full"></span>
+        <span id="liveTime" dir="ltr" class="text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full font-mono"></span>
+        <label class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3 py-1 rounded-full">
+          <span>🔐</span>
+          <select id="roleSelect" class="bg-slate-800 text-amber-300 font-black text-xs rounded-lg px-2 py-0.5 border border-slate-700 focus:outline-none cursor-pointer">
+            <option value="admin">مدير النظام</option>
+            <option value="editor">مدخل بيانات</option>
+            <option value="reviewer">مراجع / منسق</option>
+            <option value="viewer">مشاهد فقط</option>
+          </select>
+        </label>
+      </div>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <label class="cursor-pointer bg-[#0f2942] hover:bg-[#173d63] text-white text-sm font-bold px-4 py-2.5 rounded-xl">📥 رفع ملف Excel
-        <input type="file" accept=".xlsx,.xls" id="fileInput" class="hidden"/></label>
-      <button id="linkBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl">🔗 ربط للتحديث التلقائي</button>
-      <button id="refreshBtn" class="hidden bg-emerald-600 text-white text-sm font-bold px-3 py-2.5 rounded-xl">⟳ تحديث الآن</button>
-      <button onclick="document.getElementById('side').classList.toggle('translate-x-full')" class="lg:hidden bg-slate-100 text-sm font-bold px-3 py-2.5 rounded-xl">☰ القائمة</button>
-      <button id="printMonthlyBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl">📑 تقرير شهري رسمي</button>
-      <button onclick="window.print()" class="bg-sky-50 text-sky-700 border border-sky-200 text-sm font-bold px-3 py-2.5 rounded-xl">🖨️ طباعة الشاشة</button>
-      <button id="resetBtn" class="bg-slate-100 hover:bg-slate-200 text-sm font-bold px-3 py-2.5 rounded-xl">مسح البيانات المحفوظة</button>
+
+    <!-- الصف 2: الأدوات مجمعة حسب الوظيفة -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-[11px] font-black text-slate-500">📂 البيانات والمزامنة</div>
+        <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer bg-[#0f2942] hover:bg-[#173d63] text-white text-xs font-bold px-3 py-2 rounded-lg">📥 رفع Excel
+            <input type="file" accept=".xlsx,.xls" id="fileInput" class="hidden"/></label>
+          <button id="linkBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🔗 ربط ملف حي</button>
+          <button id="refreshBtn" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">⟳ سحب من الشيت</button>
+          <button id="saveExcelBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg">💾 حفظ في الإكسل</button>
+          <button id="backupBtn" type="button" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg">🗂️ نسخة مؤرخة</button>
+        </div>
+      </div>
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
+        <div class="text-[11px] font-black text-emerald-800">📑 التقارير والطباعة</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="rptType" class="bg-white border border-emerald-200 text-emerald-900 text-xs font-bold px-3 py-2 rounded-lg"><option value="week">أسبوعي</option><option value="month">شهري</option><option value="custom">مخصص (حسب فلاتر التاريخ)</option></select>
+          <input type="date" id="rptDate" class="bg-white border border-emerald-200 text-xs font-bold px-2.5 py-1.5 rounded-lg"/>
+          <button id="printMonthlyBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة التقرير</button>
+          <button onclick="window.print()" class="bg-white text-sky-700 border border-sky-200 text-xs font-bold px-3 py-2 rounded-lg">طباعة الشاشة</button>
+        </div>
+      </div>
+      <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 space-y-2">
+        <div class="text-[11px] font-black text-amber-800">🛠️ استرجاع وأدوات</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="histSel" class="bg-white border border-amber-200 text-amber-900 text-xs font-bold px-2.5 py-2 rounded-lg" title="النسخ المحفوظة في المتصفح"></select>
+          <button id="histLoadBtn" type="button" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg">↩ استرجاع</button>
+          <button id="undoBtn" class="bg-white border border-amber-200 text-amber-800 text-xs font-bold px-3 py-2 rounded-lg">↶ تراجع</button>
+          <button id="pullMonthBtn" type="button" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-2 rounded-lg">⬇️ جلب الشهر</button>
+          <button id="resetBtn" class="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-lg">مسح المحفوظ</button>
+        </div>
+      </div>
     </div>
-    <p id="syncStatus" class="text-xs font-bold text-slate-500 w-full xl:w-auto"></p>
+
+    <!-- الصف 3: الحالة والفلترة الزمنية -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-t border-slate-200 pt-3">
+      <p id="syncStatus" class="text-xs font-bold text-slate-600">💡 لربط ثنائي مباشر اضغط «ربط ملف حي» في Chrome أو Edge.</p>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <label class="inline-flex items-center gap-1.5 bg-white border border-sky-200 text-[#0f2942] px-3 py-1.5 rounded-lg">
+          <span>🗓️ شهر البيانات:</span>
+          <select id="globalMonthPick" class="bg-transparent font-black text-sky-800 focus:outline-none cursor-pointer">
+            <option value="ALL">كل الأشهر المتاحة</option>
+          </select>
+        </label>
+        <label class="inline-flex items-center gap-1.5 bg-white border border-emerald-200 text-emerald-900 px-3 py-1.5 rounded-lg cursor-pointer" title="تحديث تلقائي كل 3 ثوانٍ عند تغيّر ملف الإكسل">
+          <input type="checkbox" id="autoWatchChk" checked class="w-3.5 h-3.5"/>
+          <span>مراقبة حية (3ث)</span>
+        </label>
+      </div>
+    </div>
   </header>
 
   <div id="emptyState" class="card text-center py-12 hidden no-print">
     <div class="text-5xl mb-3">📂</div>
-    <p class="text-lg font-black">ارفع ملف الإكسل الموحد للبدء</p>
-    <p class="text-sm text-slate-500 mt-2">يقرأ الملف شيتات «سجل المهام»، و«سجل تدقيق الملفات»، و«كادر التمريض»، و«تصنيف الأقسام»، و«إعدادات».</p>
+    <p class="text-lg font-black">ارفع ملف الإكسل الموحد أو اربطه مباشرة، أو ابدأ بإضافة السجلات من الأقسام</p>
+    <p class="text-sm text-slate-500 mt-2">يدعم القراءة والكتابة المباشرة لشيتات: «سجل المهام»، و«سجل تدقيق الملفات»، و«كادر التمريض»، و«تصنيف الأقسام»، و«إعدادات».</p>
+    <div class="mt-4 flex justify-center gap-3">
+      <button onclick="openTaskForm()" class="bg-[#0f2942] text-white text-sm font-bold px-4 py-2 rounded-xl">+ إضافة أول مهمة</button>
+      <button onclick="openAuditForm()" class="bg-amber-600 text-white text-sm font-bold px-4 py-2 rounded-xl">+ إضافة ملف تدقيق</button>
+    </div>
   </div>
 
   <!-- Filters (task pages) -->
@@ -125,6 +217,15 @@
       <div class="card"><h3 class="font-black mb-2">النماذج الناقصة في ملفات التدقيق</h3><div class="h-72"><canvas id="cForms"></canvas></div></div>
       <div class="card"><h3 class="font-black mb-2">حالة المهام</h3><div class="h-64"><canvas id="cStatus"></canvas></div></div>
       <div class="card lg:col-span-2"><h3 class="font-black mb-2">المنحنى الزمني حسب الاستحقاق</h3><div class="h-64"><canvas id="cTime"></canvas></div></div>
+    </div>
+    <div class="card wrap">
+      <h3 class="font-black mb-3">بطاقة الأداء الشاملة للأقسام الموحدة</h3>
+      <table>
+        <thead><tr>
+          <th class="l">القسم الموحد</th><th>المهام</th><th>المرضى</th><th>التسليم</th><th>المراجعة</th><th>الالتزام</th><th>المتأخرة</th><th>الكفاءة</th><th>الموظفون</th><th>مرضى/موظف</th><th>ملفات ناقصة</th><th>تعارض</th>
+        </tr></thead>
+        <tbody id="scorecard"></tbody>
+      </table>
     </div>
   </section>
 
@@ -177,10 +278,6 @@
 
   <!-- Audit -->
   <section id="v-audit" class="view hidden space-y-6">
-    <div class="card space-y-3">
-      <h3 class="font-black">🎯 المؤشرات الستة الرئيسية</h3>
-      <div id="sixInd" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
-    </div>
     <div id="auKpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="card wrap"><h3 class="font-black mb-3">النماذج الناقصة</h3>
@@ -188,6 +285,29 @@
       <div class="card wrap"><h3 class="font-black mb-3">المراجعون حسب الدفعات</h3>
         <table><thead><tr><th class="l">المراجع</th><th>الملفات</th><th class="l">الأقسام</th></tr></thead><tbody id="auRev"></tbody></table></div>
     </div>
+
+    <!-- All Audit Records Management -->
+    <div class="card space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-black">إدارة سجل تدقيق الملفات (إضافة / تعديل / حذف)</h3>
+        <div class="flex flex-wrap gap-2">
+          <input id="auSearch" placeholder="بحث برقم الملف أو القسم أو الطبيب..." class="border rounded-xl px-3 py-2 text-xs w-60"/>
+          <select id="auStatusFilter" class="border rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="ALL">كل الملفات</option>
+            <option value="INC">غير مكتمل فقط</option>
+            <option value="DONE">مكتمل فقط</option>
+          </select>
+          <button onclick="openAuditForm()" class="bg-[#0f2942] hover:bg-[#173d63] text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ إضافة ملف تدقيق</button>
+        </div>
+      </div>
+      <div class="wrap max-h-96 overflow-y-auto">
+        <table>
+          <thead><tr><th>رقم الملف</th><th class="l">القسم</th><th class="l">النواقص</th><th>الحالة</th><th class="l">الطبيب</th><th>التمريض</th><th class="l">المراجع</th><th>إجراءات</th></tr></thead>
+          <tbody id="auAllTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="card space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-black">متابعة الأطباء: الملفات الناقصة</h3>
@@ -196,7 +316,7 @@
           <button id="auExport" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">📊 تصدير متابعة كل الأطباء</button>
         </div>
       </div>
-      <div class="wrap"><table><thead><tr><th>رقم الملف</th><th class="l">القسم</th><th class="l">النواقص</th></tr></thead><tbody id="auFollow"></tbody></table></div>
+      <div class="wrap"><table><thead><tr><th>رقم الملف</th><th class="l">القسم</th><th class="l">النواقص</th><th>إجراء</th></tr></thead><tbody id="auFollow"></tbody></table></div>
     </div>
     <div class="card wrap"><h3 class="font-black mb-3">ترتيب الأطباء حسب النواقص</h3>
       <table><thead><tr><th class="l">الطبيب</th><th>الملفات غير المكتملة</th></tr></thead><tbody id="auDocs"></tbody></table></div>
@@ -207,26 +327,237 @@
     <div id="rosKpis" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
     <div class="card space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-black">كادر التمريض</h3>
+        <h3 class="font-black">كادر التمريض (إضافة / تعديل / حذف)</h3>
         <div class="flex flex-wrap gap-2">
           <select id="rosDept" class="border rounded-xl px-3 py-2 text-xs font-bold"></select>
-          <input id="rosSearch" placeholder="بحث بالرقم أو الوظيفة..." class="border rounded-xl px-3 py-2 text-xs w-56"/>
+          <input id="rosSearch" placeholder="بحث بالرقم أو الاسم أو الوظيفة..." class="border rounded-xl px-3 py-2 text-xs w-56"/>
+          <button onclick="openRosterForm()" class="bg-[#0f2942] hover:bg-[#173d63] text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ إضافة موظف</button>
         </div>
       </div>
-      <div class="wrap"><table><thead><tr><th class="l">رقم الحاسب</th><th class="l">القسم</th><th class="l">الوظيفة</th><th class="l">الاسم (تقريبي - يُراجع)</th></tr></thead><tbody id="rosTbl"></tbody></table></div>
+      <div class="wrap"><table><thead><tr><th class="l">رقم الحاسب</th><th class="l">القسم</th><th class="l">الوظيفة</th><th class="l">الاسم</th><th>إجراءات</th></tr></thead><tbody id="rosTbl"></tbody></table></div>
     </div>
   </section>
 
   <!-- Records -->
   <section id="v-records" class="view hidden space-y-4">
     <div class="card space-y-3">
-      <div class="flex flex-col md:flex-row justify-between gap-3">
-        <input id="search" type="text" placeholder="ابحث برقم المهمة أو الموظف أو القسم أو الملاحظات..." class="border rounded-xl px-3 py-2 text-sm w-full md:w-96"/>
-        <button id="exportBtn" class="bg-emerald-600 text-white text-sm font-bold px-4 py-2 rounded-xl">📤 تصدير Excel</button>
+      <div class="flex flex-col lg:flex-row justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <input id="search" type="text" placeholder="ابحث برقم المهمة أو الموظف أو القسم أو الملاحظات..." class="border rounded-xl px-3 py-2 text-sm w-full sm:w-80"/>
+          <button onclick="openBatchTaskModal()" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">⚡ إضافة مهام متعددة / دفعة</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openTaskForm()" class="bg-[#0f2942] hover:bg-[#173d63] text-white text-sm font-bold px-4 py-2 rounded-xl">+ إضافة مهمة جديدة</button>
+          <button id="exportBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-xl">📤 تصدير Excel</button>
+        </div>
+      </div>
+      <div id="recBulkBar" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-black text-sky-950">تم تحديد <span id="recSelCount">0</span> مهمة</span>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="bulkSelectedDone()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg">✓ اعتماد إنجاز ومراجعة المحدد</button>
+          <button onclick="bulkSelectedDelete()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg">🗑️ حذف المحدد</button>
+          <button onclick="clearRecSelection()" class="bg-white border font-bold px-3 py-1.5 rounded-lg">إلغاء التحديد</button>
+        </div>
       </div>
       <div class="wrap"><table><thead><tr>
-        <th data-k="id">#</th><th data-k="task" class="l">المهمة</th><th data-k="staff" class="l">الموظف</th><th data-k="rawDept" class="l">القسم (السجل)</th><th data-k="unified">القسم الموحد</th><th data-k="due">الاستحقاق</th><th data-k="status">الحالة</th><th data-k="patients">المرضى</th><th data-k="delay">التأخير</th><th class="l">ملاحظات</th>
+        <th><input type="checkbox" id="recSelAll" title="تحديد الكل"/></th>
+        <th data-k="id">#</th><th data-k="task" class="l">المهمة</th><th data-k="staff" class="l">الموظف</th><th data-k="rawDept" class="l">القسم (السجل)</th><th data-k="unified">القسم الموحد</th><th data-k="due">الاستحقاق</th><th data-k="status">الحالة</th><th data-k="patients">المرضى</th><th data-k="delay">التأخير</th><th class="l">ملاحظات</th><th>إجراءات</th>
       </tr></thead><tbody id="recTbl"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Settings & Dept Classification -->
+  <section id="v-settings" class="view hidden space-y-6">
+    <!-- 0. Permissions & Role Lock -->
+    <div class="card space-y-4 border-r-4 border-amber-500">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h3 class="font-black text-base">🔐 إدارة الصلاحيات والأدوار (الإضافة، التعديل، الحذف، والاعتماد)</h3>
+          <p class="text-xs text-slate-500">تحكم في صلاحيات كل دور وفعّل رمز PIN لحماية التعديلات والحذف والاعتماد داخل البرنامج</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-600">رمز PIN للتحكم:</span>
+          <input type="password" id="setPinInput" placeholder="اختياري (مثال 1234)" class="border rounded-xl px-3 py-1.5 text-xs font-mono w-36"/>
+          <button type="button" onclick="togglePinLock()" id="pinLockBtn" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">🔓 تفعيل القفل بـ PIN</button>
+        </div>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="l">الدور الوظيفي</th>
+              <th>إضافة سجلات</th>
+              <th>تعديل سجلات</th>
+              <th>حذف سجلات</th>
+              <th>اعتماد / إكمال</th>
+              <th>تعديل الإعدادات والربط</th>
+              <th>مزامنة وكتابة الإكسل</th>
+            </tr>
+          </thead>
+          <tbody id="permMatrixTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 1. Org, Document Header & Logo Designer -->
+    <div class="card space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h3 class="font-black text-base">🏛️ التحكم الكامل بالهوية والهيدر وتصميم المستندات</h3>
+          <p class="text-xs text-slate-500">اضبط اللوجو والهيدر والاعتمادات ونمط الطباعة من مكان واحد، وكلها تُحفظ في الإكسل</p>
+        </div>
+        <button onclick="openOfficialDocBuilder()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">📄 مصمم المستندات والتقارير الرسمية</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">التجمع الصحي / الجهة العليا</label><input type="text" id="setCluster" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم المستشفى / المنشأة</label><input type="text" id="setHospital" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم الإدارة / القسم</label><input type="text" id="setDeptTitle" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">رمز الوثيقة (Document Code)</label><input type="text" id="setDocCode" class="w-full border rounded-xl px-3 py-2 text-xs font-bold font-mono" dir="ltr"/></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">المسمى الوظيفي للمسؤول</label><input type="text" id="setMgrTitle" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم مدير الإدارة</label><input type="text" id="setMgrName" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">المُعدّ (توقيع 1)</label><input type="text" id="setPreparedBy" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">المراجع (توقيع 2)</label><input type="text" id="setReviewedBy" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+
+      <!-- Logos & Header Style Box -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+        <div class="font-black text-xs text-[#0f2942]">🖼️ إعدادات اللوجو ونمط الهيدر في التقارير والمستندات</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div class="bg-white border rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="space-y-1">
+              <div class="text-xs font-bold">الشعار الرئيسي (يمين الهيدر)</div>
+              <div id="logoState" class="text-[11px] text-slate-500 font-bold">الشعار الافتراضي</div>
+            </div>
+            <div class="flex gap-1.5">
+              <label class="cursor-pointer bg-[#0f2942] hover:bg-[#173d63] text-white text-xs font-bold px-3 py-1.5 rounded-lg">رفع
+                <input type="file" accept="image/*" id="setLogoInput" class="hidden"/></label>
+              <button type="button" onclick="resetLogo('logo')" class="bg-slate-100 hover:bg-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">افتراضي</button>
+            </div>
+          </div>
+
+          <div class="bg-white border rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="space-y-1">
+              <div class="text-xs font-bold">شعار ثانوي / رؤية / جهة (يسار الهيدر)</div>
+              <div id="logo2State" class="text-[11px] text-slate-500 font-bold">غير محدد</div>
+            </div>
+            <div class="flex gap-1.5">
+              <label class="cursor-pointer bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">رفع
+                <input type="file" accept="image/*" id="setLogo2Input" class="hidden"/></label>
+              <button type="button" onclick="resetLogo('logo2')" class="bg-slate-100 hover:bg-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">إزالة</button>
+            </div>
+          </div>
+
+          <div class="bg-white border rounded-xl p-3 space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700">ستايل الهيدر الرسمي</label>
+            <select id="setHeaderStyle" class="w-full border rounded-lg px-2.5 py-1.5 text-xs font-bold">
+              <option value="royal">ملكي رسمي (إطار مزدوج + شريط معلومات)</option>
+              <option value="modern">عصري (تدرج كحلي وسماوي أنيق)</option>
+              <option value="classic">كلاسيكي إداري (خطوط رسمية نظيفة)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center text-xs font-bold">
+          <label class="flex items-center gap-2 bg-white border rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="setShowWatermark" class="w-4 h-4"/> تفعيل علامة مائية (Watermark) خلف المستند
+          </label>
+          <input type="text" id="setWatermarkText" placeholder="نص العلامة المائية (مثال: نسخة معتمدة)" class="border rounded-xl px-3 py-2 text-xs font-bold bg-white"/>
+          <label class="flex items-center gap-2 bg-white border rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="setShowBarcodeInDoc" class="w-4 h-4"/> إظهار رمز التحقق / الباركود في المستندات
+          </label>
+        </div>
+      </div>
+
+      <!-- KPI Targets -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1">
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">مستهدف المرضى / مهمة</label><input type="number" id="setTargetInput" min="1" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">مستهدف التسليم (%)</label><input type="number" id="setDlvTarget" min="0" max="100" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">مستهدف المراجعة (%)</label><input type="number" id="setRevTarget" min="0" max="100" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">مستهدف الالتزام (%)</label><input type="number" id="setOtTarget" min="0" max="100" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات وتوصيات التقرير الشهري الرسمي (تُطبع تلقائياً)</label>
+        <textarea id="setMonthlyNote" rows="2" placeholder="اكتب ملاحظات أو توصيات التقرير الشهري هنا..." class="w-full border rounded-xl px-3 py-2 text-xs font-bold"></textarea>
+      </div>
+
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+        <button type="button" onclick="openOfficialDocBuilder()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">✨ معاينة وطباعة مستند مخصص الآن</button>
+        <button id="saveTargetBtn" class="bg-[#0f2942] hover:bg-[#173d63] text-white text-sm font-bold px-6 py-2.5 rounded-xl">💾 حفظ جميع الإعدادات وتحديث الإكسل</button>
+      </div>
+    </div>
+
+    <!-- 2. Dept Classification -->
+    <div class="card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-black text-base">🏷️ ربط وتصنيف الأقسام (شيت «تصنيف الأقسام»)</h3>
+          <p class="text-xs text-slate-500">تعديل أي ربط هنا يُحدّث تصنيف المهام ويُحفظ مباشرة في شيت الإكسل</p>
+        </div>
+        <button onclick="openDeptMapForm()" class="bg-[#0f2942] hover:bg-[#173d63] text-white text-xs font-bold px-4 py-2 rounded-xl">+ إضافة تصنيف قسم</button>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th class="l">القسم كما يُكتب في السجل</th><th class="l">القسم الموحد</th><th>إجراءات</th></tr></thead>
+          <tbody id="deptMapTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Custom Units Mapping (Audit <-> Roster <-> Unified Dept) -->
+    <div class="card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-black text-base">🏥 ربط الوحدات التشغيلية (التدقيق × الكادر × المهام)</h3>
+          <p class="text-xs text-slate-500">تحكّم كامل في الوحدات الظاهرة بجدول «الوحدات: التدقيق مقابل الكادر ومهام السجل»</p>
+        </div>
+        <button onclick="openUnitForm()" class="bg-[#0f2942] hover:bg-[#173d63] text-white text-xs font-bold px-4 py-2 rounded-xl">+ إضافة وحدة</button>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th class="l">اسم الوحدة</th><th class="l">قسم التدقيق (EN)</th><th class="l">أقسام التمريض (مفصولة بفاصلة)</th><th class="l">القسم الموحد</th><th>إجراءات</th></tr></thead>
+          <tbody id="unitsMapTbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Activity & Smart Action Center -->
+  <section id="v-activity" class="view hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card space-y-3">
+        <h3 class="font-black">🎯 مركز الإجراءات السريعة</h3>
+        <p class="text-xs text-slate-500">نفّذ إجراءات إدارية فورية على البيانات وتحديث ملف الإكسل تلقائياً</p>
+        <div class="space-y-2 pt-1">
+          <button onclick="quickApproveAllTasks()" class="w-full text-right bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-xs px-4 py-3 rounded-xl flex justify-between items-center">
+            <span>✓ اعتماد إنجاز ومراجعة المهام المفلترة</span><span>←</span>
+          </button>
+          <button onclick="bulkDeleteCompletedAudit()" class="w-full text-right bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs px-4 py-3 rounded-xl flex justify-between items-center">
+            <span>🧹 أرشفة/حذف ملفات التدقيق المكتملة</span><span>←</span>
+          </button>
+          <button onclick="openCustomReportModal()" class="w-full text-right bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-bold text-xs px-4 py-3 rounded-xl flex justify-between items-center">
+            <span>📋 إنشاء تقرير مخصص لموظف أو قسم (طباعة/Excel)</span><span>←</span>
+          </button>
+          <button onclick="downloadWorkbookTemplate()" class="w-full text-right bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold text-xs px-4 py-3 rounded-xl flex justify-between items-center">
+            <span>📥 تنزيل قالب Excel جاهز بجميع الشيتات</span><span>←</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-black">🕒 سجل العمليات والتعديلات (Activity Log)</h3>
+            <p class="text-xs text-slate-500">يُوثّق كل إضافة أو تعديل أو حذف أو مزامنة تتم داخل البرنامج</p>
+          </div>
+          <button onclick="clearActivityLog()" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl">مسح السجل</button>
+        </div>
+        <div id="activityList" class="space-y-2 max-h-[28rem] overflow-y-auto"></div>
+      </div>
     </div>
   </section>
 
@@ -245,16 +576,25 @@
   </section>
 
   <footer class="card !py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm no-print">
-    <div class="font-extrabold">تم التنفيذ والتصميم بواسطة <span class="text-[#0096d6]">Ahmed Koura</span></div>
-    <a href="https://wa.me/201140535768" target="_blank" rel="noopener" dir="ltr" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold px-3.5 py-1.5 rounded-xl">WhatsApp: 01140535768</a>
+    <div class="flex flex-col gap-1">
+      <span class="brand-tag">تصميم وتطوير</span>
+      <div class="brand">
+        <span class="brand-mark">AK</span>
+        <span class="brand-name">Ahmed Abdullah Ali Koura</span>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 justify-center">
+      <a href="https://wa.me/201140535768" target="_blank" rel="noopener" dir="ltr" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold px-3.5 py-1.5 rounded-xl">WhatsApp: 01140535768</a>
+      <a href="mailto:akoura46@gmail.com" dir="ltr" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold px-3.5 py-1.5 rounded-xl">✉️ akoura46@gmail.com</a>
+    </div>
   </footer>
 </main>
 
 <!-- Modal -->
 <div id="modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50 no-print">
-  <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-    <div class="bg-[#0f2942] text-white px-6 py-4 flex justify-between"><h3 id="mTitle" class="font-black"></h3><button id="mClose" class="text-xl">✕</button></div>
-    <div id="mBody" class="p-5 overflow-y-auto space-y-2 text-sm"></div>
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-[#0f2942] text-white px-6 py-4 flex justify-between items-center"><h3 id="mTitle" class="font-black"></h3><button id="mClose" class="text-xl hover:text-amber-300">✕</button></div>
+    <div id="mBody" class="p-5 overflow-y-auto space-y-3 text-sm"></div>
   </div>
 </div>
 
@@ -262,28 +602,90 @@
 
 <script>
 // ===================== CONFIG =====================
-const TARGET = { rev: 90, dlv: 90, ot: 90 };
 const DONE = 'مكتملة';
-const WB_KEY = 'him_wb_v3';
-const STATE_KEY = 'him_state_v4';
+const WB_KEY = 'him_wb_v7';
 const EMBED_NAME = 'لوحة المؤشرات الموحدة النهائية.xlsx';
 const EMBED_B64 = "";
-const UNITS = [
+const DEFAULT_UNITS = [
   { en: 'Obstetrics and Gynecology', label: 'النساء والولادة', ar: ['قبل الوالدة', 'بعد الوالدة', 'طواري نساء ووالدة'], uni: 'النساء والولادة' },
-  { en: 'NICU', label: 'عناية حديثي الولادة', ar: ['عناية حديثي الوالدة'], uni: 'الحضانة' },
+  { en: 'NICU', label: 'عناية حديثي الولادة', ar: ['عناية حديثي الولادة'], uni: 'الحضانة' },
   { en: 'ICU', label: 'العناية المركزة', ar: ['العناية المركزة'], uni: 'العناية المركزة' },
   { en: 'Male Medical Ward', label: 'الباطنية رجال', ar: ['الباطنية رجال'], uni: 'باطنة' },
   { en: 'Female Medical Ward', label: 'الباطنية نساء', ar: ['الباطنية نساء'], uni: 'باطنة' },
   { en: 'Female Surgical Ward', label: 'الجراحة نساء', ar: ['الجراحة نساء'], uni: 'جراحة' },
   { en: 'Male Surgical Ward', label: 'الجراحة رجال', ar: ['الجراحه رجال', 'الجراحة رجال'], uni: 'جراحة' },
-  { en: 'PEDIA', label: 'الأطفال', ar: ['الأطفال', 'األطفال'], uni: 'الأطفال' }
+  { en: 'Pedia', label: 'الأطفال', ar: ['الأطفال', 'األطفال'], uni: 'الأطفال' },
+  { en: 'One Day Surgery', label: 'جراحة اليوم الواحد', ar: ['جراحة اليوم الواحد'], uni: 'جراحة اليوم الواحد' },
+  { en: 'ED', label: 'الطوارئ', ar: ['الطوارئ'], uni: 'الطوارئ' }
 ];
 const TONE = { rose: 'bg-rose-50 border-rose-200 text-rose-900', amber: 'bg-amber-50 border-amber-200 text-amber-900', sky: 'bg-sky-50 border-sky-200 text-sky-900', emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900' };
-const TITLES = { overview: 'لوحة المؤشرات الرئيسية', compare: 'المقارنات واستخراج النتائج', staff: 'أداء الموظفين والمراجعين', daily: 'التقرير اليومي والشهري', depts: 'الأقسام والوحدات والجودة', audit: 'تدقيق الملفات ومتابعة الأطباء', roster: 'كادر التمريض', records: 'سجل المهام التفصيلي', share: 'الباركود والمشاركة' };
+const TITLES = { overview: 'لوحة المؤشرات الرئيسية', compare: 'المقارنات واستخراج النتائج', staff: 'أداء الموظفين والمراجعين', daily: 'التقرير اليومي والشهري', depts: 'الأقسام والوحدات والجودة', audit: 'تدقيق الملفات ومتابعة الأطباء', roster: 'كادر التمريض', records: 'سجل المهام التفصيلي', settings: 'الإعدادات وتصنيف الأقسام', activity: 'سجل العمليات والتنبيهات الذكية', share: 'الباركود والمشاركة' };
 const TASK_PAGES = ['overview', 'compare', 'staff', 'daily', 'depts', 'records'];
 
 // ===================== STATE =====================
-const S = { tasks: [], audit: [], roster: [], deptMap: {}, target: 35, source: '' };
+const S = {
+  tasks: [], audit: [], roster: [], deptMap: {},
+  units: DEFAULT_UNITS.map(u => ({ ...u, ar: [...u.ar] })),
+  target: 35,
+  thresholds: { rev: 90, dlv: 90, ot: 90 },
+  org: {
+    cluster: 'تجمع عسير الصحي',
+    hospital: 'مستشفى محايل العام',
+    deptTitle: 'إدارة المعلومات الصحية',
+    mgrTitle: 'مدير إدارة المعلومات الصحية',
+    mgrName: 'احمد حمزه عبيد عسيري',
+    preparedBy: 'معد التقرير',
+    reviewedBy: 'المراجع المختص',
+    docCode: 'HIM-RPT-01',
+    headerStyle: 'royal', // royal | modern | classic
+    showWatermark: false,
+    watermarkText: 'إدارة المعلومات الصحية',
+    showBarcodeInDoc: true,
+    monthlyNote: '',
+    logo: '',
+    logo2: ''
+  },
+  logs: [],
+  source: '', rawWb: null,
+  sheetNames: { tasks: 'سجل المهام', audit: 'سجل تدقيق الملفات', roster: 'كادر التمريض', deptMap: 'تصنيف الأقسام', settings: 'إعدادات', units: 'ربط الوحدات' }
+};
+const LOG_KEY = 'him_logs_v7';
+function pushLog(action, detail = '') {
+  const entry = {
+    id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    time: new Date().toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'medium' }),
+    action,
+    detail
+  };
+  S.logs.unshift(entry);
+  if (S.logs.length > 200) S.logs = S.logs.slice(0, 200);
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(S.logs)); } catch (_) {}
+  renderActivity();
+}
+function loadLogs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+    if (Array.isArray(saved)) S.logs = saved;
+  } catch (_) {}
+}
+function clearActivityLog() {
+  if (!S.logs.length) return;
+  if (!confirm('مسح سجل العمليات المحفوظ في المتصفح؟')) return;
+  S.logs = [];
+  try { localStorage.removeItem(LOG_KEY); } catch (_) {}
+  renderActivity();
+  toast('تم مسح سجل العمليات');
+}
+function renderActivity() {
+  const box = $('activityList');
+  if (!box) return;
+  box.innerHTML = S.logs.length
+    ? S.logs.map(l => `<div class="p-3 rounded-xl bg-slate-50 border flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+        <div><span class="font-black text-[#0f2942]">${esc(l.action)}</span>${l.detail ? ` <span class="text-slate-600">— ${esc(l.detail)}</span>` : ''}</div>
+        <span class="text-[11px] font-mono text-slate-400 shrink-0" dir="ltr">${esc(l.time)}</span>
+      </div>`).join('')
+    : '<p class="text-sm text-slate-500 py-6 text-center">لم تُسجّل عمليات بعد. أي إضافة أو تعديل أو حذف سيظهر هنا تلقائياً.</p>';
+}
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (n, d) => d ? Math.round(n / d * 1000) / 10 : 0;
@@ -296,7 +698,372 @@ const topOf = m => Object.entries(m).sort((a, b) => b[1] - a[1])[0] || ['—', 0
 const card = (label, val, sub, accent) => `<div class="card kpi ${accent}"><p class="text-xs font-bold text-slate-500">${esc(label)}</p><p class="text-3xl font-black my-1.5">${esc(val)}</p><p class="text-xs font-semibold text-slate-500">${esc(sub)}</p></div>`;
 const toast = (msg, ok = true) => { const t = document.createElement('div'); t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl text-sm font-bold text-white shadow-lg z-[70] ${ok ? 'bg-emerald-600' : 'bg-rose-600'}`; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3800); };
 const ch = (id, cfg) => { if (typeof Chart === 'undefined' || !$(id)) return; if (window._ch?.[id]) window._ch[id].destroy(); (window._ch = window._ch || {})[id] = new Chart($(id), cfg); };
-Object.assign(window, {});
+const closeModal = () => $('modal').classList.replace('flex', 'hidden');
+const openModal = (title, html) => { $('mTitle').textContent = title; $('mBody').innerHTML = html; $('modal').classList.replace('hidden', 'flex'); };
+
+
+// ===================== OFFICIAL DOCUMENT & HEADER DESIGNER =====================
+function resetLogo(kind) {
+  if (kind === 'logo') S.org.logo = '';
+  if (kind === 'logo2') S.org.logo2 = '';
+  applyOrgHeader();
+  toast(kind === 'logo' ? 'تمت استعادة الشعار الافتراضي' : 'تمت إزالة الشعار الثانوي');
+}
+
+function buildOfficialHeaderHtml(docTitle = 'تقرير رسمي', docSub = '') {
+  const style = S.org.headerStyle || 'royal';
+  const l1 = S.org.logo || DEFAULT_LOGO_SRC;
+  const l2 = S.org.logo2 || '';
+  const nowStr = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+  const code = S.org.docCode || 'HIM-RPT-01';
+
+  const logosRight = `<img src="${l1}" alt="Logo" style="width:68px;height:68px;object-fit:contain;border-radius:10px;border:1px solid #cbd5e1;padding:4px;background:#fff"/>`;
+  const logosLeft = l2
+    ? `<img src="${l2}" alt="Logo 2" style="width:68px;height:68px;object-fit:contain;border-radius:10px;border:1px solid #cbd5e1;padding:4px;background:#fff"/>`
+    : `<div style="text-align:left;font-size:11px;color:#475569;line-height:1.7"><div><b>رمز الوثيقة:</b> <span style="font-family:monospace">${esc(code)}</span></div><div><b>التاريخ:</b> ${esc(nowStr)}</div></div>`;
+
+  if (style === 'modern') {
+    return `
+      <div style="background:linear-gradient(90deg,#0f2942,#164e7a);color:#fff;border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${logosRight}
+          <div>
+            <div style="font-size:12px;color:#7dd3fc;font-weight:700">${esc(S.org.cluster)}</div>
+            <div style="font-size:18px;font-weight:900;margin:2px 0">${esc(S.org.hospital)}</div>
+            <div style="font-size:13px;color:#fde68a;font-weight:700">${esc(S.org.deptTitle)}</div>
+          </div>
+        </div>
+        <div style="text-align:left">
+          <div style="background:rgba(255,255,255,.14);padding:6px 12px;border-radius:10px;font-size:14px;font-weight:900">${esc(docTitle)}</div>
+          ${docSub ? `<div style="font-size:11px;color:#e2e8f0;margin-top:4px">${esc(docSub)}</div>` : ''}
+          <div style="font-size:10px;color:#cbd5e1;margin-top:4px">${esc(code)} • ${esc(nowStr)}</div>
+        </div>
+      </div>`;
+  }
+
+  if (style === 'classic') {
+    return `
+      <div style="border-top:4px solid #0f2942;border-bottom:2px solid #0f2942;padding:12px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${logosRight}
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#334155">${esc(S.org.cluster)}</div>
+            <div style="font-size:17px;font-weight:900;color:#0f2942">${esc(S.org.hospital)}</div>
+            <div style="font-size:13px;font-weight:700;color:#0369a1">${esc(S.org.deptTitle)}</div>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:16px;font-weight:900;color:#0f2942;text-decoration:underline">${esc(docTitle)}</div>
+          ${docSub ? `<div style="font-size:12px;color:#475569;margin-top:3px">${esc(docSub)}</div>` : ''}
+        </div>
+        ${logosLeft}
+      </div>`;
+  }
+
+  // Default: royal
+  return `
+    <div style="border:2px solid #0f2942;border-radius:14px;padding:14px 18px;background:#f8fafc">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #cbd5e1;padding-bottom:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${logosRight}
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#0369a1">${esc(S.org.cluster)}</div>
+            <div style="font-size:18px;font-weight:900;color:#0f2942">${esc(S.org.hospital)}</div>
+            <div style="font-size:13px;font-weight:800;color:#334155">${esc(S.org.deptTitle)}</div>
+          </div>
+        </div>
+        ${logosLeft}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;font-size:12px">
+        <span style="font-weight:900;font-size:15px;color:#0f2942">📌 ${esc(docTitle)}</span>
+        <span style="color:#475569;font-weight:700">${esc(docSub || nowStr)}</span>
+      </div>
+    </div>`;
+}
+
+function buildOfficialFooterHtml() {
+  return `
+    <div style="display:flex;justify-content:space-between;gap:16px;margin-top:34px;padding-top:12px;border-top:1px solid #cbd5e1;text-align:center;font-size:12px">
+      <div style="width:32%">
+        <div style="font-weight:800;color:#334155">${esc(S.org.preparedBy || 'معد التقرير')}</div>
+        <div style="margin-top:32px;border-top:1px dashed #64748b;padding-top:4px;color:#64748b">الاسم والتوقيع</div>
+      </div>
+      <div style="width:32%">
+        <div style="font-weight:800;color:#334155">${esc(S.org.reviewedBy || 'المراجع المختص')}</div>
+        <div style="margin-top:32px;border-top:1px dashed #64748b;padding-top:4px;color:#64748b">الاسم والتوقيع</div>
+      </div>
+      <div style="width:34%">
+        <div style="font-weight:800;color:#0f2942">${esc(S.org.mgrTitle || 'مدير الإدارة')}</div>
+        <div style="font-weight:900;color:#0f172a;margin-top:2px">${esc(S.org.mgrName || '')}</div>
+        <div style="margin-top:14px;border-top:1px solid #0f2942;padding-top:4px;color:#334155">الاعتماد والتوقيع</div>
+      </div>
+    </div>`;
+}
+
+function wrapPrintDocument(innerHtml) {
+  const wm = S.org.showWatermark
+    ? `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.06;font-size:54px;font-weight:900;color:#0f2942;transform:rotate(-24deg);z-index:0">${esc(S.org.watermarkText || S.org.deptTitle)}</div>`
+    : '';
+  return `<div style="position:relative;font-family:Cairo,sans-serif;direction:rtl;padding:18px;color:#0f172a;font-size:13px">${wm}<div style="position:relative;z-index:1">${innerHtml}</div></div>`;
+}
+
+function openOfficialDocBuilder() {
+  openModal('📄 مصمم المستندات والتقارير الرسمية', `
+    <form id="officialDocForm" class="space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">نوع المستند</label>
+          <select id="od-type" class="w-full border rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="memo">مذكرة / خطاب إداري رسمي</option>
+            <option value="kpi">تقرير مؤشرات الأداء والتنويم</option>
+            <option value="audit">تقرير تدقيق الملفات الطبية والنواقص</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">عنوان المستند</label>
+          <input type="text" id="od-title" value="مذكرة عرض مؤشرات الأداء والتدقيق" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">الموجّه إليه / الجهة المستلمة</label>
+          <input type="text" id="od-to" value="سعادة مدير المستشفى حفظه الله" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">الموضوع / الفترة</label>
+          <input type="text" id="od-sub" value="متابعة إنجاز المهام ونواقص الملفات الطبية" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">نص المستند / التوصيات</label>
+        <textarea id="od-body" rows="5" class="w-full border rounded-xl px-3 py-2 text-xs leading-relaxed">السلام عليكم ورحمة الله وبركاته،،
+نفيد سعادتكم ببيان مؤشرات الأداء والملفات الطبية للفترة الحالية، ونرفق لسيادتكم أبرز النتائج والتوصيات المعتمدة لاستكمال المتابعة.
+وتفضلوا بقبول فائق الاحترام والتقدير.</textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إغاء</button>
+        <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">🖨️ توليد وطباعة المستند</button>
+      </div>
+    </form>
+  `);
+
+  $('od-type').onchange = e => {
+    const v = e.target.value;
+    if (v === 'memo') {
+      $('od-title').value = 'مذكرة إدارية رسمية';
+      $('od-sub').value = 'عرض ومناقشة سير العمل';
+    } else if (v === 'kpi') {
+      $('od-title').value = 'تقرير مؤشرات التنويم والأداء';
+      $('od-sub').value = 'ملخص المهام والكفاءة والالتزام بالموعد';
+    } else {
+      $('od-title').value = 'تقرير تدقيق الملفات الطبية والنواقص';
+      $('od-sub').value = 'بيان الملفات المكتملة والناقصة والأقسام';
+    }
+  };
+
+  $('officialDocForm').onsubmit = e => {
+    e.preventDefault();
+    const type = $('od-type').value;
+    const title = $('od-title').value.trim();
+    const to = $('od-to').value.trim();
+    const sub = $('od-sub').value.trim();
+    const body = $('od-body').value.trim();
+    const T = ft(), a = agg(T), F = S.audit, fd = F.filter(f => f.done).length;
+    const td = (v, x = '') => `<td style="border:1px solid #94a3b8;padding:6px;text-align:center;${x}">${v}</td>`;
+    const th = v => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:center">${v}</th>`;
+
+    let middle = `<div style="margin-top:14px;font-weight:800">إلى: ${esc(to)}</div><div style="margin-top:10px;white-space:pre-line;line-height:1.9">${esc(body)}</div>`;
+
+    if (type === 'kpi') {
+      middle += `<table style="border-collapse:collapse;width:100%;margin-top:14px">
+        <tr>${th('إجمالي المهام')}${th('المسلّمة')}${th('نسبة المراجعة')}${th('الالتزام بالموعد')}${th('إجمالي المرضى')}${th('الكفاءة')}</tr>
+        <tr>${td(a.n)}${td(a.delivered)}${td(a.revPct + '%')}${td(a.otPct + '%')}${td(a.patients)}${td(a.eff + '%', 'font-weight:bold')}</tr>
+      </table><div style="margin-top:12px;white-space:pre-line;line-height:1.8">${esc(body)}</div>`;
+    } else if (type === 'audit') {
+      const fc = count(F.flatMap(f => f.missing));
+      const fRows = Object.entries(fc).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<tr>${td(esc(k), 'text-align:right')}${td(v)}</tr>`).join('');
+      middle += `<table style="border-collapse:collapse;width:100%;margin-top:14px">
+        <tr>${th('إجمالي الملفات')}${th('المكتملة')}${th('غير المكتملة')}${th('نسبة الاكتمال')}</tr>
+        <tr>${td(F.length)}${td(fd)}${td(F.length - fd)}${td(pct(fd, F.length) + '%')}</tr>
+      </table>${fRows ? `<table style="border-collapse:collapse;width:100%;margin-top:12px"><tr>${th('النموذج الناقص')}${th('عدد الملفات')}</tr>${fRows}</table>` : ''}<div style="margin-top:12px;white-space:pre-line;line-height:1.8">${esc(body)}</div>`;
+    }
+
+    $('printArea').innerHTML = wrapPrintDocument(buildOfficialHeaderHtml(title, sub) + middle + buildOfficialFooterHtml());
+    closeModal();
+    window.print();
+  };
+}
+
+// ===================== TWO-WAY EXCEL SYNC & WRITEBACK =====================
+let fileHandle = null, lastMod = 0, timer = null, isWriting = false;
+const setStatus = t => { $('syncStatus').textContent = t; };
+
+const DEFAULT_LOGO_SRC = $('sideLogo').src;
+function applyOrgHeader() {
+  $('sideCluster').textContent = S.org.cluster || 'تجمع عسير الصحي';
+  $('sideHospital').textContent = S.org.hospital || 'مستشفى محايل العام';
+  $('sideDept').textContent = S.org.deptTitle || 'إدارة المعلومات الصحية';
+  $('sideMgrTitle').textContent = S.org.mgrTitle || 'مدير إدارة المعلومات الصحية';
+  $('sideMgrName').textContent = S.org.mgrName || 'احمد حمزه عبيد عسيري';
+  if ($('sideLogo')) {
+    $('sideLogo').src = S.org.logo || DEFAULT_LOGO_SRC;
+  }
+  if ($('logoState')) {
+    $('logoState').textContent = S.org.logo ? 'شعار رئيسي مخصص ✓' : 'الشعار الافتراضي';
+  }
+  if ($('logo2State')) {
+    $('logo2State').textContent = S.org.logo2 ? 'شعار ثانوي مخصص ✓' : 'غير محدد';
+  }
+}
+
+function buildWorkbook() {
+  const wb = XLSX.utils.book_new();
+  const managed = new Set(Object.values(S.sheetNames));
+  if (S.rawWb) {
+    S.rawWb.SheetNames.forEach(name => {
+      if (!managed.has(name) && !name.includes('تدقيق')) {
+        XLSX.utils.book_append_sheet(wb, S.rawWb.Sheets[name], name);
+      }
+    });
+  }
+
+  // 1. سجل المهام
+  const taskRows = S.tasks.map(t => ({
+    'رقم المهمة': t.id,
+    'المهمة': t.task,
+    'الموظف المسؤول': t.staff,
+    'القسم / الجناح (كما في السجل)': t.rawDept,
+    'القسم الموحد': S.deptMap[t.rawDept] || t.unified,
+    'تاريخ الاستحقاق': t.due,
+    'تاريخ الإكمال': t.done,
+    'الحالة': t.status,
+    'عدد المرضى': t.patients,
+    'مسلّم (1/0)': t.delivered,
+    'مكتمل (1/0)': t.fileComplete,
+    'مراجعة (1/0)': t.reviewed,
+    'أيام التأخير': t.delay,
+    'ملاحظات': t.notes
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(taskRows), S.sheetNames.tasks);
+
+  // 2. سجل تدقيق الملفات (مطابق لهيكل الشيت الأصلي)
+  const auditAoA = [
+    ['المملكة العربية السعودية', '', '', 'سجل تدقيق ومراجعة ملفات المرضى', '', '', '', '', '', ''],
+    [`وزارة الصحة - ${S.org.cluster || 'تجمع عسير الصحي'}`, '', '', '', '', '', '', '', '', ''],
+    [S.org.deptTitle || 'إدارة السجلات الصحية', '', '', 'Medical Records Audit Checklist', '', '', '', '', '', ''],
+    [`التاريخ: ${new Date().toLocaleDateString('en-GB')}م`, '', '', '', '', '', '', '', '', ''],
+    [],
+    ['م', 'رقم الملف', 'القسم', 'النموذج المطلوب / الناقص', 'الحالة (مكتمل / غير مكتمل)', 'المسؤول', 'ملاحظات', '✅ / ❌', 'ملفات الخروج', 'اسم المراجع']
+  ];
+  S.audit.forEach((a, idx) => {
+    auditAoA.push([
+      idx + 1,
+      a.no,
+      a.dept,
+      a.missing.join(' / '),
+      a.done ? 'مكتمل' : 'غير مكتمل',
+      a.doc ? 'د. ' + a.doc : '',
+      a.note || (a.nurse ? 'RISK: Nurse' : '/'),
+      a.done ? '✅' : '❌',
+      a.dischargeCount || '',
+      a.reviewer
+    ]);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(auditAoA), S.sheetNames.audit);
+
+  // 3. كادر التمريض
+  const rosterRows = S.roster.map(r => ({
+    'رقم الحاسب': r.num,
+    'القسم': r.dept,
+    'الوظيفة': r.job,
+    'الاسم (تقريبي - يُراجع)': r.name
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rosterRows), S.sheetNames.roster);
+
+  // 4. تصنيف الأقسام
+  const mapRows = Object.entries(S.deptMap).map(([k, v]) => ({
+    'القسم كما يُكتب في السجل': k,
+    'القسم الموحد': v
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapRows), S.sheetNames.deptMap);
+
+  // 5. ربط الوحدات
+  const unitRows = S.units.map(u => ({
+    'اسم الوحدة': u.label,
+    'قسم التدقيق (EN)': u.en,
+    'أقسام التمريض': (u.ar || []).join('، '),
+    'القسم الموحد': u.uni
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(unitRows), S.sheetNames.units);
+
+  // 6. إعدادات
+  const setAoA = [
+    ['الإعداد', 'القيمة'],
+    ['المستهدف الافتراضي للمرضى', S.target],
+    ['مستهدف نسبة التسليم (%)', S.thresholds.dlv],
+    ['مستهدف نسبة المراجعة (%)', S.thresholds.rev],
+    ['مستهدف الالتزام بالموعد (%)', S.thresholds.ot],
+    ['التجمع الصحي', S.org.cluster],
+    ['اسم المستشفى', S.org.hospital],
+    ['اسم الإدارة', S.org.deptTitle],
+    ['المسمى الوظيفي للمسؤول', S.org.mgrTitle],
+    ['اسم مدير الإدارة', S.org.mgrName],
+    ['المُعدّ', S.org.preparedBy],
+    ['المراجع', S.org.reviewedBy],
+    ['رمز الوثيقة', S.org.docCode],
+    ['نمط الهيدر', S.org.headerStyle],
+    ['ملاحظات التقرير الشهري', S.org.monthlyNote]
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(setAoA), S.sheetNames.settings);
+
+  S.rawWb = wb;
+  return wb;
+}
+
+const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
+
+async function commitChanges(msg = 'تم الحفظ وتحديث البيانات') {
+  if (!requirePerm('syncWrite', 'حفظ ومزامنة الشيت')) { S.tasks.forEach(t => { if (S.deptMap[t.rawDept]) t.unified = S.deptMap[t.rawDept]; }); renderAll(); return; }
+  S.tasks.forEach(t => { if (S.deptMap[t.rawDept]) t.unified = S.deptMap[t.rawDept]; });
+  const wb = buildWorkbook();
+  const u8 = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const fileName = S.source || EMBED_NAME;
+
+  const b64 = toB64(new Uint8Array(u8));
+  try { localStorage.setItem(WB_KEY, JSON.stringify({ name: fileName, b64 })); } catch (_) {}
+  saveHistory(b64, fileName);
+
+  if (fileHandle) {
+    try {
+      isWriting = true;
+      const writable = await fileHandle.createWritable();
+      await writable.write(u8);
+      await writable.close();
+      const f = await fileHandle.getFile();
+      lastMod = f.lastModified;
+      const timeStr = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      $('lastUpd').textContent = timeStr;
+      setStatus(`✅ متزامن ثنائياً مع: ${fileHandle.name} (آخر كتابة للشيت: ${timeStr})`);
+      toast(`${msg} وانعكس مباشرة في ملف الإكسل`);
+    } catch (err) {
+      console.error(err);
+      toast('تعذرت الكتابة المباشرة في الملف (تأكد أنه غير مفتوح ومقفل في برنامج Excel)', false);
+    } finally {
+      setTimeout(() => { isWriting = false; }, 600);
+    }
+  } else {
+    $('lastUpd').textContent = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+    toast(`${msg} (محفوظ في المتصفح — اضغط «حفظ في الإكسل» لتنزيل نسخة محدثة)`);
+  }
+  pushLog(msg, fileHandle ? `ملف: ${fileHandle.name}` : 'حفظ محلي/تصدير');
+  renderAll();
+}
+
+function downloadFullExcel() {
+  const wb = buildWorkbook();
+  XLSX.writeFile(wb, S.source || `لوحة_المعلومات_الصحية_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  toast('تم تصدير ملف الإكسل الموحد بجميع التعديلات');
+}
 
 // ===================== PARSING =====================
 function toISO(v) {
@@ -333,20 +1100,56 @@ function parseTask(r, i) {
     notes: String(r['ملاحظات'] ?? '').trim()
   };
 }
+function cleanAuditForms(raw) {
+  let s = normForm(raw)
+    .replace(/RISISK/g, 'RISK')
+    .replace(/SOCIAL SERVICES\s*PAIN ASSESSMENT/g, 'SOCIAL SERVICES / PAIN ASSESSMENT')
+    .replace(/OB RECORD\s*DAILY REASSESSMENT/g, 'OB RECORD / DAILY REASSESSMENT');
+  return s.split('/').map(x => x.trim()).filter(Boolean).map(x => {
+    if (x === 'VTE') return 'VTE ASSESSMENT';
+    if (x === 'DISCHARGE' || x === 'DAMA') return 'DISCHARGE DAMA';
+    return x;
+  });
+}
+
 function parseAudit(ws) {
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-  const out = []; let rev = '';
+  const out = [];
+  let rev = '';
+  let auditDate = new Date().toISOString().slice(0, 10);
+
   rows.forEach(r => {
-    if (String(r[9] ?? '').trim()) rev = String(r[9]).trim();
+    const firstCell = String(r[0] ?? '').trim();
+    const dm = firstCell.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/);
+    if (dm) {
+      auditDate = `${dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`;
+    }
+    const revCell = String(r[9] ?? '').trim();
+    if (revCell && revCell !== 'اسم المراجع' && revCell !== 'المراجع') {
+      rev = revCell;
+    }
     const no = String(r[1] ?? '').trim();
     if (!no || !/\d/.test(no) || no === 'رقم الملف') return;
-    const forms = normForm(r[3]).split('/').map(s => s.trim()).filter(Boolean)
-      .map(s => s === 'VTE' ? 'VTE ASSESSMENT' : (s === 'DISCHARGE' || s === 'DAMA') ? 'DISCHARGE DAMA' : s);
+
+    const statusTxt = String(r[4] ?? '').trim();
+    const checkMark = String(r[7] ?? '').trim();
+    const isDone = statusTxt === 'مكتمل' || checkMark === '✅';
+    const forms = isDone ? [] : [...new Set(cleanAuditForms(r[3]))];
+    const note = String(r[6] ?? '').trim();
+    const rawDept = String(r[2] ?? '').trim() || 'غير محدد';
+    const dept = rawDept.toUpperCase() === 'PEDIA' ? 'Pedia' : rawDept;
+
     out.push({
-      no, dept: String(r[2] ?? '').trim() || 'غير محدد', missing: [...new Set(forms)],
-      done: String(r[4] ?? '').trim() === 'مكتمل',
+      no,
+      dept,
+      missing: forms,
+      done: isDone,
       doc: String(r[5] ?? '').replace(/^[\s.]*د\.?\s*/, '').trim() || 'غير محدد',
-      nurse: String(r[6] ?? '').includes('Nurse'), reviewer: rev || 'غير محدد'
+      nurse: /nurse/i.test(note),
+      note: note === '/' ? '' : note,
+      dischargeCount: String(r[8] ?? '').trim(),
+      reviewer: rev || 'غير محدد',
+      date: auditDate
     });
   });
   return out;
@@ -357,43 +1160,835 @@ function parseRoster(ws) {
     job: String(r['الوظيفة'] ?? '').trim() || 'غير محدد', name: String(r['الاسم (تقريبي - يُراجع)'] ?? '').trim()
   })).filter(x => x.num);
 }
-function loadWorkbook(wb, name) {
-  const sn = wb.SheetNames, got = [];
+function loadWorkbook(wb, name, silent = false) {
+  S.rawWb = wb;
+  const sn = wb.SheetNames;
+
   const st = wb.Sheets['إعدادات'];
-  if (st) { const rows = XLSX.utils.sheet_to_json(st, { header: 1 }); const t = Number(rows[1]?.[1]); if (t > 0) S.target = t; }
+  if (st) {
+    S.sheetNames.settings = 'إعدادات';
+    const rows = XLSX.utils.sheet_to_json(st, { header: 1 });
+    rows.forEach(([k, v]) => {
+      if (!k || v === undefined || v === '') return;
+      const key = String(k).trim();
+      if (key.includes('المستهدف الافتراضي') && Number(v) > 0) S.target = Number(v);
+      else if (key.includes('التسليم')) S.thresholds.dlv = Number(v);
+      else if (key.includes('المراجعة')) S.thresholds.rev = Number(v);
+      else if (key.includes('الالتزام')) S.thresholds.ot = Number(v);
+      else if (key.includes('التجمع')) S.org.cluster = String(v).trim();
+      else if (key.includes('المستشفى')) S.org.hospital = String(v).trim();
+      else if (key.includes('الإدارة') && !key.includes('مدير')) S.org.deptTitle = String(v).trim();
+      else if (key.includes('المسمى')) S.org.mgrTitle = String(v).trim();
+      else if (key.includes('مدير')) S.org.mgrName = String(v).trim();
+      else if (key.includes('المُعد')) S.org.preparedBy = String(v).trim();
+      else if (key.includes('المراجع') && !key.includes('نسبة')) S.org.reviewedBy = String(v).trim();
+      else if (key.includes('رمز الوثيقة')) S.org.docCode = String(v).trim();
+      else if (key.includes('نمط الهيدر')) S.org.headerStyle = String(v).trim();
+      else if (key.includes('ملاحظات')) S.org.monthlyNote = String(v).trim();
+    });
+  }
+
   const dm = wb.Sheets['تصنيف الأقسام'];
-  if (dm) { const m = {}; XLSX.utils.sheet_to_json(dm).forEach(r => { const a = String(r['القسم كما يُكتب في السجل'] ?? '').trim(), b = String(r['القسم الموحد'] ?? '').trim(); if (a && b) m[a] = b; }); if (Object.keys(m).length) S.deptMap = m; }
-  const tn = sn.find(n => n.trim() === 'سجل المهام');
-  if (tn) { S.tasks = XLSX.utils.sheet_to_json(wb.Sheets[tn], { defval: '' }).map(parseTask).filter(Boolean); got.push(`${S.tasks.length} مهمة`); }
+  if (dm) {
+    S.sheetNames.deptMap = 'تصنيف الأقسام';
+    const m = {};
+    XLSX.utils.sheet_to_json(dm).forEach(r => {
+      const a = String(r['القسم كما يُكتب في السجل'] ?? '').trim(), b = String(r['القسم الموحد'] ?? '').trim();
+      if (a && b) m[a] = b;
+    });
+    if (Object.keys(m).length) S.deptMap = m;
+  }
+
+  const un = wb.Sheets['ربط الوحدات'];
+  if (un) {
+    S.sheetNames.units = 'ربط الوحدات';
+    const parsedUnits = XLSX.utils.sheet_to_json(un, { defval: '' }).map(r => ({
+      label: String(r['اسم الوحدة'] ?? '').trim(),
+      en: String(r['قسم التدقيق (EN)'] ?? '').trim(),
+      ar: String(r['أقسام التمريض'] ?? '').split(/[,،]/).map(s => s.trim()).filter(Boolean),
+      uni: String(r['القسم الموحد'] ?? '').trim()
+    })).filter(u => u.label);
+    if (parsedUnits.length) S.units = parsedUnits;
+  }
+
   const an = sn.find(n => n.includes('تدقيق'));
-  if (an) { S.audit = parseAudit(wb.Sheets[an]); got.push(`${S.audit.length} ملف تدقيق`); }
+  if (an) S.sheetNames.audit = an;
+  S.audit = an ? parseAudit(wb.Sheets[an]) : [];
+
   const rn = sn.find(n => n.trim() === 'كادر التمريض');
-  if (rn) { S.roster = parseRoster(wb.Sheets[rn]); got.push(`${S.roster.length} موظف تمريض`); }
-  if (!got.length) { toast('لم يتم العثور على بيانات مناسبة. الشيتات: ' + sn.join('، '), false); return; }
-  S.source = name; saveState();
-  $('srcName').textContent = name; $('targetBadge').textContent = `${S.target} مريض`;
+  if (rn) S.sheetNames.roster = rn;
+  S.roster = rn ? parseRoster(wb.Sheets[rn]) : [];
+
+  const tn = sn.find(n => n.trim() === 'سجل المهام');
+  if (tn) {
+    S.sheetNames.tasks = tn;
+    S.tasks = XLSX.utils.sheet_to_json(wb.Sheets[tn], { defval: '' }).map(parseTask).filter(Boolean);
+  } else if (S.audit.length) {
+    const unitByEn = Object.fromEntries(S.units.map(u => [u.en.toLowerCase(), u.uni]));
+    S.tasks = S.audit.map((a, idx) => {
+      const unified = S.deptMap[a.dept] || unitByEn[a.dept.toLowerCase()] || a.dept;
+      return {
+        id: idx + 1,
+        task: `تدقيق ملف رقم ${a.no} (${a.missing.length} نواقص)`,
+        staff: a.reviewer || 'غير محدد',
+        rawDept: a.dept,
+        unified,
+        due: a.date || new Date().toISOString().slice(0, 10),
+        done: a.done ? (a.date || new Date().toISOString().slice(0, 10)) : '',
+        status: a.done ? DONE : 'قيد التنفيذ',
+        patients: 1,
+        delivered: a.done ? 1 : 0,
+        fileComplete: a.done ? 1 : 0,
+        reviewed: a.reviewer && a.reviewer !== 'غير محدد' ? 1 : 0,
+        delay: 0,
+        onTime: 1,
+        progress: a.done ? 1 : 0.5,
+        notes: [a.doc ? `د. ${a.doc}` : '', a.note || ''].filter(Boolean).join(' • ')
+      };
+    });
+  } else {
+    S.tasks = [];
+  }
+
+  S.source = name;
+  $('srcName').textContent = name;
+  $('targetBadge').textContent = `${S.target} مريض`;
   $('lastUpd').textContent = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-  renderAll(); go(tn ? 'overview' : 'audit');
-  toast('تم التحديث: ' + got.join(' • '));
+  applyOrgHeader();
+  renderAll();
+  if (!silent) {
+    go('overview');
+    toast(`تم التحديث من الشيت: ${S.tasks.length} مهمة • ${S.audit.length} ملف تدقيق • ${S.roster.length} موظف`);
+  }
 }
-const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
-function handleFile(file) {
+function handleFile(file, silent = false) {
   const r = new FileReader();
   r.onload = e => {
     try {
       const u8 = new Uint8Array(e.target.result);
-      loadWorkbook(XLSX.read(u8, { type: 'array' }), file.name);
-    } catch (err) { console.error(err); toast('تعذّر قراءة الملف، تأكدي أنه Excel صالح', false); }
+      loadWorkbook(XLSX.read(u8, { type: 'array' }), file.name, silent);
+      try { localStorage.setItem(WB_KEY, JSON.stringify({ name: file.name, b64: toB64(u8) })); } catch (_) {}
+      saveHistory(toB64(u8), file.name);
+    } catch (err) { console.error(err); toast('تعذّر قراءة الملف، تأكد أنه Excel صالح', false); }
   };
   r.readAsArrayBuffer(file);
 }
-function saveState() {
-  try { localStorage.setItem(STATE_KEY, JSON.stringify({ tasks: S.tasks, audit: S.audit, roster: S.roster, deptMap: S.deptMap, target: S.target, source: S.source })); }
-  catch (e) { toast('تعذّر حفظ البيانات في المتصفح', false); }
-}
 function restoreSaved() {
-  try { const s = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); if (s) Object.assign(S, s); } catch (_) {}
-  $('srcName').textContent = S.source || 'لا يوجد';
+  try {
+    const s = JSON.parse(localStorage.getItem(WB_KEY) || 'null');
+    if (s?.b64) loadWorkbook(XLSX.read(s.b64, { type: 'base64' }), s.name, true);
+  } catch (_) {}
+}
+
+// ===================== BULK QUICK ACTIONS =====================
+async function bulkUpdateAuditDoc(docName) {
+  if (!requirePerm('approve', 'اعتماد ملفات الطبيب')) return;
+  captureSnapshot();
+  const targets = S.audit.filter(f => !f.done && f.doc === docName);
+  if (!targets.length) return toast('لا توجد ملفات ناقصة لهذا الطبيب', false);
+  if (!confirm(`اعتماد اكتمال جميع الملفات الناقصة (${targets.length} ملف) للدكتور ${docName}؟`)) return;
+  targets.forEach(f => { f.done = true; f.missing = []; });
+  await commitChanges(`تم اعتماد ${targets.length} ملف للدكتور ${docName}`);
+}
+
+async function bulkDeleteCompletedAudit() {
+  if (!requirePerm('del', 'حذف الملفات المكتملة')) return;
+  captureSnapshot();
+  const doneCount = S.audit.filter(f => f.done).length;
+  if (!doneCount) return toast('لا توجد ملفات مكتملة لحذفها', false);
+  if (!confirm(`حذف جميع الملفات المكتملة (${doneCount} ملف) من سجل التدقيق والشيت؟`)) return;
+  S.audit = S.audit.filter(f => !f.done);
+  await commitChanges(`تم حذف ${doneCount} ملف مكتمل`);
+}
+
+async function bulkMarkTasksDone(ids) {
+  if (!requirePerm('approve', 'اعتماد إنجاز المهام')) return;
+  captureSnapshot();
+  if (!ids.length) return;
+  const today = new Date().toISOString().slice(0, 10);
+  S.tasks.forEach(t => {
+    if (ids.includes(t.id)) {
+      t.status = DONE;
+      t.delivered = 1;
+      t.fileComplete = 1;
+      t.reviewed = 1;
+      if (!t.done) t.done = today;
+    }
+  });
+  await commitChanges(`تم اعتماد إنجاز ومراجعة ${ids.length} مهمة`);
+}
+
+// ===================== CRUD MODALS (ADD / EDIT / DELETE) =====================
+function openTaskForm(id = null) {
+  const isEdit = id !== null;
+  if (!requirePerm(isEdit ? 'edit' : 'add', isEdit ? 'تعديل مهمة' : 'إضافة مهمة')) return;
+  captureSnapshot();
+  const t = isEdit ? S.tasks.find(x => x.id === id) : {
+    id: S.tasks.length ? Math.max(...S.tasks.map(x => x.id)) + 1 : 1,
+    task: '', staff: '', rawDept: '', unified: '', due: new Date().toISOString().slice(0, 10),
+    done: '', status: 'لم تبدأ', patients: 0, delivered: 0, fileComplete: 0, reviewed: 0, delay: 0, notes: ''
+  };
+  if (!t) return;
+  const staffList = [...new Set(S.tasks.map(x => x.staff))].map(s => `<option value="${esc(s)}">`).join('');
+  const rawDeptList = [...new Set([...S.tasks.map(x => x.rawDept), ...Object.keys(S.deptMap)])].filter(Boolean).map(d => `<option value="${esc(d)}">`).join('');
+  const uniList = [...new Set([...S.tasks.map(x => x.unified), ...Object.values(S.deptMap), ...S.units.map(u => u.uni)])].filter(Boolean).map(u => `<option value="${esc(u)}">`).join('');
+
+  openModal(isEdit ? `تعديل المهمة #${t.id}` : 'إضافة مهمة جديدة', `
+    <form id="taskForm" class="space-y-3">
+      <datalist id="dlStaff">${staffList}</datalist>
+      <datalist id="dlRawDept">${rawDeptList}</datalist>
+      <datalist id="dlUniDept">${uniList}</datalist>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="block text-xs font-bold mb-1">رقم المهمة</label><input type="number" id="tf-id" value="${t.id}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">المهمة *</label><input type="text" id="tf-task" value="${esc(t.task)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="block text-xs font-bold mb-1">الموظف المسؤول *</label><input list="dlStaff" id="tf-staff" value="${esc(t.staff)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">القسم / الجناح (السجل) *</label><input list="dlRawDept" id="tf-rawDept" value="${esc(t.rawDept)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">القسم الموحد</label><input list="dlUniDept" id="tf-unified" value="${esc(t.unified)}" placeholder="يُملأ تلقائياً من التصنيف" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="block text-xs font-bold mb-1">تاريخ الاستحقاق</label><input type="date" id="tf-due" value="${esc(t.due)}" class="w-full border rounded-xl px-3 py-2 text-xs"/></div>
+        <div><label class="block text-xs font-bold mb-1">تاريخ الإكمال</label><input type="date" id="tf-done" value="${esc(t.done)}" class="w-full border rounded-xl px-3 py-2 text-xs"/></div>
+        <div><label class="block text-xs font-bold mb-1">الحالة</label>
+          <select id="tf-status" class="w-full border rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="لم تبدأ" ${t.status === 'لم تبدأ' ? 'selected' : ''}>لم تبدأ</option>
+            <option value="قيد التنفيذ" ${t.status === 'قيد التنفيذ' ? 'selected' : ''}>قيد التنفيذ</option>
+            <option value="مكتملة" ${t.status === 'مكتملة' ? 'selected' : ''}>مكتملة</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 items-center">
+        <div><label class="block text-xs font-bold mb-1">عدد المرضى</label><input type="number" id="tf-patients" min="0" value="${t.patients}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <label class="flex items-center gap-2 text-xs font-bold pt-4"><input type="checkbox" id="tf-del" ${t.delivered ? 'checked' : ''} class="w-4 h-4"/> تم التسليم</label>
+        <label class="flex items-center gap-2 text-xs font-bold pt-4"><input type="checkbox" id="tf-comp" ${t.fileComplete ? 'checked' : ''} class="w-4 h-4"/> اكتمال الملف</label>
+        <label class="flex items-center gap-2 text-xs font-bold pt-4"><input type="checkbox" id="tf-rev" ${t.reviewed ? 'checked' : ''} class="w-4 h-4"/> تمت المراجعة</label>
+      </div>
+      <div><label class="block text-xs font-bold mb-1">ملاحظات</label><textarea id="tf-notes" rows="2" class="w-full border rounded-xl px-3 py-2 text-xs">${esc(t.notes)}</textarea></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+        <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">💾 حفظ وتحديث الشيت</button>
+      </div>
+    </form>
+  `);
+
+  $('tf-rawDept').addEventListener('change', e => {
+    if (S.deptMap[e.target.value.trim()]) $('tf-unified').value = S.deptMap[e.target.value.trim()];
+  });
+
+  $('taskForm').onsubmit = async e => {
+    e.preventDefault();
+    const rawDept = $('tf-rawDept').value.trim();
+    const due = $('tf-due').value, done = $('tf-done').value;
+    const patients = Number($('tf-patients').value) || 0;
+    const delay = (due && done) ? Math.max(0, Math.round((new Date(done) - new Date(due)) / 864e5)) : 0;
+    const obj = {
+      id: Number($('tf-id').value) || t.id,
+      task: $('tf-task').value.trim(),
+      staff: $('tf-staff').value.trim(),
+      rawDept,
+      unified: $('tf-unified').value.trim() || S.deptMap[rawDept] || 'غير مصنف',
+      due, done,
+      status: $('tf-status').value,
+      patients,
+      delivered: $('tf-del').checked ? 1 : 0,
+      fileComplete: $('tf-comp').checked ? 1 : 0,
+      reviewed: $('tf-rev').checked ? 1 : 0,
+      delay,
+      onTime: delay <= 0 ? 1 : 0,
+      progress: patients / S.target,
+      notes: $('tf-notes').value.trim()
+    };
+    if (isEdit) {
+      const idx = S.tasks.findIndex(x => x.id === id);
+      if (idx > -1) S.tasks[idx] = obj;
+    } else {
+      S.tasks.push(obj);
+    }
+    closeModal();
+    await commitChanges(isEdit ? 'تم تعديل المهمة' : 'تمت إضافة المهمة');
+  };
+}
+
+async function deleteTask(id) {
+  if (!requirePerm('del', 'حذف مهمة')) return;
+  if (!confirm(`هل أنت متأكد من حذف المهمة رقم #${id}؟ سيتم حذفها من الشيت أيضاً.`)) return;
+  captureSnapshot();
+  S.tasks = S.tasks.filter(x => x.id !== id);
+  await commitChanges('تم حذف المهمة');
+}
+
+function openAuditForm(idx = null) {
+  const isEdit = idx !== null && S.audit[idx];
+  if (!requirePerm(isEdit ? 'edit' : 'add', isEdit ? 'تعديل ملف تدقيق' : 'إضافة ملف تدقيق')) return;
+  captureSnapshot();
+  const a = isEdit ? S.audit[idx] : { no: '', dept: '', missing: [], done: false, doc: '', nurse: false, reviewer: '' };
+  const depts = [...new Set([...S.units.map(u => u.en), ...S.audit.map(x => x.dept)])].filter(Boolean).map(d => `<option value="${esc(d)}">`).join('');
+  const docs = [...new Set(S.audit.map(x => x.doc))].filter(Boolean).map(d => `<option value="${esc(d)}">`).join('');
+  const revs = [...new Set(S.audit.map(x => x.reviewer))].filter(Boolean).map(r => `<option value="${esc(r)}">`).join('');
+
+  openModal(isEdit ? `تعديل تدقيق الملف #${a.no}` : 'إضافة ملف تدقيق جديد', `
+    <form id="auditForm" class="space-y-3">
+      <datalist id="dlAuDept">${depts}</datalist>
+      <datalist id="dlAuDoc">${docs}</datalist>
+      <datalist id="dlAuRev">${revs}</datalist>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">رقم الملف *</label><input type="text" id="af-no" value="${esc(a.no)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">القسم *</label><input list="dlAuDept" id="af-dept" value="${esc(a.dept)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">الطبيب المعالج</label><input list="dlAuDoc" id="af-doc" value="${esc(a.doc)}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">المراجع</label><input list="dlAuRev" id="af-rev" value="${esc(a.reviewer)}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">النماذج الناقصة (افصل بينها بـ / )</label>
+        <input type="text" id="af-miss" value="${esc(a.missing.join(' / '))}" placeholder="مثال: VTE ASSESSMENT / DISCHARGE DAMA" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/>
+      </div>
+      <div class="flex flex-wrap gap-6 pt-1">
+        <label class="flex items-center gap-2 text-xs font-bold"><input type="checkbox" id="af-done" ${a.done ? 'checked' : ''} class="w-4 h-4"/> الملف مكتمل</label>
+        <label class="flex items-center gap-2 text-xs font-bold"><input type="checkbox" id="af-nurse" ${a.nurse ? 'checked' : ''} class="w-4 h-4"/> ينتظر متابعة التمريض (Nurse)</label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+        <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">💾 حفظ وتحديث الشيت</button>
+      </div>
+    </form>
+  `);
+
+  $('auditForm').onsubmit = async e => {
+    e.preventDefault();
+    const done = $('af-done').checked;
+    const forms = done ? [] : normForm($('af-miss').value).split('/').map(s => s.trim()).filter(Boolean)
+      .map(s => s === 'VTE' ? 'VTE ASSESSMENT' : (s === 'DISCHARGE' || s === 'DAMA') ? 'DISCHARGE DAMA' : s);
+    const obj = {
+      no: $('af-no').value.trim(),
+      dept: $('af-dept').value.trim() || 'غير محدد',
+      missing: [...new Set(forms)],
+      done,
+      doc: $('af-doc').value.replace(/^[\s.]*د\.?\s*/, '').trim() || 'غير محدد',
+      nurse: $('af-nurse').checked,
+      reviewer: $('af-rev').value.trim() || 'غير محدد'
+    };
+    if (isEdit) S.audit[idx] = obj;
+    else S.audit.push(obj);
+    closeModal();
+    await commitChanges(isEdit ? 'تم تعديل ملف التدقيق' : 'تمت إضافة ملف التدقيق');
+  };
+}
+
+async function toggleAuditDone(idx) {
+  if (!requirePerm('approve', 'تغيير حالة اكتمال الملف')) return;
+  captureSnapshot();
+  if (!S.audit[idx]) return;
+  S.audit[idx].done = !S.audit[idx].done;
+  if (S.audit[idx].done) S.audit[idx].missing = [];
+  await commitChanges(S.audit[idx].done ? 'تم اعتماد اكتمال الملف' : 'تمت إعادة الملف لغير مكتمل');
+}
+
+async function deleteAudit(idx) {
+  if (!requirePerm('del', 'حذف سجل تدقيق')) return;
+  captureSnapshot();
+  const item = S.audit[idx];
+  if (!item || !confirm(`حذف سجل تدقيق الملف رقم #${item.no}؟`)) return;
+  S.audit.splice(idx, 1);
+  await commitChanges('تم حذف سجل التدقيق');
+}
+
+function openRosterForm(idx = null) {
+  const isEdit = idx !== null && S.roster[idx];
+  if (!requirePerm(isEdit ? 'edit' : 'add', isEdit ? 'تعديل موظف' : 'إضافة موظف')) return;
+  captureSnapshot();
+  const r = isEdit ? S.roster[idx] : { num: '', dept: '', job: '', name: '' };
+  const depts = [...new Set(S.roster.map(x => x.dept))].filter(Boolean).map(d => `<option value="${esc(d)}">`).join('');
+
+  openModal(isEdit ? `تعديل بيانات موظف #${r.num}` : 'إضافة موظف لكادر التمريض', `
+    <form id="rosterForm" class="space-y-3">
+      <datalist id="dlRosDept">${depts}</datalist>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">رقم الحاسب *</label><input type="text" id="rf-num" value="${esc(r.num)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">القسم *</label><input list="dlRosDept" id="rf-dept" value="${esc(r.dept)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">الوظيفة</label><input type="text" id="rf-job" value="${esc(r.job)}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">الاسم</label><input type="text" id="rf-name" value="${esc(r.name)}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+        <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">💾 حفظ وتحديث الشيت</button>
+      </div>
+    </form>
+  `);
+
+  $('rosterForm').onsubmit = async e => {
+    e.preventDefault();
+    const obj = {
+      num: $('rf-num').value.trim(),
+      dept: $('rf-dept').value.trim(),
+      job: $('rf-job').value.trim() || 'غير محدد',
+      name: $('rf-name').value.trim()
+    };
+    if (isEdit) S.roster[idx] = obj;
+    else S.roster.push(obj);
+    closeModal();
+    await commitChanges(isEdit ? 'تم تعديل بيانات الموظف' : 'تمت إضافة الموظف للكادر');
+  };
+}
+
+async function deleteRoster(idx) {
+  if (!requirePerm('del', 'حذف موظف من الكادر')) return;
+  captureSnapshot();
+  const item = S.roster[idx];
+  if (!item || !confirm(`حذف الموظف رقم الحاسب ${item.num} من الكادر؟`)) return;
+  S.roster.splice(idx, 1);
+  await commitChanges('تم حذف الموظف من الكادر');
+}
+
+function openDeptMapForm(oldKey = null) {
+  if (!requirePerm('settings', 'إدارة تصنيف الأقسام')) return;
+  captureSnapshot();
+  const oldVal = oldKey ? S.deptMap[oldKey] : '';
+  const uniOpts = [...new Set([...Object.values(S.deptMap), ...S.units.map(u => u.uni)])].filter(Boolean).map(u => `<option value="${esc(u)}">`).join('');
+  openModal(oldKey ? 'تعديل تصنيف قسم' : 'إضافة تصنيف قسم جديد', `
+    <form id="deptMapForm" class="space-y-3">
+      <datalist id="dlMapUni">${uniOpts}</datalist>
+      <div><label class="block text-xs font-bold mb-1">اسم القسم كما يُكتب في السجل *</label><input type="text" id="dm-raw" value="${esc(oldKey || '')}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      <div><label class="block text-xs font-bold mb-1">القسم الموحد *</label><input list="dlMapUni" id="dm-uni" value="${esc(oldVal)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+        <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">💾 حفظ التصنيف</button>
+      </div>
+    </form>
+  `);
+  $('deptMapForm').onsubmit = async e => {
+    e.preventDefault();
+    const k = $('dm-raw').value.trim(), v = $('dm-uni').value.trim();
+    if (oldKey && oldKey !== k) delete S.deptMap[oldKey];
+    S.deptMap[k] = v;
+    closeModal();
+    await commitChanges('تم تحديث تصنيف الأقسام');
+  };
+}
+
+async function deleteDeptMap(key) {
+  if (!requirePerm('settings', 'حذف تصنيف قسم')) return;
+  if (!confirm(`حذف تصنيف القسم «${key}»؟`)) return;
+  captureSnapshot();
+  delete S.deptMap[key];
+  await commitChanges('تم حذف تصنيف القسم');
+}
+
+function openUnitForm(idx = null) {
+  const isEdit = idx !== null && S.units[idx];
+  if (!requirePerm('settings', 'إدارة الوحدات')) return;
+  captureSnapshot();
+  const u = isEdit ? S.units[idx] : { label: '', en: '', ar: [], uni: '' };
+  openModal(isEdit ? `تعديل الوحدة «${u.label}»` : 'إضافة وحدة تشغيلية جديدة', `
+    <form id="unitForm" class="space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">اسم الوحدة *</label><input type="text" id="uf-label" value="${esc(u.label)}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">قسم التدقيق (EN)</label><input type="text" id="uf-en" value="${esc(u.en)}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="block text-xs font-bold mb-1">أقسام التمريض (افصل بفاصلة)</label><input type="text" id="uf-ar" value="${esc((u.ar || []).join('، '))}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">القسم الموحد (في سجل المهام)</label><input type="text" id="uf-uni" value="${esc(u.uni)}" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+        <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">💾 حفظ الوحدة</button>
+      </div>
+    </form>
+  `);
+  $('unitForm').onsubmit = async e => {
+    e.preventDefault();
+    const obj = {
+      label: $('uf-label').value.trim(),
+      en: $('uf-en').value.trim(),
+      ar: $('uf-ar').value.split(/[,،]/).map(s => s.trim()).filter(Boolean),
+      uni: $('uf-uni').value.trim()
+    };
+    if (isEdit) S.units[idx] = obj;
+    else S.units.push(obj);
+    closeModal();
+    await commitChanges(isEdit ? 'تم تعديل الوحدة' : 'تمت إضافة الوحدة');
+  };
+}
+
+async function deleteUnit(idx) {
+  if (!requirePerm('settings', 'حذف وحدة')) return;
+  captureSnapshot();
+  const u = S.units[idx];
+  if (!u || !confirm(`حذف الوحدة «${u.label}»؟`)) return;
+  S.units.splice(idx, 1);
+  await commitChanges('تم حذف الوحدة');
+}
+
+
+// ===================== BULK SELECTION & BATCH TASKS =====================
+let selectedTaskIds = new Set();
+function toggleTaskSelect(id, checked) {
+  if (checked) selectedTaskIds.add(id);
+  else selectedTaskIds.delete(id);
+  updateRecBulkBar();
+}
+function clearRecSelection() {
+  selectedTaskIds.clear();
+  if ($('recSelAll')) $('recSelAll').checked = false;
+  document.querySelectorAll('.rec-chk').forEach(c => c.checked = false);
+  updateRecBulkBar();
+}
+function updateRecBulkBar() {
+  const bar = $('recBulkBar');
+  if (!bar) return;
+  $('recSelCount').textContent = selectedTaskIds.size;
+  bar.classList.toggle('hidden', selectedTaskIds.size === 0);
+}
+async function bulkSelectedDone() {
+  if (!selectedTaskIds.size) return;
+  const ids = [...selectedTaskIds];
+  clearRecSelection();
+  await bulkMarkTasksDone(ids);
+}
+async function bulkSelectedDelete() {
+  if (!requirePerm('del', 'حذف المهام المحددة')) return;
+  captureSnapshot();
+  if (!selectedTaskIds.size) return;
+  if (!confirm(`حذف ${selectedTaskIds.size} مهمة محددة نهائياً من السجل والشيت؟`)) return;
+  const ids = new Set(selectedTaskIds);
+  S.tasks = S.tasks.filter(t => !ids.has(t.id));
+  clearRecSelection();
+  await commitChanges(`تم حذف ${ids.size} مهمة محددة`);
+}
+async function quickApproveAllTasks() {
+  const pending = ft().filter(t => t.status !== DONE || !t.reviewed || !t.delivered).map(t => t.id);
+  if (!pending.length) return toast('جميع المهام في التصفية الحالية مكتملة ومراجعة بالفعل');
+  if (!confirm(`اعتماد إنجاز وتسليم ومراجعة ${pending.length} مهمة ضمن التصفية الحالية؟`)) return;
+  await bulkMarkTasksDone(pending);
+}
+
+function openBatchTaskModal() {
+  const staffOpts = [...new Set(S.tasks.map(x => x.staff))].map(s => `<option value="${esc(s)}">`).join('');
+  const rawDeptOpts = [...new Set([...S.tasks.map(x => x.rawDept), ...Object.keys(S.deptMap)])].filter(Boolean).map(d => `<option value="${esc(d)}">`).join('');
+  const today = new Date().toISOString().slice(0, 10);
+
+  openModal('⚡ إضافة مهام متعددة / دفعة سريعة', `
+    <form id="batchTaskForm" class="space-y-3">
+      <datalist id="dlBStaff">${staffOpts}</datalist>
+      <datalist id="dlBRawDept">${rawDeptOpts}</datalist>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="block text-xs font-bold mb-1">الموظف المسؤول *</label><input list="dlBStaff" id="bt-staff" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">اسم المهمة الموحد *</label><input type="text" id="bt-task" value="تدقيق ومراجعة ملفات التنويم" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+        <div><label class="block text-xs font-bold mb-1">تاريخ الاستحقاق *</label><input type="date" id="bt-due" value="${today}" required class="w-full border rounded-xl px-3 py-2 text-xs font-bold"/></div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">أدخل كل قسم وعدد مرضاه في سطر (بالصيغة: القسم = العدد)</label>
+        <textarea id="bt-lines" rows="6" placeholder="الباطنية رجال = 28&#10;الباطنية نساء = 24&#10;الجراحة رجال = 19&#10;الأطفال = 15" class="w-full border rounded-xl px-3 py-2 text-xs font-mono leading-relaxed"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+        <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">⚡ إنشاء المهام وحفظها</button>
+      </div>
+    </form>
+  `);
+
+  $('batchTaskForm').onsubmit = async e => {
+    e.preventDefault();
+    const staff = $('bt-staff').value.trim();
+    const task = $('bt-task').value.trim();
+    const due = $('bt-due').value;
+    const lines = $('bt-lines').value.split('\n').map(l => l.trim()).filter(Boolean);
+    let nextId = S.tasks.length ? Math.max(...S.tasks.map(x => x.id)) + 1 : 1;
+    let added = 0;
+
+    lines.forEach(line => {
+      const parts = line.split(/[=،,:-]/);
+      const rawDept = (parts[0] || '').trim();
+      const patients = Number((parts[1] || '').replace(/[^\d.]/g, '')) || 0;
+      if (!rawDept) return;
+      S.tasks.push({
+        id: nextId++,
+        task,
+        staff,
+        rawDept,
+        unified: S.deptMap[rawDept] || rawDept,
+        due,
+        done: '',
+        status: 'قيد التنفيذ',
+        patients,
+        delivered: 0,
+        fileComplete: 0,
+        reviewed: 0,
+        delay: 0,
+        onTime: 1,
+        progress: patients / S.target,
+        notes: 'إضافة جماعية'
+      });
+      added++;
+    });
+
+    if (!added) return toast('اكتب سطراً واحداً على الأقل بصيغة: القسم = العدد', false);
+    closeModal();
+    await commitChanges(`تمت إضافة ${added} مهمة دفعة واحدة للموظف ${staff}`);
+  };
+}
+
+function openCustomReportModal() {
+  const staffList = [...new Set(S.tasks.map(t => t.staff))].sort();
+  const deptList = [...new Set(S.tasks.map(t => t.unified))].sort();
+  openModal('📋 إنشاء تقرير مخصص (موظف أو قسم)', `
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">نوع التقرير</label>
+          <select id="cr-type" class="w-full border rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="staff">تقرير أداء موظف</option>
+            <option value="dept">تقرير قسم موحد</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">اختر الموظف أو القسم</label>
+          <select id="cr-target" class="w-full border rounded-xl px-3 py-2 text-xs font-bold"></select>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button onclick="exportCustomReportExcel()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">📊 تصدير Excel</button>
+        <button onclick="printCustomReport()" class="bg-[#0f2942] text-white text-xs font-bold px-4 py-2 rounded-xl">🖨️ طباعة التقرير</button>
+      </div>
+    </div>
+  `);
+  const fillTarget = () => {
+    const isSt = $('cr-type').value === 'staff';
+    const arr = isSt ? staffList : deptList;
+    $('cr-target').innerHTML = arr.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  };
+  $('cr-type').onchange = fillTarget;
+  fillTarget();
+}
+function getCustomRows() {
+  const isSt = $('cr-type').value === 'staff';
+  const val = $('cr-target').value;
+  const rows = S.tasks.filter(t => isSt ? t.staff === val : t.unified === val);
+  return { isSt, val, rows };
+}
+function exportCustomReportExcel() {
+  const { val, rows } = getCustomRows();
+  if (!rows.length) return toast('لا توجد مهام مطابقة', false);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(r => ({
+    'رقم المهمة': r.id, 'المهمة': r.task, 'الموظف': r.staff, 'القسم الموحد': r.unified,
+    'الاستحقاق': r.due, 'الحالة': r.status, 'المرضى': r.patients, 'التأخير': r.delay, 'ملاحظات': r.notes
+  }))), 'تقرير مخصص');
+  XLSX.writeFile(wb, `تقرير_${val}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+function printCustomReport() {
+  const { isSt, val, rows } = getCustomRows();
+  if (!rows.length) return toast('لا توجد مهام مطابقة', false);
+  const a = agg(rows);
+  const td = (v, x = '') => `<td style="border:1px solid #94a3b8;padding:6px;text-align:center;${x}">${v}</td>`;
+  const th = v => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:center">${v}</th>`;
+  $('printArea').innerHTML = `<div style="font-family:Cairo,sans-serif;direction:rtl;padding:20px;color:#0f172a;font-size:13px">
+    <h2 style="margin:0 0 4px">${esc(S.org.hospital)} – ${esc(S.org.deptTitle)}</h2>
+    <p style="margin:0 0 12px;font-weight:bold">تقرير مخصص (${isSt ? 'الموظف' : 'القسم'}): ${esc(val)} • إجمالي المهام: ${a.n} • المرضى: ${a.patients} • الكفاءة: ${a.eff}%</p>
+    <table style="border-collapse:collapse;width:100%">
+      <tr>${th('#')}${th('المهمة')}${th('الموظف')}${th('القسم')}${th('الاستحقاق')}${th('الحالة')}${th('المرضى')}${th('التأخير')}</tr>
+      ${rows.map(r => `<tr>${td(r.id)}${td(esc(r.task), 'text-align:right')}${td(esc(r.staff))}${td(esc(r.unified))}${td(esc(r.due))}${td(esc(r.status))}${td(r.patients)}${td(r.delay)}</tr>`).join('')}
+    </table>
+  </div>`;
+  closeModal();
+  window.print();
+}
+function downloadWorkbookTemplate() {
+  const wb = buildWorkbook();
+  XLSX.writeFile(wb, 'قالب_لوحة_المعلومات_الصحية.xlsx');
+  toast('تم تنزيل قالب الإكسل الشامل');
+}
+
+
+// ===================== PERMISSIONS, ROLES & MONTH ENGINE =====================
+const PERM_KEY = 'him_perms_v8';
+const ROLE_LABELS = {
+  admin: 'مدير النظام',
+  editor: 'مشرف / مدخل بيانات',
+  reviewer: 'مراجع / منسق',
+  viewer: 'مشاهد فقط'
+};
+const DEFAULT_PERMS = {
+  admin:    { add: true,  edit: true,  del: true,  approve: true,  settings: true,  syncWrite: true },
+  editor:   { add: true,  edit: true,  del: false, approve: true,  settings: false, syncWrite: true },
+  reviewer: { add: false, edit: false, del: false, approve: true,  settings: false, syncWrite: true },
+  viewer:   { add: false, edit: false, del: false, approve: false, settings: false, syncWrite: false }
+};
+S.role = 'admin';
+S.perms = JSON.parse(JSON.stringify(DEFAULT_PERMS));
+S.pinCode = '';
+S.pinUnlocked = true;
+S.selectedMonth = 'ALL';
+S.lastSnapshot = null;
+
+function loadPermPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PERM_KEY) || 'null');
+    if (saved) {
+      if (saved.perms) S.perms = { ...DEFAULT_PERMS, ...saved.perms };
+      if (saved.pinCode) {
+        S.pinCode = saved.pinCode;
+        S.pinUnlocked = false;
+      }
+      if (saved.role && ROLE_LABELS[saved.role]) S.role = saved.role;
+    }
+  } catch (_) {}
+}
+function savePermPrefs() {
+  try {
+    localStorage.setItem(PERM_KEY, JSON.stringify({ perms: S.perms, pinCode: S.pinCode, role: S.role }));
+  } catch (_) {}
+}
+function can(action) {
+  if (S.pinCode && !S.pinUnlocked && action !== 'view') return false;
+  const rp = S.perms[S.role] || DEFAULT_PERMS.viewer;
+  return !!rp[action];
+}
+function requirePerm(action, label = 'هذا الإجراء') {
+  if (can(action)) return true;
+  if (S.pinCode && !S.pinUnlocked) {
+    const entered = prompt('أدخل رمز PIN لفتح صلاحيات التعديل والتحكم:');
+    if (entered && entered === S.pinCode) {
+      S.pinUnlocked = true;
+      updatePermUI();
+      toast('تم فتح قفل الصلاحيات بنجاح');
+      return can(action);
+    }
+  }
+  toast(`⛔ صلاحية «${ROLE_LABELS[S.role]}» لا تسمح بـ (${label})`, false);
+  return false;
+}
+function togglePinLock() {
+  const inp = $('setPinInput');
+  const val = (inp ? inp.value : '').trim();
+  if (!S.pinCode) {
+    if (!val || val.length < 3) return toast('أدخل رمز PIN من 3 أحرف أو أرقام على الأقل', false);
+    S.pinCode = val;
+    S.pinUnlocked = true;
+    savePermPrefs();
+    updatePermUI();
+    toast('تم حفظ رمز PIN وتفعيل حماية الصلاحيات');
+  } else {
+    const cur = prompt('أدخل رمز PIN الحالي لإلغاء القفل أو تغييره:');
+    if (cur !== S.pinCode) return toast('رمز PIN غير صحيح', false);
+    S.pinCode = val;
+    S.pinUnlocked = true;
+    savePermPrefs();
+    updatePermUI();
+    toast(val ? 'تم تحديث رمز PIN' : 'تم إلغاء قفل PIN');
+  }
+}
+function setPermFlag(role, key, val) {
+  if (!requirePerm('settings', 'تعديل مصفوفة الصلاحيات')) return renderPermMatrix();
+  S.perms[role][key] = !!val;
+  savePermPrefs();
+  updatePermUI();
+  pushLog('تحديث صلاحية دور', `${ROLE_LABELS[role]} -> ${key}: ${val ? 'مسموح' : 'ممنوع'}`);
+}
+function renderPermMatrix() {
+  const tbl = $('permMatrixTbl');
+  if (!tbl) return;
+  const cols = [
+    ['add', 'إضافة سجلات'],
+    ['edit', 'تعديل سجلات'],
+    ['del', 'حذف سجلات'],
+    ['approve', 'اعتماد / إكمال'],
+    ['settings', 'تعديل الإعدادات والربط'],
+    ['syncWrite', 'مزامنة وكتابة الإكسل']
+  ];
+  tbl.innerHTML = Object.keys(ROLE_LABELS).map(r => {
+    const p = S.perms[r] || DEFAULT_PERMS.viewer;
+    return `<tr>
+      <td class="l font-black">${ROLE_LABELS[r]} ${S.role === r ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mr-1">نشط</span>' : ''}</td>
+      ${cols.map(([k]) => `<td><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="setPermFlag('${r}','${k}',this.checked)" class="w-4 h-4 cursor-pointer"/></td>`).join('')}
+    </tr>`;
+  }).join('');
+}
+function updatePermUI() {
+  if ($('roleSelect')) $('roleSelect').value = S.role;
+  if ($('pinLockBtn')) {
+    $('pinLockBtn').textContent = S.pinCode ? (S.pinUnlocked ? '🔓 PIN مفعّل (إلغاء/تغيير)' : '🔒 مقفل بـ PIN (فتح)') : '🔓 تفعيل القفل بـ PIN';
+  }
+  const allowAdd = can('add'), allowEdit = can('edit'), allowDel = can('del'), allowApp = can('approve'), allowSet = can('settings'), allowWrite = can('syncWrite');
+  document.querySelectorAll('button[onclick*="openTaskForm"], button[onclick*="openAuditForm"], button[onclick*="openRosterForm"], button[onclick*="openBatchTaskModal"], button[onclick*="openDeptMapForm"], button[onclick*="openUnitForm"]').forEach(btn => {
+    const isEditCall = btn.getAttribute('onclick')?.includes('(') && !btn.getAttribute('onclick')?.includes('()') && !btn.getAttribute('onclick')?.includes('(null)');
+    const ok = isEditCall ? allowEdit : allowAdd;
+    btn.classList.toggle('opacity-40', !ok);
+  });
+  document.querySelectorAll('button[onclick*="deleteTask"], button[onclick*="deleteAudit"], button[onclick*="deleteRoster"], button[onclick*="deleteDeptMap"], button[onclick*="deleteUnit"], button[onclick*="bulkSelectedDelete"], button[onclick*="bulkDeleteCompletedAudit"]').forEach(btn => {
+    btn.classList.toggle('opacity-40', !allowDel);
+  });
+  document.querySelectorAll('button[onclick*="toggleAuditDone"], button[onclick*="bulkUpdateAuditDoc"], button[onclick*="bulkSelectedDone"], button[onclick*="quickApproveAllTasks"]').forEach(btn => {
+    btn.classList.toggle('opacity-40', !allowApp);
+  });
+  if ($('saveTargetBtn')) $('saveTargetBtn').classList.toggle('opacity-40', !allowSet);
+  if ($('saveExcelBtn')) $('saveExcelBtn').classList.toggle('opacity-40', !allowWrite);
+  renderPermMatrix();
+}
+
+// Month extraction & filtering across Tasks + Audit + Roster/Sheets
+function getAvailableMonths() {
+  const set = new Set();
+  S.tasks.forEach(t => { if (t.due && t.due.length >= 7) set.add(t.due.slice(0, 7)); if (t.done && t.done.length >= 7) set.add(t.done.slice(0, 7)); });
+  S.audit.forEach(a => { if (a.date && a.date.length >= 7) set.add(a.date.slice(0, 7)); });
+  if (S.rawWb) {
+    S.rawWb.SheetNames.forEach(sn => {
+      const m = String(sn).match(/(20\d{2}[-/]\d{1,2})/);
+      if (m) set.add(m[1].replace('/', '-').replace(/-(?=\d$)/, '-0'));
+    });
+  }
+  return [...set].sort();
+}
+function populateGlobalMonthPicker() {
+  const sel = $('globalMonthPick');
+  if (!sel) return;
+  const months = getAvailableMonths();
+  const prev = S.selectedMonth;
+  sel.innerHTML = '<option value="ALL">كل الأشهر المتاحة</option>' + months.map(m => {
+    const label = new Date(m + '-01').toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+    return `<option value="${m}">${label} (${m})</option>`;
+  }).join('');
+  sel.value = months.includes(prev) ? prev : 'ALL';
+  S.selectedMonth = sel.value;
+}
+function getMonthAudit() {
+  if (!S.selectedMonth || S.selectedMonth === 'ALL') return S.audit;
+  return S.audit.filter(a => !a.date || a.date.startsWith(S.selectedMonth));
+}
+async function pullMonthFromWorkbook() {
+  const ym = $('globalMonthPick')?.value || 'ALL';
+  S.selectedMonth = ym;
+  if ($('f-month')) $('f-month').value = ym;
+  if (fileHandle) {
+    await syncNow(true);
+  }
+  populateGlobalMonthPicker();
+  renderAll();
+  toast(ym === 'ALL' ? 'تم عرض جميع الأشهر المتاحة من الشيت' : `تم جلب وتصفية بيانات شهر ${ym} من الشيت`);
+}
+
+// Snapshot & Undo support
+function captureSnapshot() {
+  S.lastSnapshot = JSON.stringify({
+    tasks: S.tasks,
+    audit: S.audit,
+    roster: S.roster,
+    deptMap: S.deptMap,
+    units: S.units,
+    target: S.target,
+    thresholds: S.thresholds,
+    org: S.org
+  });
+}
+async function undoLastChange() {
+  if (!S.lastSnapshot) return toast('لا يوجد تعديل سابق للتراجع عنه', false);
+  const snap = JSON.parse(S.lastSnapshot);
+  Object.assign(S, snap);
+  S.lastSnapshot = null;
+  await commitChanges('تم التراجع عن آخر تعديل');
 }
 
 // ===================== CALCULATIONS =====================
@@ -409,13 +2004,13 @@ function agg(it) {
   };
 }
 function ft() {
-  const v = id => $(id).value, d = v('f-dept'), s = v('f-staff'), st = v('f-status'), m = v('f-month'), f = v('f-from'), t = v('f-to');
-  return S.tasks.filter(r => (d === 'ALL' || r.unified === d) && (s === 'ALL' || r.staff === s) && (st === 'ALL' || r.status === st) && (m === 'ALL' || r.due.startsWith(m)) && (!f || r.due >= f) && (!t || r.due <= t));
+  const v = id => $(id).value, d = v('f-dept'), s = v('f-staff'), st = v('f-status'), m = (S.selectedMonth && S.selectedMonth !== 'ALL') ? S.selectedMonth : v('f-month'), f = v('f-from'), t = v('f-to');
+  return S.tasks.filter(r => (d === 'ALL' || r.unified === d) && (s === 'ALL' || r.staff === s) && (st === 'ALL' || r.status === st) && (m === 'ALL' || (r.due && r.due.startsWith(m)) || (r.done && r.done.startsWith(m))) && (!f || r.due >= f) && (!t || r.due <= t));
 }
 function units() {
-  return UNITS.map(u => {
-    const files = S.audit.filter(f => f.dept === u.en), inc = files.filter(f => !f.done).length;
-    const staff = S.roster.filter(x => u.ar.some(a => normAr(a) === normAr(x.dept))).length;
+  return S.units.map(u => {
+    const files = S.audit.filter(f => f.dept.toLowerCase() === u.en.toLowerCase()), inc = files.filter(f => !f.done).length;
+    const staff = S.roster.filter(x => (u.ar || []).some(a => normAr(a) === normAr(x.dept))).length;
     const tasks = S.tasks.filter(t => t.unified === u.uni);
     return { ...u, n: files.length, inc, staff, ratio: staff ? inc / staff : null, tasks: tasks.length, patients: tasks.reduce((s, t) => s + t.patients, 0) };
   }).filter(u => u.n || u.staff || u.tasks);
@@ -424,8 +2019,8 @@ function alerts() {
   const out = [], T = ft(), a = agg(T), F = S.audit.filter(f => !f.done);
   const conflict = T.filter(r => r.status === DONE && !r.fileComplete).length;
   if (conflict) out.push(['amber', 'تعارض الحالة مع اكتمال الملف', `${conflict} مهمة مكتملة وملفها غير مكتمل`]);
-  if (a.n && a.revPct < TARGET.rev) out.push(['rose', 'المراجعة دون المستهدف', `${a.revPct}% مقابل ${TARGET.rev}%`]);
-  if (a.n && a.dlvPct < TARGET.dlv) out.push(['rose', 'التسليم دون المستهدف', `${a.dlvPct}% مقابل ${TARGET.dlv}%`]);
+  if (a.n && a.revPct < S.thresholds.rev) out.push(['rose', 'المراجعة دون المستهدف', `${a.revPct}% مقابل ${S.thresholds.rev}%`]);
+  if (a.n && a.dlvPct < S.thresholds.dlv) out.push(['rose', 'التسليم دون المستهدف', `${a.dlvPct}% مقابل ${S.thresholds.dlv}%`]);
   if (a.delayed) out.push(['amber', 'مهام متأخرة', `${a.delayed} مهمة تجاوزت الاستحقاق`]);
   if (S.audit.length) out.push(['rose', 'نواقص التدقيق', `${F.length} من ${S.audit.length} ملف غير مكتمل`]);
   const td = topOf(count(F.map(f => f.doc)));
@@ -437,20 +2032,36 @@ function alerts() {
 }
 
 // ===================== RENDERERS =====================
+function renderScorecard(T) {
+  const rows = Object.entries(group(T, r => r.unified)).map(([k, v]) => {
+    const a = agg(v), st = new Set(v.map(r => r.staff)).size;
+    const inc = units().filter(u => u.uni === k).reduce((x, u) => x + u.inc, 0);
+    return { k, a, st, inc, conf: v.filter(r => r.status === DONE && !r.fileComplete).length };
+  }).sort((x, y) => y.a.patients - x.a.patients);
+  const cell = (v, cls = '') => `<td class="${cls}">${v}</td>`;
+  $('scorecard').innerHTML = rows.length ? rows.map(r => `<tr class="hover:bg-slate-50">${cell(esc(r.k), 'l font-black')}${cell(r.a.n)}${cell(r.a.patients)}${cell(r.a.dlvPct + '%')}${cell(r.a.revPct + '%')}${cell(r.a.otPct + '%')}${cell(r.a.delayed, r.a.delayed ? 'text-rose-700 font-bold' : '')}${cell(r.a.eff + '%', 'font-black')}${cell(r.st)}${cell(fmt(r.a.patients / (r.st || 1)))}${cell(r.inc, r.inc ? 'text-amber-700 font-bold' : '')}${cell(r.conf, r.conf ? 'text-orange-700 font-bold' : '')}</tr>`).join('')
+    : '<tr><td colspan="12" class="py-6 text-slate-500">لا توجد بيانات في الفترة المحددة</td></tr>';
+}
 function renderOverview() {
   const T = ft(), a = agg(T), F = S.audit, fd = F.filter(f => f.done).length;
+  const staffN = new Set(T.map(r => r.staff)).size, conflictN = T.filter(r => r.status === DONE && !r.fileComplete).length;
   $('kpis').innerHTML = [
     card('المهام', a.n, `${a.delivered} مسلّمة • ${a.notStarted} غير منجزة`, 'border-[#0f2942]'),
-    card('نسبة التسليم', a.dlvPct + '%', `الهدف ${TARGET.dlv}%`, 'border-sky-500'),
-    card('نسبة المراجعة', a.revPct + '%', `الهدف ${TARGET.rev}%`, 'border-emerald-500'),
-    card('الالتزام بالموعد', a.otPct + '%', `الهدف ${TARGET.ot}% • متوسط التأخير ${fmt(a.delayAvg, 2)} يوم`, 'border-teal-500'),
+    card('نسبة التسليم', a.dlvPct + '%', `الهدف ${S.thresholds.dlv}%`, 'border-sky-500'),
+    card('نسبة المراجعة', a.revPct + '%', `الهدف ${S.thresholds.rev}%`, 'border-emerald-500'),
+    card('الالتزام بالموعد', a.otPct + '%', `الهدف ${S.thresholds.ot}% • متوسط التأخير ${fmt(a.delayAvg, 2)} يوم`, 'border-teal-500'),
     card('إجمالي المرضى', a.patients, `متوسط ${a.n ? fmt(a.patients / a.n) : 0} لكل مهمة`, 'border-indigo-500'),
     card('ملفات التدقيق', F.length, `${fd} مكتمل • ${F.length - fd} غير مكتمل`, 'border-amber-500'),
     card('نسبة اكتمال الملفات', pct(fd, F.length) + '%', 'من إجمالي ملفات التدقيق', 'border-cyan-500'),
+    card('الكفاءة التشغيلية', a.eff + '%', 'مزيج التسليم والمراجعة والالتزام', 'border-violet-500'),
+    card('المهام المتأخرة', a.delayed, `${a.n ? pct(a.delayed, a.n) : 0}% من المهام`, 'border-rose-500'),
+    card('الموظفون النشطون', staffN, `متوسط ${staffN ? fmt(a.patients / staffN) : 0} مريض لكل موظف`, 'border-blue-500'),
+    card('تعارض الحالة والملف', conflictN, 'مهام مكتملة وملفها غير مكتمل', 'border-orange-500'),
     card('كادر التمريض', S.roster.length, 'موظف في الكشف', 'border-slate-500')
   ].join('');
+  renderScorecard(T);
   $('exec').innerHTML = [
-    `تم إنجاز <b>${a.n - a.notStarted}</b> من <b>${a.n}</b> مهمة، بكفاءة تشغيلية <b>${a.eff}%</b>.`,
+    `تم إنجاز <b>${T.filter(r => r.status === DONE).length}</b> من <b>${a.n}</b> مهمة، بكفاءة تشغيلية <b>${a.eff}%</b>.`,
     `ملفات التدقيق: <b>${fd}</b> مكتمل من <b>${F.length}</b>، وأكثر نموذج ناقص: <b>${topOf(count(F.flatMap(f => f.missing)))[0]}</b>.`,
     `الالتزام بالموعد <b>${a.otPct}%</b>، والمتأخر <b>${a.delayed}</b> مهمة.`
   ].map(t => `<p class="bg-white/10 rounded-xl p-3">${t}</p>`).join('');
@@ -491,9 +2102,9 @@ function renderDaily() {
   const T = ft();
   const months = Object.entries(group(T, r => r.due.slice(0, 7) || 'غير محدد')).sort((x, y) => x[0].localeCompare(y[0]));
   const ml = ym => ym === 'غير محدد' ? ym : new Date(ym + '-01').toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
-  $('monthCards').innerHTML = months.map(([m, items]) => { const a = agg(items); return `<div class="card space-y-3"><div class="flex justify-between"><h4 class="font-black text-[#0f2942]">${ml(m)}</h4><span class="text-xs bg-sky-50 text-sky-700 font-bold px-3 py-1 rounded-full">${a.n} مهام</span></div><div class="grid grid-cols-3 gap-3 text-center"><div class="bg-slate-50 p-3 rounded-xl"><span class="block text-xs text-slate-500">المرضى</span><b class="text-xl">${a.patients}</b></div><div class="bg-emerald-50 p-3 rounded-xl"><span class="block text-xs text-emerald-700">منجزة</span><b class="text-xl text-emerald-800">${a.n - a.notStarted}</b></div><div class="bg-amber-50 p-3 rounded-xl"><span class="block text-xs text-amber-700">متأخرة</span><b class="text-xl text-amber-800">${a.delayed}</b></div></div></div>`; }).join('') || '<p class="text-sm text-slate-500">لا توجد بيانات.</p>';
+  $('monthCards').innerHTML = months.map(([m, items]) => { const a = agg(items); return `<div class="card space-y-3"><div class="flex justify-between"><h4 class="font-black text-[#0f2942]">${ml(m)}</h4><span class="text-xs bg-sky-50 text-sky-700 font-bold px-3 py-1 rounded-full">${a.n} مهام</span></div><div class="grid grid-cols-3 gap-3 text-center"><div class="bg-slate-50 p-3 rounded-xl"><span class="block text-xs text-slate-500">المرضى</span><b class="text-xl">${a.patients}</b></div><div class="bg-emerald-50 p-3 rounded-xl"><span class="block text-xs text-emerald-700">منجزة</span><b class="text-xl text-emerald-800">${items.filter(r => r.status === DONE).length}</b></div><div class="bg-amber-50 p-3 rounded-xl"><span class="block text-xs text-amber-700">متأخرة</span><b class="text-xl text-amber-800">${a.delayed}</b></div></div></div>`; }).join('') || '<p class="text-sm text-slate-500">لا توجد بيانات.</p>';
   const days = Object.entries(group(T, r => r.due || 'غير محدد')).sort((x, y) => x[0].localeCompare(y[0]));
-  $('dailyTbl').innerHTML = days.map(([d, items]) => { const a = agg(items); return `<tr><td class="font-black" dir="ltr">${esc(d)}</td><td>${a.n}</td><td class="text-emerald-700">${a.n - a.notStarted}</td><td class="text-sky-700">${a.delivered}</td><td class="${a.delayed ? 'text-rose-600 font-bold' : ''}">${a.delayed}</td><td class="font-black">${a.patients}</td><td class="l text-xs">${esc([...new Set(items.map(r => r.unified))].join('، '))}</td></tr>`; }).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
+  $('dailyTbl').innerHTML = days.map(([d, items]) => { const a = agg(items); return `<tr><td class="font-black" dir="ltr">${esc(d)}</td><td>${a.n}</td><td class="text-emerald-700">${items.filter(r => r.status === DONE).length}</td><td class="text-sky-700">${a.delivered}</td><td class="${a.delayed ? 'text-rose-600 font-bold' : ''}">${a.delayed}</td><td class="font-black">${a.patients}</td><td class="l text-xs">${esc([...new Set(items.map(r => r.unified))].join('، '))}</td></tr>`; }).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
 }
 
 function renderDepts() {
@@ -508,29 +2119,8 @@ function renderDepts() {
   $('quality').innerHTML = q.map(([c, h, p]) => `<div class="p-3 rounded-xl border ${TONE[c]}"><b>${esc(h)}:</b> ${esc(p)}</div>`).join('') || '<p class="text-slate-500">لا توجد تنبيهات.</p>';
 }
 
-function topList(m) {
-  const e = Object.entries(m).sort((a, b) => b[1] - a[1]);
-  if (!e.length) return ['—', 0];
-  const mx = e[0][1];
-  return [e.filter(x => x[1] === mx).map(x => x[0]).join(' و '), mx];
-}
-function renderSix(F, n, done, inc) {
-  const doc = topList(count(F.filter(f => !f.done).map(f => f.doc)));
-  const rev = topList(count(F.map(f => f.reviewer)));
-  const frm = topList(count(F.flatMap(f => f.missing)));
-  const items = [
-    ['الملفات المكتملة', done, `${pct(done, n)}% من ${n} ملف`, 'border-emerald-500'],
-    ['الملفات غير المكتملة', inc, `${pct(inc, n)}% من ${n} ملف`, 'border-amber-500'],
-    ['أكثر طبيب عنده ملفات غير مكتملة', doc[1], `د. ${doc[0]}`, 'border-rose-500'],
-    ['أكثر ممرضة عندها ملفات غير مكتملة', '—', 'غير متاح: الملف لا يربط الملفات بأسماء الممرضات', 'border-slate-400'],
-    ['أكثر موظف راجع ملفات', rev[1], rev[0], 'border-sky-500'],
-    ['أكثر نموذج عليه نقص', frm[1], frm[0], 'border-indigo-500']
-  ];
-  $('sixInd').innerHTML = items.map(([l, v, s, c]) => `<div class="card kpi ${c} !p-4"><p class="text-xs font-bold text-slate-500">${esc(l)}</p><p class="text-2xl font-black my-1">${esc(v)}</p><p class="text-xs text-slate-600">${esc(s)}</p></div>`).join('');
-}
 function renderAudit() {
   const F = S.audit, n = F.length, done = F.filter(f => f.done).length, inc = n - done;
-  renderSix(F, n, done, inc);
   $('auKpis').innerHTML = [
     card('إجمالي الملفات المدققة', n, 'من سجل التدقيق', 'border-[#0f2942]'),
     card('الملفات المكتملة', done, `${pct(done, n)}% من الإجمالي`, 'border-emerald-500'),
@@ -542,6 +2132,28 @@ function renderAudit() {
   const rv = count(F.map(f => f.reviewer)), rd = {};
   F.forEach(f => (rd[f.reviewer] = rd[f.reviewer] || new Set()).add(f.dept));
   $('auRev').innerHTML = Object.entries(rv).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td class="l font-bold">${esc(k)}</td><td class="font-black">${v}</td><td class="l text-xs">${esc([...rd[k]].join('، '))}</td></tr>`).join('') || '<tr><td colspan="3">لا توجد بيانات</td></tr>';
+
+  const aq = $('auSearch').value.trim().toLowerCase(), ast = $('auStatusFilter').value;
+  const filteredAu = F.map((f, idx) => ({ ...f, idx })).filter(f =>
+    (ast === 'ALL' || (ast === 'DONE' && f.done) || (ast === 'INC' && !f.done)) &&
+    (!aq || `${f.no} ${f.dept} ${f.doc} ${f.reviewer} ${f.missing.join(' ')}`.toLowerCase().includes(aq))
+  );
+  $('auAllTbl').innerHTML = filteredAu.map(f => `
+    <tr>
+      <td class="font-black">${esc(f.no)}</td>
+      <td class="l">${esc(f.dept)}</td>
+      <td class="l text-xs">${esc(f.missing.join('، ') || '—')}</td>
+      <td><button onclick="toggleAuditDone(${f.idx})" title="اضغط لتغيير الحالة" class="px-2.5 py-0.5 rounded-full text-xs font-bold ${f.done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${f.done ? 'مكتمل ✓' : 'غير مكتمل'}</button></td>
+      <td class="l">د. ${esc(f.doc)}</td>
+      <td>${f.nurse ? '🩺 نعم' : '—'}</td>
+      <td class="l text-xs">${esc(f.reviewer)}</td>
+      <td class="whitespace-nowrap space-x-1 space-x-reverse">
+        <button onclick="openAuditForm(${f.idx})" class="bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold px-2 py-1 rounded text-xs">تعديل</button>
+        <button onclick="deleteAudit(${f.idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2 py-1 rounded text-xs">حذف</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="8">لا توجد ملفات تدقيق</td></tr>';
+
   const docs = count(F.filter(f => !f.done).map(f => f.doc));
   const cur = $('auDoc').value, dk = Object.keys(docs).sort((a, b) => docs[b] - docs[a]);
   $('auDoc').innerHTML = dk.map(d => `<option value="${esc(d)}">د. ${esc(d)} (${docs[d]})</option>`).join('');
@@ -550,8 +2162,12 @@ function renderAudit() {
   showFollow();
 }
 function showFollow() {
-  const list = S.audit.filter(f => !f.done && f.doc === $('auDoc').value);
-  $('auFollow').innerHTML = list.length ? list.map(f => `<tr><td class="font-black">${esc(f.no)}</td><td class="l">${esc(f.dept)}</td><td class="l text-xs">${esc(f.missing.join('، '))}</td></tr>`).join('') : '<tr><td colspan="3">لا توجد ملفات ناقصة لهذا الطبيب</td></tr>';
+  const docName = $('auDoc').value;
+  const list = S.audit.map((f, idx) => ({ ...f, idx })).filter(f => !f.done && f.doc === docName);
+  $('auFollow').innerHTML = list.length
+    ? list.map(f => `<tr><td class="font-black">${esc(f.no)}</td><td class="l">${esc(f.dept)}</td><td class="l text-xs">${esc(f.missing.join('، '))}</td><td><button onclick="toggleAuditDone(${f.idx})" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded text-xs">✓ اعتماد الاكتمال</button></td></tr>`).join('') +
+      `<tr class="bg-slate-50"><td colspan="4" class="p-2 text-left"><button onclick="bulkUpdateAuditDoc('${esc(docName).replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs">✓ اعتماد اكتمال كل ملفات الطبيب (${list.length})</button></td></tr>`
+    : '<tr><td colspan="4">لا توجد ملفات ناقصة لهذا الطبيب</td></tr>';
 }
 function exportFollow() {
   if (!S.audit.length) return toast('لا توجد بيانات تدقيق', false);
@@ -560,20 +2176,20 @@ function exportFollow() {
   XLSX.writeFile(wb, `متابعة_الأطباء_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
-let rosSort = null;
 function renderRoster() {
   const depts = [...new Set(S.roster.map(r => r.dept))].sort();
   const cur = $('rosDept').value;
   $('rosDept').innerHTML = '<option value="ALL">جميع الأقسام</option>' + depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
   if (depts.includes(cur)) $('rosDept').value = cur;
   const q = $('rosSearch').value.trim();
-  const list = S.roster.filter(r => ($('rosDept').value === 'ALL' || r.dept === $('rosDept').value) && (!q || `${r.num} ${r.job} ${r.dept} ${r.name}`.includes(q)));
+  const list = S.roster.map((r, idx) => ({ ...r, idx })).filter(r => ($('rosDept').value === 'ALL' || r.dept === $('rosDept').value) && (!q || `${r.num} ${r.job} ${r.dept} ${r.name}`.includes(q)));
   $('rosKpis').innerHTML = [
     card('إجمالي الكادر', S.roster.length, 'في الكشف', 'border-[#0f2942]'),
     card('عدد الأقسام', depts.length, 'قسم في الكشف', 'border-sky-500'),
     card('المعروض حالياً', list.length, 'بعد الفلترة', 'border-emerald-500')
   ].join('');
-  $('rosTbl').innerHTML = list.map(r => `<tr><td class="l font-mono" dir="ltr">${esc(r.num)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.job)}</td><td class="l text-slate-500">${esc(r.name)}</td></tr>`).join('') || '<tr><td colspan="4">لا توجد نتائج</td></tr>';
+  $('rosTbl').innerHTML = list.map(r => `<tr><td class="l font-mono" dir="ltr">${esc(r.num)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.job)}</td><td class="l text-slate-700 font-bold">${esc(r.name || '—')}</td><td class="whitespace-nowrap space-x-1 space-x-reverse"><button onclick="openRosterForm(${r.idx})" class="bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold px-2 py-1 rounded text-xs">تعديل</button><button onclick="deleteRoster(${r.idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2 py-1 rounded text-xs">حذف</button></td></tr>`).join('') || '<tr><td colspan="5">لا توجد نتائج</td></tr>';
+  updateRecBulkBar();
 }
 
 let recSort = { k: 'id', d: 1 };
@@ -583,36 +2199,136 @@ function renderRecords() {
   const k = recSort.k;
   rows = rows.sort((a, b) => { const x = a[k], y = b[k]; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'ar')) * recSort.d; });
   window._rec = rows;
-  $('recTbl').innerHTML = rows.map(r => `<tr><td class="font-black">${r.id}</td><td class="l font-bold">${esc(r.task)}</td><td class="l">${esc(r.staff)}</td><td class="l text-slate-600">${esc(r.rawDept)}</td><td><span class="bg-sky-50 text-sky-800 font-bold px-2 py-0.5 rounded">${esc(r.unified)}</span></td><td dir="ltr">${esc(r.dueDate || r.due)}</td><td><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.status === DONE ? 'bg-emerald-100 text-emerald-800' : r.status === 'لم تبدأ' ? 'bg-slate-200 text-slate-700' : 'bg-sky-100 text-sky-800'}">${esc(r.status)}</span></td><td class="font-black">${r.patients}</td><td class="${r.delay ? 'text-rose-600 font-bold' : ''}">${r.delay}</td><td class="l text-xs text-slate-500">${esc(r.notes || '—')}</td></tr>`).join('') || '<tr><td colspan="10">لا توجد نتائج</td></tr>';
+  $('recTbl').innerHTML = rows.map(r => `<tr>
+    <td><input type="checkbox" class="rec-chk" ${selectedTaskIds.has(r.id) ? 'checked' : ''} onchange="toggleTaskSelect(${r.id}, this.checked)"/></td>
+    <td class="font-black">${r.id}</td>
+    <td class="l font-bold">${esc(r.task)}</td>
+    <td class="l">${esc(r.staff)}</td>
+    <td class="l text-slate-600">${esc(r.rawDept)}</td>
+    <td><span class="bg-sky-50 text-sky-800 font-bold px-2 py-0.5 rounded">${esc(r.unified)}</span></td>
+    <td dir="ltr">${esc(r.due)}</td>
+    <td><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.status === DONE ? 'bg-emerald-100 text-emerald-800' : r.status === 'لم تبدأ' ? 'bg-slate-200 text-slate-700' : 'bg-sky-100 text-sky-800'}">${esc(r.status)}</span></td>
+    <td class="font-black">${r.patients}</td>
+    <td class="${r.delay ? 'text-rose-600 font-bold' : ''}">${r.delay}</td>
+    <td class="l text-xs text-slate-500">${esc(r.notes || '—')}</td>
+    <td class="whitespace-nowrap space-x-1 space-x-reverse">
+      <button onclick="openTaskForm(${r.id})" class="bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold px-2 py-1 rounded text-xs">تعديل</button>
+      <button onclick="deleteTask(${r.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2 py-1 rounded text-xs">حذف</button>
+    </td>
+  </tr>`).join('') || '<tr><td colspan="12">لا توجد نتائج</td></tr>';
 }
+
+function renderSettings() {
+  $('setCluster').value = S.org.cluster;
+  $('setHospital').value = S.org.hospital;
+  $('setDeptTitle').value = S.org.deptTitle;
+  $('setMgrTitle').value = S.org.mgrTitle;
+  $('setMgrName').value = S.org.mgrName;
+  $('setPreparedBy').value = S.org.preparedBy || 'معد التقرير';
+  $('setReviewedBy').value = S.org.reviewedBy || 'المراجع المختص';
+  $('setDocCode').value = S.org.docCode || 'HIM-RPT-01';
+  $('setHeaderStyle').value = S.org.headerStyle || 'royal';
+  $('setShowWatermark').checked = !!S.org.showWatermark;
+  $('setWatermarkText').value = S.org.watermarkText || S.org.deptTitle;
+  $('setShowBarcodeInDoc').checked = S.org.showBarcodeInDoc !== false;
+  $('setMonthlyNote').value = S.org.monthlyNote;
+  $('setTargetInput').value = S.target;
+  $('setDlvTarget').value = S.thresholds.dlv;
+  $('setRevTarget').value = S.thresholds.rev;
+  $('setOtTarget').value = S.thresholds.ot;
+
+  const entries = Object.entries(S.deptMap);
+  $('deptMapTbl').innerHTML = entries.map(([k, v]) => `
+    <tr>
+      <td class="l font-bold">${esc(k)}</td>
+      <td class="l"><span class="bg-sky-50 text-sky-800 font-bold px-2.5 py-0.5 rounded">${esc(v)}</span></td>
+      <td class="whitespace-nowrap space-x-1 space-x-reverse">
+        <button onclick="openDeptMapForm('${esc(k).replace(/'/g, "\\'")}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold px-2.5 py-1 rounded text-xs">تعديل</button>
+        <button onclick="deleteDeptMap('${esc(k).replace(/'/g, "\\'")}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded text-xs">حذف</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="3">لا توجد تصنيفات مضافة</td></tr>';
+
+  $('unitsMapTbl').innerHTML = S.units.map((u, idx) => `
+    <tr>
+      <td class="l font-black">${esc(u.label)}</td>
+      <td class="l font-mono text-xs" dir="ltr">${esc(u.en)}</td>
+      <td class="l text-xs">${esc((u.ar || []).join('، '))}</td>
+      <td class="l"><span class="bg-emerald-50 text-emerald-800 font-bold px-2.5 py-0.5 rounded">${esc(u.uni)}</span></td>
+      <td class="whitespace-nowrap space-x-1 space-x-reverse">
+        <button onclick="openUnitForm(${idx})" class="bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold px-2.5 py-1 rounded text-xs">تعديل</button>
+        <button onclick="deleteUnit(${idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded text-xs">حذف</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="5">لا توجد وحدات معرفة</td></tr>';
+}
+
 function exportRecords() {
   const rows = (window._rec || []).map(r => ({ 'رقم المهمة': r.id, 'المهمة': r.task, 'الموظف': r.staff, 'القسم (السجل)': r.rawDept, 'القسم الموحد': r.unified, 'الاستحقاق': r.due, 'الإكمال': r.done, 'الحالة': r.status, 'المرضى': r.patients, 'التأخير (أيام)': r.delay, 'ملاحظات': r.notes }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'تقرير المهام');
   XLSX.writeFile(wb, `تقرير_HIM_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
+// ===================== PERIOD, HISTORY & BACKUP =====================
+const HIST_KEY = 'him_hist_v1';
+const HIST_DAYS = 30;
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function reportRange() {
+  const type = $('rptType').value, ref = $('rptDate').value || isoDay(new Date());
+  const d = new Date(ref + 'T00:00:00');
+  if (type === 'week') { const s0 = new Date(d); s0.setDate(d.getDate() - 6); return { from: isoDay(s0), to: isoDay(d), label: 'التقرير الأسبوعي الرسمي' }; }
+  if (type === 'month') return { from: isoDay(new Date(d.getFullYear(), d.getMonth(), 1)), to: isoDay(new Date(d.getFullYear(), d.getMonth() + 1, 0)), label: 'التقرير الشهري الرسمي' };
+  return { from: $('f-from').value, to: $('f-to').value, label: 'التقرير المخصص' };
+}
+function readHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '{}'); } catch (_) { return {}; } }
+function saveHistory(b64, name) {
+  try {
+    const h = readHistory();
+    h[isoDay(new Date())] = { name, b64, at: new Date().toISOString() };
+    Object.keys(h).sort().slice(0, -HIST_DAYS).forEach(k => delete h[k]);
+    localStorage.setItem(HIST_KEY, JSON.stringify(h));
+  } catch (_) { toast('تعذّر حفظ النسخة في المتصفح (المساحة ممتلئة). نزّل نسخة إكسل مؤرخة', false); }
+  populateHistory();
+}
+function populateHistory() {
+  const sel = $('histSel'); if (!sel) return;
+  const days = Object.keys(readHistory()).sort().reverse();
+  sel.innerHTML = days.length ? days.map(d => `<option value="${d}">${d}</option>`).join('') : '<option value="">لا توجد نسخ</option>';
+}
+async function restoreHistory() {
+  if (!requirePerm('syncWrite', 'استرجاع نسخة سابقة')) return;
+  const day = $('histSel').value, e = readHistory()[day];
+  if (!e) return toast('اختر نسخة صالحة', false);
+  if (!confirm(`استرجاع بيانات يوم ${day}؟ البيانات الحالية ستُستبدل (يمكن التراجع بزر ↩️ تراجع).`)) return;
+  captureSnapshot();
+  loadWorkbook(XLSX.read(e.b64, { type: 'base64' }), e.name, true);
+  await commitChanges(`تم استرجاع نسخة ${day}`);
+}
+
 function printMonthly() {
-  const T = ft();
-  if (!T.length && !S.audit.length) return toast('لا توجد بيانات لإصدار التقرير', false);
-  const a = agg(T), F = S.audit, fd = F.filter(f => f.done).length;
-  const period = [...new Set(T.map(r => r.due.slice(0, 7)).filter(Boolean))].sort().join('، ') || 'غير محدد';
+  const R = reportRange();
+  if (!R.from || !R.to) return toast('حدد تاريخ البداية والنهاية في فلاتر التاريخ للتقرير المخصص', false);
+  const inR = x => !!x && x >= R.from && x <= R.to;
+  const T = S.tasks.filter(r => inR(r.due));
+  const period = `${R.from} إلى ${R.to}`;
+  if (!T.length && !S.audit.some(f => inR(f.date))) return toast('لا توجد بيانات في هذه الفترة', false);
+  const a = agg(T), F = S.audit.filter(f => inR(f.date)), fd = F.filter(f => f.done).length;
   const td = (v, x = '') => `<td style="border:1px solid #94a3b8;padding:6px;text-align:center;${x}">${v}</td>`;
   const th = v => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:center">${v}</th>`;
   const depts = Object.entries(group(T, r => r.unified)).map(([k, v]) => [k, agg(v)]);
-  $('printArea').innerHTML = `<div style="font-family:Cairo,sans-serif;direction:rtl;padding:20px;color:#0f172a;font-size:13px">
-    <div style="text-align:center;border-bottom:3px solid #0f2942;padding-bottom:10px"><h1 style="margin:0;font-size:18px">مستشفى محايل العام – التجمع الصحي بعسير</h1><p style="margin:4px 0;font-weight:bold">إدارة المعلومات الصحية – التقرير الشهري</p><p style="margin:0;font-size:12px">الفترة: ${esc(period)} • تاريخ الإصدار: ${new Date().toLocaleDateString('ar-SA')}</p></div>
-    <h3 style="margin:16px 0 6px">أولاً: مؤشرات التنويم</h3>
+  $('printArea').innerHTML = wrapPrintDocument(`
+    ${buildOfficialHeaderHtml(R.label, `الفترة: ${period} • الإصدار: ${new Date().toLocaleDateString('ar-SA')}`)}
+    <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">ملخص تنفيذي</h3>
+    <p style="margin:0 0 10px;line-height:1.9">تم إنجاز <b>${a.n}</b> مهمة، بنسبة مراجعة <b>${a.revPct}%</b> ونسبة التزام بالموعد <b>${a.otPct}%</b>، وبلغ عدد المرضى <b>${a.patients}</b>. وبلغت نسبة اكتمال تدقيق الملفات <b>${pct(fd, F.length)}%</b>.</p>
+    <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">أولاً: مؤشرات التنويم</h3>
     <table style="border-collapse:collapse;width:100%"><tr>${th('المهام')}${th('المسلّمة')}${th('نسبة المراجعة')}${th('الالتزام بالموعد')}${th('المرضى')}${th('الكفاءة')}</tr><tr>${td(a.n)}${td(a.delivered)}${td(a.revPct + '%')}${td(a.otPct + '%')}${td(a.patients)}${td(a.eff + '%', 'font-weight:bold')}</tr></table>
-    <h3 style="margin:16px 0 6px">ثانياً: الأقسام الموحدة</h3>
+    <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">ثانياً: الأقسام الموحدة</h3>
     <table style="border-collapse:collapse;width:100%"><tr>${th('القسم')}${th('المهام')}${th('المسلّمة')}${th('المراجعة')}${th('الالتزام')}${th('المرضى')}</tr>${depts.map(([k, s]) => `<tr>${td(esc(k), 'text-align:right')}${td(s.n)}${td(s.delivered)}${td(s.revPct + '%')}${td(s.otPct + '%')}${td(s.patients)}</tr>`).join('')}</table>
-    <h3 style="margin:16px 0 6px">ثالثاً: تدقيق الملفات</h3>
+    <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">ثالثاً: تدقيق الملفات</h3>
     <table style="border-collapse:collapse;width:100%"><tr>${th('الإجمالي')}${th('المكتملة')}${th('غير المكتملة')}${th('نسبة الاكتمال')}</tr><tr>${td(F.length)}${td(fd)}${td(F.length - fd)}${td(pct(fd, F.length) + '%')}</tr></table>
-    <h3 style="margin:16px 0 6px">رابعاً: ملاحظات</h3><p style="min-height:50px;border-bottom:1px dotted #64748b"></p>
-    <div style="display:flex;justify-content:space-between;margin-top:40px;text-align:center">
-      <div style="width:30%"><p>أعدّه</p><p style="margin-top:36px;border-top:1px solid #334155">الاسم والتوقيع</p></div>
-      <div style="width:30%"><p>راجعه</p><p style="margin-top:36px;border-top:1px solid #334155">الاسم والتوقيع</p></div>
-      <div style="width:30%"><p>اعتمده</p><p style="font-weight:bold">د. أحمد معدي آل غنية</p><p style="margin-top:20px;border-top:1px solid #334155">مدير المستشفى والتوقيع</p></div>
-    </div></div>`;
+    <h3 style="margin:16px 0 6px;font-weight:900;color:#0f2942">رابعاً: ملاحظات وتوصيات</h3><p style="min-height:44px;border-bottom:1px dotted #64748b;white-space:pre-line">${esc(S.org.monthlyNote || '—')}</p>
+    ${buildOfficialFooterHtml()}
+  `);
   window.print();
 }
 
@@ -621,7 +2337,7 @@ function fillSel(id, items, label) { const s = $(id), prev = s.value; s.innerHTM
 function populateFilters() {
   fillSel('f-dept', [...new Set(S.tasks.map(r => r.unified))].sort(), 'جميع الأقسام');
   fillSel('f-staff', [...new Set(S.tasks.map(r => r.staff))].sort(), 'جميع الموظفين');
-  fillSel('f-status', [DONE, 'لم تبدأ'], 'جميع الحالات');
+  fillSel('f-status', [DONE, 'قيد التنفيذ', 'لم تبدأ'], 'جميع الحالات');
   const months = [...new Set(S.tasks.map(r => r.due.slice(0, 7)).filter(Boolean))].sort();
   const s = $('f-month'), prev = s.value;
   s.innerHTML = '<option value="ALL">جميع الفترات</option>' + months.map(m => `<option value="${m}">${new Date(m + '-01').toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' })}</option>`).join('');
@@ -630,11 +2346,15 @@ function populateFilters() {
 
 // ===================== RENDER ALL =====================
 function renderAll() {
-  const has = S.tasks.length || S.audit.length;
+  const has = S.tasks.length || S.audit.length || S.roster.length;
   $('emptyState').classList.toggle('hidden', !!has);
+  $('targetBadge').textContent = `${S.target} مريض`;
+  applyOrgHeader();
+  populateGlobalMonthPicker();
   populateFilters();
   renderOverview(); renderCompare(); renderStaff(); renderDaily(); renderDepts();
-  renderAudit(); renderRoster(); renderRecords();
+  renderAudit(); renderRoster(); renderRecords(); renderSettings();
+  updatePermUI();
 }
 
 // ===================== NAVIGATION =====================
@@ -647,38 +2367,35 @@ function go(tab) {
   $('side').classList.add('translate-x-full');
 }
 
-// ===================== LIVE SYNC (Chrome / Edge on desktop) =====================
-let fileHandle = null, lastMod = 0, timer = null;
-const setStatus = x => { $('syncStatus').textContent = x; };
-const idb = () => new Promise((res, rej) => { const r = indexedDB.open('him', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-async function saveHandle(h) { const db = await idb(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'file'); }
-async function loadHandle() { const db = await idb(); return new Promise(res => { const q = db.transaction('h').objectStore('h').get('file'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+// ===================== LIVE SYNC (EXCEL -> APP) =====================
 async function syncNow(force = false) {
-  if (!fileHandle) return;
+  if (!fileHandle || isWriting) return;
   try {
     const f = await fileHandle.getFile();
     if (!force && f.lastModified === lastMod) return;
-    lastMod = f.lastModified; handleFile(f);
-    setStatus('متزامن مع: ' + fileHandle.name + ' • ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-  } catch (e) { setStatus('تعذّر قراءة الملف: ' + (e.message || 'أعيدي الربط')); }
+    lastMod = f.lastModified;
+    handleFile(f, !force);
+    $('syncBadge').textContent = 'متصل حي ✓';
+    $('syncBadge').className = 'text-emerald-300 font-bold';
+    setStatus('✅ متزامن ثنائياً مع: ' + fileHandle.name + ' • آخر فحص: ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  } catch (e) { setStatus('⚠️ تعذّرت قراءة الملف: ' + (e.message || 'أعد الربط')); }
 }
-async function startWatch() {
-  clearInterval(timer); timer = setInterval(syncNow, 15000);
-  window.onfocus = syncNow;
-  $('refreshBtn').classList.remove('hidden');
-  $('refreshBtn').onclick = () => syncNow(true);
-  lastMod = 0; await syncNow(true);
-}
-async function setupSync() {
-  if (!('showOpenFilePicker' in window)) { $('linkBtn').disabled = true; $('linkBtn').classList.add('opacity-50'); setStatus('التحديث التلقائي يعمل في Chrome أو Edge على الكمبيوتر فقط'); return; }
-  try { fileHandle = await loadHandle(); } catch (_) {}
-  if (fileHandle) { $('linkBtn').textContent = '▶ استئناف التحديث التلقائي'; setStatus('الملف مرتبط سابقاً: اضغطي الزر لتفعيل التحديث'); }
+function setupSync() {
+  if (!('showOpenFilePicker' in window)) {
+    $('linkBtn').disabled = true; $('linkBtn').classList.add('opacity-50');
+    setStatus('ℹ️ الربط الحي المباشر (قراءة/كتابة) يعمل في متصفح Chrome أو Edge على الكمبيوتر؛ في باقي المتصفحات استخدم «رفع Excel» و«حفظ في الإكسل».');
+    return;
+  }
   $('linkBtn').onclick = async () => {
     try {
-      if (!fileHandle) { [fileHandle] = await window.showOpenFilePicker({ types: [{ description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] }); await saveHandle(fileHandle); }
-      if ((await fileHandle.queryPermission({ mode: 'read' })) !== 'granted' && (await fileHandle.requestPermission({ mode: 'read' })) !== 'granted') return;
-      $('linkBtn').textContent = '🔗 مرتبط';
-      await startWatch();
+      [fileHandle] = await window.showOpenFilePicker({ types: [{ description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] });
+      const perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') { toast('لم يتم منح صلاحية الكتابة على الملف', false); return; }
+      lastMod = 0; await syncNow(true);
+      clearInterval(timer); timer = setInterval(() => { if ($('autoWatchChk')?.checked !== false) syncNow(false); }, 3000);
+      window.onfocus = () => syncNow(false);
+      $('refreshBtn').classList.remove('hidden');
+      $('refreshBtn').onclick = () => syncNow(true);
     } catch (e) { /* أُلغي الاختيار */ }
   };
 }
@@ -687,32 +2404,125 @@ async function setupSync() {
 function bind() {
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
   $('fileInput').onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); e.target.value = ''; };
+  $('saveExcelBtn').onclick = downloadFullExcel;
   $('printMonthlyBtn').onclick = printMonthly;
   ['f-dept', 'f-staff', 'f-status', 'f-month', 'f-from', 'f-to'].forEach(id => $(id).addEventListener('change', renderAll));
   $('clearBtn').onclick = () => { ['f-dept', 'f-staff', 'f-status', 'f-month'].forEach(id => $(id).value = 'ALL'); $('f-from').value = ''; $('f-to').value = ''; renderAll(); };
-  $('resetBtn').onclick = () => { if (!confirm('سيتم مسح البيانات المحفوظة والربط بالملف في هذا المتصفح. متابعة؟')) return; localStorage.removeItem(STATE_KEY); localStorage.removeItem(WB_KEY); idb().then(db => db.transaction('h', 'readwrite').objectStore('h').delete('file')).finally(() => location.reload()); };
+  $('undoBtn').onclick = () => { if (!requirePerm('edit', 'التراجع عن التعديل')) return; undoLastChange(); };
+  $('resetBtn').onclick = () => { if (!confirm('سيتم مسح البيانات المحفوظة في هذا المتصفح. متابعة؟')) return; localStorage.removeItem(WB_KEY); location.reload(); };
   ['cmpMode', 'cmpA', 'cmpB'].forEach(id => $(id).addEventListener('change', renderCompare));
   $('staffCards').addEventListener('click', e => { const b = e.target.closest('.open-staff'); if (b) openStaff(b.dataset.staff); });
   $('auDoc').onchange = showFollow;
+  $('auSearch').oninput = renderAudit;
+  $('auStatusFilter').onchange = renderAudit;
   $('auExport').onclick = exportFollow;
   $('rosDept').onchange = renderRoster; $('rosSearch').oninput = renderRoster;
   $('search').oninput = renderRecords;
   $('exportBtn').onclick = exportRecords;
+
+  $('setLogoInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      S.org.logo = ev.target.result;
+      applyOrgHeader();
+      await commitChanges('تم تحديث شعار الجهة');
+    };
+    reader.readAsDataURL(file);
+  };
+  $('setLogo2Input').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      S.org.logo2 = ev.target.result;
+      applyOrgHeader();
+      await commitChanges('تم تحديث الشعار الثانوي');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  $('saveTargetBtn').onclick = async () => {
+    if (!requirePerm('settings', 'حفظ الإعدادات')) return;
+    captureSnapshot();
+    const v = Number($('setTargetInput').value);
+    if (v > 0) { S.target = v; S.tasks.forEach(t => t.progress = t.patients / S.target); }
+    S.thresholds.dlv = Math.max(0, Math.min(100, Number($('setDlvTarget').value) || 0));
+    S.thresholds.rev = Math.max(0, Math.min(100, Number($('setRevTarget').value) || 0));
+    S.thresholds.ot = Math.max(0, Math.min(100, Number($('setOtTarget').value) || 0));
+    S.org.cluster = $('setCluster').value.trim() || S.org.cluster;
+    S.org.hospital = $('setHospital').value.trim() || S.org.hospital;
+    S.org.deptTitle = $('setDeptTitle').value.trim() || S.org.deptTitle;
+    S.org.mgrTitle = $('setMgrTitle').value.trim() || S.org.mgrTitle;
+    S.org.mgrName = $('setMgrName').value.trim() || S.org.mgrName;
+    S.org.preparedBy = $('setPreparedBy').value.trim() || 'معد التقرير';
+    S.org.reviewedBy = $('setReviewedBy').value.trim() || 'المراجع المختص';
+    S.org.docCode = $('setDocCode').value.trim() || 'HIM-RPT-01';
+    S.org.headerStyle = $('setHeaderStyle').value || 'royal';
+    S.org.showWatermark = $('setShowWatermark').checked;
+    S.org.watermarkText = $('setWatermarkText').value.trim() || S.org.deptTitle;
+    S.org.showBarcodeInDoc = $('setShowBarcodeInDoc').checked;
+    S.org.monthlyNote = $('setMonthlyNote').value.trim();
+    await commitChanges('تم حفظ جميع الإعدادات');
+  };
+
   document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; recSort = { k, d: recSort.k === k ? -recSort.d : 1 }; renderRecords(); }));
-  $('mClose').onclick = () => $('modal').classList.replace('flex', 'hidden');
-  $('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').classList.replace('flex', 'hidden'); });
+  $('mClose').onclick = closeModal;
+  $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
   $('qrUpd').onclick = () => makeQR($('qrUrl').value.trim());
   $('qrCopy').onclick = () => { navigator.clipboard?.writeText($('qrUrl').value); toast('تم نسخ الرابط'); };
   $('qrDl').onclick = () => { const c = document.querySelector('#qrBox canvas'); if (!c) return; const a = document.createElement('a'); a.download = 'QR_HIM.png'; a.href = c.toDataURL('image/png'); a.click(); };
+  if ($('recSelAll')) {
+    $('recSelAll').onchange = e => {
+      const checked = e.target.checked;
+      (window._rec || []).forEach(r => {
+        if (checked) selectedTaskIds.add(r.id);
+        else selectedTaskIds.delete(r.id);
+      });
+      document.querySelectorAll('.rec-chk').forEach(c => c.checked = checked);
+      updateRecBulkBar();
+    };
+  }
+  if ($('roleSelect')) {
+    $('roleSelect').onchange = e => {
+      const nextRole = e.target.value;
+      if (S.pinCode && !S.pinUnlocked) {
+        const entered = prompt('أدخل رمز PIN لفتح صلاحيات التحكم:');
+        if (entered === S.pinCode) S.pinUnlocked = true;
+        else { $('roleSelect').value = S.role; return toast('رمز PIN غير صحيح', false); }
+      }
+      S.role = nextRole;
+      savePermPrefs();
+      updatePermUI();
+      pushLog('تغيير الدور الوظيفي', ROLE_LABELS[S.role]);
+      toast(`تم التبديل إلى صلاحية: ${ROLE_LABELS[S.role]}`);
+    };
+  }
+  if ($('globalMonthPick')) {
+    $('globalMonthPick').onchange = e => {
+      S.selectedMonth = e.target.value;
+      if ($('f-month')) $('f-month').value = S.selectedMonth;
+      renderAll();
+      toast(S.selectedMonth === 'ALL' ? 'تم عرض جميع الأشهر' : `تمت التصفية على شهر: ${S.selectedMonth}`);
+    };
+  }
+  if ($('pullMonthBtn')) $('pullMonthBtn').onclick = pullMonthFromWorkbook;
+
+  $('histLoadBtn').onclick = restoreHistory;
+  $('backupBtn').onclick = () => { XLSX.writeFile(buildWorkbook(), `نسخة_احتياطية_${isoDay(new Date())}.xlsx`); toast('تم تنزيل نسخة إكسل مؤرخة'); };
+  if ($('rptDate') && !$('rptDate').value) $('rptDate').value = isoDay(new Date());
   setupSync();
 }
 function openStaff(name) {
   const items = S.tasks.filter(r => r.staff === name).sort((a, b) => a.id - b.id);
-  $('mTitle').textContent = `مهام: ${name} (${items.length} مهمة، ${agg(items).patients} مريض)`;
-  $('mBody').innerHTML = items.map(r => `<div class="p-3 rounded-xl border bg-slate-50"><div class="font-black">#${esc(r.id)} ${esc(r.task)}</div><div class="text-xs text-slate-600 mt-1">${esc(r.rawDept)} (${esc(r.unified)}) • ${esc(r.due)} • ${r.patients} مريض • ${esc(r.status)}</div>${r.notes ? `<div class="text-xs text-sky-800 bg-sky-100 px-2 py-1 rounded mt-1">${esc(r.notes)}</div>` : ''}</div>`).join('');
-  $('modal').classList.replace('hidden', 'flex');
+  const pendingIds = items.filter(r => r.status !== DONE || !r.reviewed).map(r => r.id);
+  openModal(`مهام: ${name} (${items.length} مهمة، ${agg(items).patients} مريض)`, `
+    ${pendingIds.length ? `<div class="flex justify-end"><button onclick="bulkMarkTasksDone([${pendingIds.join(',')}]);closeModal();" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">✓ اعتماد إنجاز ومراجعة المتبقي (${pendingIds.length})</button></div>` : ''}
+    ${items.map(r => `<div class="p-3 rounded-xl border bg-slate-50 flex justify-between items-start gap-2"><div><div class="font-black">#${esc(r.id)} ${esc(r.task)}</div><div class="text-xs text-slate-600 mt-1">${esc(r.rawDept)} (${esc(r.unified)}) • ${esc(r.due)} • ${r.patients} مريض • ${esc(r.status)}</div>${r.notes ? `<div class="text-xs text-sky-800 bg-sky-100 px-2 py-1 rounded mt-1">${esc(r.notes)}</div>` : ''}</div><button onclick="openTaskForm(${r.id})" class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">تعديل</button></div>`).join('')}
+  `);
 }
-function makeQR(url) { const b = $('qrBox'); b.innerHTML = ''; if (window.QRCode) new QRCode(b, { text: url, width: 210, height: 210, colorDark: '#0f2942', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H }); }
+function makeQR(url) { const b = $('qrBox'); b.innerHTML = ''; if (!url) { b.innerHTML = '<p class="text-xs text-slate-500">لا يوجد رابط بعد</p>'; return; } if (window.QRCode) new QRCode(b, { text: url, width: 210, height: 210, colorDark: '#0f2942', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H }); }
 
 // ===================== INIT =====================
 function tick() {
@@ -723,13 +2533,19 @@ function tick() {
 }
 document.addEventListener('DOMContentLoaded', () => {
   tick(); setInterval(tick, 1000);
-  const url = location.href.startsWith('http') ? location.href : 'https://example.github.io/him-dashboard/';
-  $('qrUrl').value = url; makeQR(url);
+  const url = location.href.startsWith('http') ? location.href : '';
+  $('qrUrl').value = url;
+  if (!url) $('qrUrl').placeholder = 'الصق رابط اللوحة المنشورة هنا ثم اضغط تحديث';
+  makeQR(url);
+  loadPermPrefs();
+  loadLogs();
   bind();
-  restoreSaved();
-  if (EMBED_B64 && !S.tasks.length && !S.audit.length) { try { loadWorkbook(XLSX.read(EMBED_B64, { type: 'base64' }), EMBED_NAME); } catch (e) { console.error(e); } }
+  if (EMBED_B64) { try { loadWorkbook(XLSX.read(EMBED_B64, { type: 'base64' }), EMBED_NAME, true); } catch (e) { console.error(e); } }
+  else restoreSaved();
+  renderActivity();
   go('overview');
   renderAll();
+  populateHistory();
 });
 </script>
 </body>
