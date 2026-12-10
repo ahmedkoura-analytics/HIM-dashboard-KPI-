@@ -145,7 +145,7 @@
           <button id="linkBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🔗 ربط ملف حي</button>
           <button id="refreshBtn" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">⟳ سحب من الشيت</button>
           <button id="saveExcelBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg">💾 حفظ في الإكسل</button>
-          <button id="restoreLastBtn" class="hidden bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🕘 استرجاع آخر نسخة</button>
+          <button id="clearSavedBtn" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-lg">🗑️ مسح النسخة المحفوظة</button>
         </div>
       </div>
       <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
@@ -198,7 +198,8 @@
       <option value="DOCTOR">ملاحظات طبيب (Doctor)</option>
       <option value="NONE">بدون ملاحظات محددة</option>
     </select>
-    <select id="f-status" class="flt border rounded-xl px-3 py-2 text-xs font-bold">
+    <input type="search" id="f-search" placeholder="🔎 بحث: رقم ملف، طبيب، قسم، نموذج..." class="border rounded-xl px-3 py-2 text-xs font-bold w-64"/>
+      <select id="f-status" class="flt border rounded-xl px-3 py-2 text-xs font-bold">
       <option value="ALL">جميع الحالات</option>
       <option value="INC">غير مكتمل فقط ❌</option>
       <option value="DONE">مكتمل فقط ✅</option>
@@ -208,8 +209,20 @@
 
   <!-- 1. Overview & Smart KPIs -->
   <section id="v-overview" class="view space-y-6">
+    <details class="card" open>
+      <summary class="font-black cursor-pointer text-[#0f2942]">🧭 دليل سريع: أول خطوات</summary>
+      <ol class="list-decimal pr-6 text-sm space-y-1.5 mt-3 text-slate-700">
+        <li><b>ارفع ملف الإكسل</b> من زر «📥 رفع Excel» في الأعلى. البرنامج بيفتكره في المتصفح ده.</li>
+        <li><b>اربط الملف</b> بزر «🔗 ربط ملف حي» (Chrome أو Edge) عشان أي تعديل يتكتب في الإكسل فوراً.</li>
+        <li><b>ابحث وفلتر</b> من شريط البحث وقوائم التصفية، وكل الجداول بتتحدث معاها.</li>
+        <li><b>عدّل من البرنامج:</b> إضافة وتعديل وحذف الملفات من «📋 سجل تدقيق الملفات»، وعدد الخروج من «🚪 ملفات الخروج»، وتصحيح الأسماء من «⚙️ الإعدادات».</li>
+        <li><b>اطبع التقارير</b> من «📑 مركز التقارير» بعد ما تختار الفترة والتصنيف. اضغط أي تنبيه في لوحة المؤشرات عشان تروح مباشرة للملفات المعنية.</li>
+      </ol>
+    </details>
+    <div class="flex items-center gap-3 pt-2"><span class="text-sm font-black text-[#0f2942]">📌 المؤشرات الرئيسية</span><span class="flex-1 h-px bg-slate-200"></span></div>
     <div id="kpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
 
+    <div class="flex items-center gap-3 pt-2"><span class="text-sm font-black text-[#0f2942]">🧭 الملخص والتنبيهات</span><span class="flex-1 h-px bg-slate-200"></span></div>
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2 bg-gradient-to-l from-[#0b2239] to-[#163a5f] text-white rounded-2xl p-5 card">
         <h3 class="font-black text-sky-300 mb-3">💡 الملخص التنفيذي الذكي (مستخرج تلقائياً من الشيت)</h3>
@@ -221,12 +234,14 @@
       </div>
     </div>
 
+    <div class="flex items-center gap-3 pt-2"><span class="text-sm font-black text-[#0f2942]">📈 الرسوم البيانية</span><span class="flex-1 h-px bg-slate-200"></span></div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="card"><h3 class="font-black mb-2">توزيع الملفات المدققة وملفات الخروج حسب القسم</h3><div class="h-72"><canvas id="cDept"></canvas></div></div>
       <div class="card"><h3 class="font-black mb-2">أكثر النماذج الناقصة تكراراً في الملفات</h3><div class="h-72"><canvas id="cForms"></canvas></div></div>
       <div class="card"><h3 class="font-black mb-2">أعلى الأطباء في عدد الملفات غير المكتملة</h3><div class="h-72"><canvas id="cDocs"></canvas></div></div>
       <div class="card"><h3 class="font-black mb-2">توزيع الملاحظات والمسؤوليات المسجلة</h3><div class="h-72"><canvas id="cResp"></canvas></div></div>
     </div>
+    <div class="flex items-center gap-3 pt-2"><span class="text-sm font-black text-[#0f2942]">🔍 التحليل التفصيلي</span><span class="flex-1 h-px bg-slate-200"></span></div>
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="card overflow-x-auto"><h3 class="font-black mb-3">تغطية ملفات الخروج حسب القسم</h3>
         <table><thead><tr><th class="l">القسم</th><th>ملفات الخروج</th><th>المدققة</th><th>التغطية</th></tr></thead><tbody id="covTable"></tbody></table></div>
@@ -350,6 +365,19 @@
 
   <!-- 5. Settings, Permissions & Official Reports -->
   <section id="v-settings" class="view hidden space-y-6">
+      <div class="card space-y-3">
+        <h3 class="font-black text-base">✏️ تصحيح الأسماء بالجملة</h3>
+        <p class="text-xs text-slate-500">لو اسم طبيب أو مراجع أو قسم اتكتب غلط، غيّره هنا مرة واحدة يتغير في كل السجلات.</p>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs font-bold items-end">
+          <label class="space-y-1"><span class="block text-slate-600">النوع</span>
+            <select id="ntType" onchange="renderNameTools()" class="w-full border rounded-xl px-3 py-2"><option value="doc">الطبيب</option><option value="rev">المراجع</option><option value="dept">القسم</option></select></label>
+          <label class="space-y-1"><span class="block text-slate-600">الاسم الحالي</span>
+            <select id="ntFrom" class="w-full border rounded-xl px-3 py-2"></select></label>
+          <label class="space-y-1"><span class="block text-slate-600">الاسم الجديد</span>
+            <input id="ntTo" type="text" class="w-full border rounded-xl px-3 py-2"/><span id="ntHint" class="text-[10px] text-slate-500"></span></label>
+          <button onclick="applyRename()" class="bg-[#0f2942] hover:bg-[#173d63] text-white px-4 py-2.5 rounded-xl">✔ تطبيق على الكل</button>
+        </div>
+      </div>
     <!-- Permissions -->
     <div class="card space-y-4 border-r-4 border-amber-500">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
@@ -494,6 +522,12 @@
   <!-- DISCHARGE -->
   <section id="v-discharge" class="view hidden space-y-6">
     <div id="dischKpi" class="grid grid-cols-2 xl:grid-cols-4 gap-4"></div>
+    <div class="card space-y-3 no-print">
+      <h3 class="font-black">✏️ تعديل أعداد الخروج للفترة الحالية</h3>
+      <p class="text-xs text-slate-500">عدّل العدد لكل قسم ثم احفظ. يُكتب في الإكسل مباشرة إذا كان الملف مربوطاً، وإلا يُحفظ في المتصفح.</p>
+      <div id="dischEdit" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3"></div>
+      <button onclick="saveDischarge()" class="bg-[#0f2942] hover:bg-[#173d63] text-white text-xs font-bold px-4 py-2 rounded-lg">💾 حفظ أعداد الخروج</button>
+    </div>
     <div class="card h-72"><h3 class="font-black mb-2">ملفات الخروج والمدققة منها لكل فترة</h3><canvas id="cDisch"></canvas></div>
     <div class="card overflow-x-auto">
       <h3 class="font-black mb-3">عدد الخروج لجميع الأقسام عبر كل الفترات</h3>
@@ -1135,7 +1169,7 @@ function handleFile(file, silent = false) {
   r.onload = e => {
     try {
       const u8 = new Uint8Array(e.target.result);
-      fileHandle = null; clearInterval(timer); window.onfocus = null;
+      fileHandle = null; clearInterval(timer); window.onfocus = null; idbDel('fileHandle').catch(() => {});
       $('refreshBtn').classList.add('hidden');
       loadWorkbook(XLSX.read(u8, { type: 'array' }), file.name, silent);
       setStatus('📄 تم رفع الملف. للحفظ المباشر في نفس الملف اضغط «ربط ملف حي» (Chrome أو Edge)، وإلا استخدم «حفظ في الإكسل».');
@@ -1162,6 +1196,7 @@ function filteredAudit() {
   const rev = $('f-rev')?.value || 'ALL';
   const resp = $('f-resp')?.value || 'ALL';
   const st = $('f-status')?.value || 'ALL';
+  const q = ($('f-search')?.value || '').trim().toLowerCase();
 
   return S.audit.map((f, idx) => ({ ...f, idx })).filter(f => {
     if (d !== 'ALL' && f.dept !== d) return false;
@@ -1172,6 +1207,7 @@ function filteredAudit() {
     if (resp === 'NURSE' && !/nurse/i.test(f.note)) return false;
     if (resp === 'DOCTOR' && !/doctor/i.test(f.note)) return false;
     if (resp === 'NONE' && f.note) return false;
+    if (q && ![f.no, f.dept, f.doc, f.reviewer, f.note, ...f.missing].join(' ').toLowerCase().includes(q)) return false;
     return true;
   });
 }
@@ -1280,7 +1316,8 @@ function renderOverview() {
     return `<tr><td class="l font-black">${esc(k)}</td><td>${L.length}</td><td>${d}</td><td>${L.length - d}</td><td>${L.reduce((s, x) => s + x.missing.length, 0)}</td></tr>`;
   }).join('') : '<tr><td colspan="5" class="py-4 text-slate-500">لا توجد بيانات</td></tr>';
 
-  $('alerts').innerHTML = alertList.map(([c, h, p]) => `<div class="p-3 rounded-xl border text-sm ${TONE[c]}"><b>${esc(h)}:</b> ${esc(p)}</div>`).join('') || '<p class="text-sm text-emerald-700 font-bold">جميع الملفات في النطاق الحالي مكتملة ✓</p>';
+  window._alerts = alertList;
+  $('alerts').innerHTML = alertList.map(([c, h, p], i) => `<button type="button" onclick="goAlert(${i})" class="w-full text-right p-3 rounded-xl border text-sm hover:shadow ${TONE[c]}"><b>${esc(h)}:</b> ${esc(p)} <span class="text-[11px] opacity-70">← افتح</span></button>`).join('') || '<p class="text-sm text-emerald-700 font-bold">جميع الملفات في النطاق الحالي مكتملة ✓</p>';
 
   // Charts
   const byDept = group(F, f => f.dept);
@@ -1577,7 +1614,7 @@ function renderArchive() {
   $('archTable').innerHTML = L.map((x, i) => {
     const s = x.st, d = i ? s.inc - L[i - 1].st.inc : null;
     const dTxt = d === null ? '—' : `<span class="font-black ${d > 0 ? 'text-rose-700' : d < 0 ? 'text-emerald-700' : ''}">${d > 0 ? '+' : ''}${d}</span>`;
-    return `<tr class="hover:bg-slate-50"><td class="l font-black">${esc(x.e.label)}</td><td>${s.total}</td><td>${s.done}</td><td>${s.inc}</td><td>${s.compPct}%</td><td>${s.totalDischarge || '—'}</td><td>${s.totalDischarge ? s.coveragePct + '%' : '—'}</td><td>${dTxt}</td><td class="whitespace-nowrap"><button onclick="viewArchive('${x.key}')" class="text-sky-700 font-bold text-xs px-2 py-1 rounded bg-sky-50">👁 عرض</button> <button onclick="restoreArchive('${x.key}')" class="text-amber-700 font-bold text-xs px-2 py-1 rounded bg-amber-50">↩ استرجاع</button></td></tr>`;
+    return `<tr class="hover:bg-slate-50"><td class="l font-black">${esc(x.e.label)}</td><td>${s.total}</td><td>${s.done}</td><td>${s.inc}</td><td>${s.compPct}%</td><td>${s.totalDischarge || '—'}</td><td>${s.totalDischarge ? s.coveragePct + '%' : '—'}</td><td>${dTxt}</td><td class="whitespace-nowrap"><button onclick="viewArchive('${x.key}')" class="text-sky-700 font-bold text-xs px-2 py-1 rounded bg-sky-50">👁 عرض</button> <button onclick="restoreArchive('${x.key}')" class="text-amber-700 font-bold text-xs px-2 py-1 rounded bg-amber-50">↩ استرجاع</button> <button onclick="deleteSnapshot('${x.key}')" class="text-rose-700 font-bold text-xs px-2 py-1 rounded bg-rose-50">🗑 حذف</button></td></tr>`;
   }).reverse().join('') || '<tr><td colspan="9" class="py-6 text-slate-500">لا توجد نسخ محفوظة بعد. ستظهر الفترات تلقائياً بعد أول تحميل للشيت.</td></tr>';
   $('chronicTable').innerHTML = chron.slice(0, 15).map(r => `<tr><td class="l font-black">${esc(r.no)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.doc)}</td><td class="font-black text-rose-700">${r.n}</td><td>${esc(r.last)}</td></tr>`).join('') || '<tr><td colspan="5" class="py-4 text-slate-500">لا توجد ملفات متكررة النقص</td></tr>';
   $('docRepTable').innerHTML = repeatDocs(L).map(([d, n]) => `<tr><td class="l font-black">د. ${esc(d)}</td><td class="font-black">${n}</td></tr>`).join('') || '<tr><td colspan="2" class="py-4 text-slate-500">لا توجد نواقص متكررة للأطباء</td></tr>';
@@ -1596,6 +1633,7 @@ function dischargeMatrix() {
   return { L, depts, grid, totals, cov };
 }
 function renderDischarge() {
+  renderDischargeEditor();
   const { L, depts, grid, totals, cov } = dischargeMatrix();
   const grand = L.reduce((s, x) => s + (x.st.totalDischarge || 0), 0), last = L[L.length - 1];
   const lastAud = last ? last.st.auditedInDisch : 0, lastTot = last ? (totals[last.key] || 0) : 0;
@@ -1773,6 +1811,71 @@ function renderReports() {
   populateRepVal();
   $('repSource').textContent = S.archView ? `تطبع الآن فترة الأرشيف: ${S.auditHeaderMeta.dateLabel} (للعرض)` : `تطبع الآن النسخة الحالية: ${S.auditHeaderMeta.dateLabel || ''}`;
   $('repBackBtn').classList.toggle('hidden', !S.archView);
+}
+
+// ===================== EDITING FROM THE APP =====================
+function applyDischarge(dept, n) {
+  let first = true;
+  S.audit.forEach(f => {
+    if (f.dept !== dept) return;
+    if (first) { f.dischargeCount = n; f.dischargeRaw = n; first = false; }
+    else { f.dischargeCount = 0; f.dischargeRaw = ''; }
+  });
+}
+function renderDischargeEditor() {
+  const el = $('dischEdit'); if (!el) return;
+  const depts = [...new Set(S.audit.map(f => f.dept))].sort();
+  const cur = {};
+  S.audit.forEach(f => { if (f.dischargeCount) cur[f.dept] = Math.max(cur[f.dept] || 0, f.dischargeCount); });
+  el.innerHTML = depts.length ? depts.map(d => `<label class="block text-xs font-bold space-y-1"><span>${esc(d)}</span><input type="number" min="0" data-dept="${esc(d)}" value="${cur[d] || 0}" class="w-full border rounded-lg px-2 py-1.5"/></label>`).join('')
+    : '<p class="text-sm text-slate-500">ارفع الشيت أولاً</p>';
+}
+function saveDischarge() {
+  if (S.archView) return toast('أنت على فترة من الأرشيف للعرض فقط', false);
+  document.querySelectorAll('#dischEdit input[data-dept]').forEach(inp => applyDischarge(inp.dataset.dept, Math.max(0, Number(inp.value) || 0)));
+  commitChanges('تم تحديث أعداد الخروج');
+  renderDischargeEditor(); renderDischarge();
+}
+function deleteSnapshot(k) {
+  const a = readArch(), e = a[k]; if (!e) return;
+  if (!requirePerm('syncWrite', 'حذف فترة من الأرشيف')) return;
+  if (!confirm(`حذف فترة ${e.label} من الأرشيف؟ لا يمكن التراجع.`)) return;
+  delete a[k]; writeArch(a);
+  if (S.archView === k) backToLive();
+  renderArchive(); renderDischarge();
+  toast('تم حذف الفترة من الأرشيف');
+}
+
+// ===================== EASE OF USE =====================
+function goAlert(i) {
+  const a = (window._alerts || [])[i]; if (!a) return;
+  const h = a[1];
+  if (h.includes('طبيب')) return go('doctors');
+  if (h.includes('الخروج')) return go('discharge');
+  if (h.includes('RISK')) { $('f-resp').value = 'NURSE'; $('f-status').value = 'ALL'; return go('audit'); }
+  if (h.includes('نموذج') || h.includes('ملفات غير') || h.includes('حرج') || h.includes('عالية')) { $('f-status').value = 'INC'; return go('audit'); }
+  go('audit');
+}
+function renderNameTools() {
+  const fld = { doc: 'doc', rev: 'reviewer', dept: 'dept' }[$('ntType').value];
+  const vals = [...new Set(S.audit.map(f => f[fld]))].filter(Boolean).sort();
+  const prev = $('ntFrom').value;
+  $('ntFrom').innerHTML = vals.length ? vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('') : '<option value="">لا توجد أسماء</option>';
+  if (vals.includes(prev)) $('ntFrom').value = prev;
+  $('ntHint').textContent = $('ntType').value === 'doc' ? 'اكتب الاسم بدون «د.»' : '';
+}
+function applyRename() {
+  if (!requirePerm('edit', 'تعديل الأسماء بالجملة')) return;
+  const t = $('ntType').value, fld = { doc: 'doc', rev: 'reviewer', dept: 'dept' }[t];
+  const from = $('ntFrom').value, to = $('ntTo').value.trim();
+  if (!from || !to) return toast('اختر الاسم الحالي واكتب الاسم الجديد', false);
+  if (from === to) return toast('الاسم الجديد نفس الحالي', false);
+  const n = S.audit.filter(f => f[fld] === from).length;
+  if (!n) return toast('لا توجد سجلات بهذا الاسم', false);
+  if (!confirm(`تغيير «${from}» إلى «${to}» في ${n} سجل؟`)) return;
+  S.audit.forEach(f => { if (f[fld] === from) f[fld] = to; });
+  $('ntTo').value = '';
+  commitChanges(`تم تغيير الاسم في ${n} سجل`).then(() => renderNameTools());
 }
 
 function renderAll() {
@@ -2062,6 +2165,7 @@ function go(tab) {
   if (tab === 'archive') renderArchive();
   if (tab === 'discharge') renderDischarge();
   if (tab === 'reports') renderReports();
+  if (tab === 'settings') renderNameTools();
   $('filters').classList.toggle('hidden', !FILTER_PAGES.includes(tab));
   $('side').classList.add('translate-x-full');
 }
@@ -2079,36 +2183,74 @@ async function syncNow(force = false) {
   } catch (e) { setStatus('⚠️ تعذّرت قراءة الملف: ' + (e.message || 'أعد الربط')); }
 }
 
+const IDB_NAME = 'him_audit_fs', IDB_STORE = 'handles';
+function idbOpen() { return new Promise((res, rej) => { const r = indexedDB.open(IDB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB_STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbSet(k, v) { const db = await idbOpen(); return new Promise((res, rej) => { const t = db.transaction(IDB_STORE, 'readwrite'); t.objectStore(IDB_STORE).put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbGet(k) { const db = await idbOpen(); return new Promise((res, rej) => { const q = db.transaction(IDB_STORE).objectStore(IDB_STORE).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbDel(k) { const db = await idbOpen(); return new Promise((res, rej) => { const t = db.transaction(IDB_STORE, 'readwrite'); t.objectStore(IDB_STORE).delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+let pendingHandle = null;
+async function attachHandle(h) {
+  fileHandle = h; lastMod = 0; pendingHandle = null;
+  $('linkBtn').textContent = '🔗 مربوط بالملف'; $('linkBtn').onclick = pickLinkFile;
+  await syncNow(true);
+  clearInterval(timer); timer = setInterval(() => { if ($('autoWatchChk')?.checked !== false) syncNow(false); }, 3000);
+  window.onfocus = () => syncNow(false);
+  $('refreshBtn').classList.remove('hidden');
+  $('refreshBtn').onclick = () => syncNow(true);
+  setStatus(`✅ متزامن ثنائياً مع: ${h.name}`);
+}
+async function pickLinkFile() {
+  try {
+    const [h] = await window.showOpenFilePicker({ types: [{ description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] });
+    const perm = await h.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') return toast('لم يتم منح صلاحية الكتابة على الملف', false);
+    await idbSet('fileHandle', h).catch(() => {});
+    await attachHandle(h);
+  } catch (_) {}
+}
+async function reconnectSaved() {
+  if (!pendingHandle) return;
+  const perm = await pendingHandle.requestPermission({ mode: 'readwrite' });
+  if (perm === 'granted') await attachHandle(pendingHandle);
+  else toast('لم يتم منح الإذن', false);
+}
+async function tryReconnect() {
+  if (!('showOpenFilePicker' in window)) return;
+  let h = null; try { h = await idbGet('fileHandle'); } catch (_) {}
+  if (!h) return;
+  const p = await h.queryPermission({ mode: 'readwrite' }).catch(() => 'prompt');
+  if (p === 'granted') { await attachHandle(h); return; }
+  pendingHandle = h;
+  $('linkBtn').textContent = '🔗 إعادة ربط الملف المحفوظ';
+  $('linkBtn').onclick = reconnectSaved;
+  setStatus(`🔁 الملف المحفوظ: ${h.name}. اضغط «إعادة ربط الملف» ليرجع الحفظ المباشر.`);
+}
 function setupSync() {
   if (!('showOpenFilePicker' in window)) {
     $('linkBtn').disabled = true; $('linkBtn').classList.add('opacity-50');
-    setStatus('ℹ️ الربط الحي المباشر (قراءة/كتابة) يعمل في Chrome أو Edge على الكمبيوتر؛ في باقي المتصفحات استخدم «رفع Excel» و«حفظ في الإكسل».');
+    setStatus('ℹ️ الربط الحي يعمل في Chrome أو Edge على الكمبيوتر. في باقي المتصفحات استخدم «رفع Excel» و«حفظ في الإكسل».');
     return;
   }
-  $('linkBtn').onclick = async () => {
-    try {
-      [fileHandle] = await window.showOpenFilePicker({ types: [{ description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] });
-      const perm = await fileHandle.requestPermission({ mode: 'readwrite' });
-      if (perm !== 'granted') { toast('لم يتم منح صلاحية الكتابة على الملف', false); return; }
-      lastMod = 0; await syncNow(true);
-      clearInterval(timer); timer = setInterval(() => { if ($('autoWatchChk')?.checked !== false) syncNow(false); }, 3000);
-      window.onfocus = () => syncNow(false);
-      $('refreshBtn').classList.remove('hidden');
-      $('refreshBtn').onclick = () => syncNow(true);
-    } catch (_) {}
-  };
+  $('linkBtn').onclick = pickLinkFile;
 }
 
 function bind() {
+  if ($('f-search')) $('f-search').oninput = () => renderAll();
   if ($('repBy')) $('repBy').onchange = populateRepVal;
   if ($('repPreviewBtn')) $('repPreviewBtn').onclick = previewPeriodReport;
   if ($('repPrintBtn')) $('repPrintBtn').onclick = printPeriodReport;
   if ($('repRef') && !$('repRef').value) $('repRef').value = isoDay(new Date());
-  $('restoreLastBtn').onclick = () => {
-    if (!requirePerm('syncWrite', 'استرجاع آخر نسخة')) return;
-    restoreSaved();
-    $('restoreLastBtn').classList.add('hidden');
-    toast('تم استرجاع آخر نسخة محفوظة في هذا المتصفح');
+  $('clearSavedBtn').onclick = () => {
+    if (!requirePerm('syncWrite', 'مسح النسخة المحفوظة')) return;
+    if (!confirm('مسح الملف المحفوظ والأرشيف في هذا المتصفح؟ لن يتأثر ملف الإكسل الأصلي على جهازك.')) return;
+    localStorage.removeItem(WB_KEY);
+    localStorage.removeItem(ARCH_KEY);
+    fileHandle = null; clearInterval(timer); window.onfocus = null; idbDel('fileHandle').catch(() => {});
+    $('refreshBtn').classList.add('hidden');
+    S.audit = []; S.source = ''; S.rawWb = null; S.archView = null; S.liveAudit = null;
+    renderAll();
+    setStatus('📂 تم مسح البيانات المحفوظة. ارفع ملف الإكسل للبدء.');
+    toast('تم مسح البيانات المحفوظة في هذا المتصفح');
   };
   if ($('archImport')) $('archImport').onchange = e => { if (e.target.files[0]) importArchive(e.target.files[0]); e.target.value = ''; };
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
@@ -2223,7 +2365,11 @@ document.addEventListener('DOMContentLoaded', () => {
   loadPermPrefs();
   loadLogs();
   bind();
-  if (localStorage.getItem(WB_KEY)) $('restoreLastBtn').classList.remove('hidden');
+  tryReconnect();
+  if (localStorage.getItem(WB_KEY)) {
+    restoreSaved();
+    setStatus('✅ تم تحميل آخر ملف محفوظ في هذا المتصفح، ولا تحتاج لرفعه من جديد. المتصفح الجديد يبدأ فاضي.');
+  }
   renderActivity();
   go('overview');
   renderAll();
