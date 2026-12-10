@@ -510,6 +510,35 @@
       </div>
       <button id="repBackBtn" onclick="backToLive()" class="hidden bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg">⬅ العودة للنسخة الحالية</button>
     </div>
+    <div class="card space-y-3 no-print">
+      <h4 class="font-black">🎛️ فلاتر التقرير</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 text-xs font-bold">
+        <label class="space-y-1"><span class="block text-slate-600">الفترة</span>
+          <select id="repType" class="w-full border rounded-xl px-3 py-2">
+            <option value="day">يوم محدد</option>
+            <option value="week">آخر 7 أيام</option>
+            <option value="month" selected>شهر محدد</option>
+            <option value="all">كل الفترات</option>
+          </select></label>
+        <label class="space-y-1"><span class="block text-slate-600">التاريخ المرجعي</span>
+          <input type="date" id="repRef" class="w-full border rounded-xl px-3 py-2"/></label>
+        <label class="space-y-1"><span class="block text-slate-600">التصنيف</span>
+          <select id="repBy" class="w-full border rounded-xl px-3 py-2">
+            <option value="dept">القسم</option>
+            <option value="doc">الطبيب المسؤول</option>
+            <option value="rev">المراجع</option>
+          </select></label>
+        <label class="space-y-1"><span class="block text-slate-600">القيمة</span>
+          <select id="repVal" class="w-full border rounded-xl px-3 py-2"><option value="ALL">الكل</option></select></label>
+        <label class="flex items-end gap-2 pb-2"><input type="checkbox" id="repSplit" class="w-4 h-4"/><span>صفحة مستقلة لكل تصنيف</span></label>
+      </div>
+      <p class="text-[11px] text-slate-500">الملفات لا تحمل تاريخاً خاصاً بها، فالفترة تعتمد على تاريخ كل تحديث للشيت (النسخ المحفوظة في الأرشيف). التقرير يعرض آخر حالة داخل الفترة، ويقارنها بالحالة قبل بدايتها.</p>
+      <div class="flex flex-wrap gap-2">
+        <button id="repPreviewBtn" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg">👁 معاينة</button>
+        <button id="repPrintBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg">🖨️ طباعة</button>
+      </div>
+      <div id="repPreview" class="bg-white border rounded-xl p-2 overflow-x-auto"></div>
+    </div>
     <p class="text-xs text-slate-500 px-1">التقارير تطبع البيانات المعروضة الآن (مع الفلاتر، أو الفترة المعروضة من الأرشيف).</p>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       <div class="card space-y-2"><h4 class="font-black">📊 التقرير الإحصائي الرسمي</h4><p class="text-xs text-slate-500">الملخص والتغطية والأقسام وأكثر النماذج والأطباء.</p><button onclick="printOfficialReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button></div>
@@ -1498,6 +1527,7 @@ function renderSettings() {
 }
 
 // ===================== ARCHIVE, DISCHARGE & REPORTS =====================
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ARCH_KEY = 'him_audit_archive_v1';
 const ARCH_MAX = 60;
 const readArch = () => { try { return JSON.parse(localStorage.getItem(ARCH_KEY) || '{}'); } catch (_) { return {}; } };
@@ -1651,7 +1681,96 @@ function importArchive(file) {
   };
   r.readAsText(file);
 }
+// ===================== PERIOD REPORTS =====================
+function periodRange(type, ref) {
+  const d = new Date(ref + 'T00:00:00');
+  if (type === 'day') return { type, from: ref, to: ref, label: `يوم ${ref}` };
+  if (type === 'week') { const a = new Date(d); a.setDate(d.getDate() - 6); return { type, from: isoDay(a), to: ref, label: `من ${isoDay(a)} إلى ${ref}` }; }
+  if (type === 'month') {
+    const a = new Date(d.getFullYear(), d.getMonth(), 1), b = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    return { type, from: isoDay(a), to: isoDay(b), label: `شهر ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` };
+  }
+  return { type: 'all', from: '0000-00-00', to: '9999-12-31', label: 'كل الفترات المحفوظة' };
+}
+function periodScope(P, L, by) {
+  const inP = L.filter(x => x.key >= P.from && x.key <= P.to);
+  if (!inP.length) return null;
+  const cur = inP[inP.length - 1];
+  const base = L.filter(x => x.key < P.from).pop() || null;
+  const keyFn = by === 'doc' ? f => f.doc : by === 'rev' ? f => f.reviewer : f => f.dept;
+  return { P, cur, base, keyFn, by, groups: group(cur.e.files, keyFn) };
+}
+function buildPeriodReport(sc, val, split) {
+  const sel = val === 'ALL' ? Object.keys(sc.groups).sort() : [val];
+  const keep = f => sel.includes(sc.keyFn(f));
+  const scoped = sc.cur.e.files.filter(keep);
+  const st = computeStats(scoped);
+  const baseSt = sc.base ? computeStats(sc.base.e.files.filter(keep)) : null;
+  const delta = baseSt ? st.inc - baseSt.inc : null;
+  const byLabel = { dept: 'القسم', doc: 'الطبيب المسؤول', rev: 'المراجع' }[sc.by];
+  const td = (v, x = '') => `<td style="border:1px solid #94a3b8;padding:5px;text-align:center;${x}">${v}</td>`;
+  const th = v => `<th style="border:1px solid #94a3b8;padding:5px;background:#e2e8f0;text-align:center">${v}</th>`;
+  const summary = sel.map(k => {
+    const G = scoped.filter(f => sc.keyFn(f) === k), g = computeStats(G);
+    return `<tr>${td(esc(k), 'text-align:right;font-weight:bold')}${td(g.total)}${td(g.done)}${td(g.inc)}${td(g.compPct + '%')}${td(g.totalMissing)}${td(fmt(g.avgMissing, 2))}</tr>`;
+  }).join('');
+  const detail = sel.map((k, i) => {
+    const inc = scoped.filter(f => sc.keyFn(f) === k && !f.done);
+    const rows = inc.map((f, j) => `<tr>${td(j + 1)}${td(esc(f.no), 'font-weight:bold')}${td(esc(f.dept))}${td(esc(f.doc))}${td(esc(f.missing.join(' / ')), 'text-align:right;font-size:10px')}${td(esc(f.reviewer))}</tr>`).join('');
+    return `<div style="${split && i ? 'page-break-before:always;' : ''}margin-top:10px">
+      <h3 style="margin:12px 0 6px;font-weight:900;color:#0f2942">${byLabel}: ${esc(k)} <span style="font-size:11px;color:#64748b">(${inc.length} ملف غير مكتمل)</span></h3>
+      ${inc.length ? `<table style="border-collapse:collapse;width:100%;table-layout:fixed">
+        <tr>${th('م')}${th('رقم الملف')}${th('القسم')}${th('الطبيب')}${th('النواقص')}${th('المراجع')}</tr>${rows}</table>` : '<p style="font-size:11px;color:#047857">لا توجد نواقص في هذا التصنيف ✅</p>'}
+    </div>`;
+  }).join('');
+  return `${buildOfficialHeaderHtml(`تقرير التدقيق ${sc.P.label}`, `الفترة: ${sc.P.label} • التصنيف: ${byLabel} • ${val === 'ALL' ? 'الكل' : esc(val)}`)}
+    ${printKpis([
+      ['الملفات المدققة', st.total], ['مكتملة', st.done], ['غير مكتملة', st.inc], ['نسبة الاكتمال', st.compPct + '%'],
+      ['إجمالي النواقص', st.totalMissing], ['متوسط النواقص / ملف', fmt(st.avgMissing, 2)],
+      ['تغيّر غير المكتمل خلال الفترة', delta === null ? '—' : (delta > 0 ? '+' : '') + delta], ['ملفات حرجة (8+)', st.criticalFiles]
+    ])}
+    <h3 style="margin:12px 0 6px;font-weight:900;color:#0f2942">أولاً: ملخص حسب ${byLabel}</h3>
+    <table style="border-collapse:collapse;width:100%;table-layout:fixed">
+      <tr>${th(byLabel)}${th('الملفات')}${th('مكتمل')}${th('غير مكتمل')}${th('الاكتمال')}${th('إجمالي النواقص')}${th('متوسط/ملف')}</tr>${summary}
+    </table>
+    <h3 style="margin:12px 0 6px;font-weight:900;color:#0f2942">ثانياً: تفاصيل الملفات غير المكتملة</h3>
+    ${detail}
+    ${buildOfficialFooterHtml()}`;
+}
+function repValues() { populateRepVal(); }
+function populateRepVal() {
+  const sel = $('repVal'); if (!sel) return;
+  const by = $('repBy').value, L = snapList();
+  const last = L[L.length - 1];
+  const keyFn = by === 'doc' ? f => f.doc : by === 'rev' ? f => f.reviewer : f => f.dept;
+  const vals = last ? [...new Set(last.e.files.map(keyFn))].filter(Boolean).sort() : [];
+  const prev = sel.value;
+  sel.innerHTML = '<option value="ALL">الكل</option>' + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'ALL';
+}
+function currentReportScope() {
+  const P = periodRange($('repType').value, $('repRef').value || isoDay(new Date()));
+  return periodScope(P, snapList(), $('repBy').value);
+}
+function previewPeriodReport() {
+  const sc = currentReportScope();
+  if (!sc) { $('repPreview').innerHTML = '<p class="text-sm text-slate-500 p-4">لا توجد نسخة محفوظة داخل هذه الفترة. اختر فترة أخرى أو ارفع الشيت لهذا التاريخ.</p>'; return null; }
+  const html = buildPeriodReport(sc, $('repVal').value, $('repSplit').checked);
+  $('repPreview').innerHTML = html;
+  return html;
+}
+function printPeriodReport() {
+  const html = previewPeriodReport(); if (!html) return toast('لا توجد بيانات لهذه الفترة', false);
+  $('printArea').innerHTML = wrapPrintDocument(html);
+  window.print();
+}
+// يفرّغ عنوان الصفحة أثناء الطباعة حتى لا يظهر في ترويسة المتصفح
+let _savedTitle = '';
+window.addEventListener('beforeprint', () => { _savedTitle = document.title; document.title = ' '; });
+window.addEventListener('afterprint', () => { document.title = _savedTitle; });
+
 function renderReports() {
+  populateRepVal();
   $('repSource').textContent = S.archView ? `تطبع الآن فترة الأرشيف: ${S.auditHeaderMeta.dateLabel} (للعرض)` : `تطبع الآن النسخة الحالية: ${S.auditHeaderMeta.dateLabel || ''}`;
   $('repBackBtn').classList.toggle('hidden', !S.archView);
 }
@@ -1981,6 +2100,10 @@ function setupSync() {
 }
 
 function bind() {
+  if ($('repBy')) $('repBy').onchange = populateRepVal;
+  if ($('repPreviewBtn')) $('repPreviewBtn').onclick = previewPeriodReport;
+  if ($('repPrintBtn')) $('repPrintBtn').onclick = printPeriodReport;
+  if ($('repRef') && !$('repRef').value) $('repRef').value = isoDay(new Date());
   $('restoreLastBtn').onclick = () => {
     if (!requirePerm('syncWrite', 'استرجاع آخر نسخة')) return;
     restoreSaved();
