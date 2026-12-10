@@ -49,10 +49,21 @@
   @keyframes brandSpin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.hdr-anim,.hdr-orb,.hdr-shine,.hdr-line,.fade-up,.title-shine,.hdr-chips>span,.sync-dot::after,.brand-mark,.brand-mark::after,.brand-name{animation:none}}
   #printArea{display:none}
+  @page{size:A4 portrait;margin:12mm 11mm}
   @media print{
+    html,body{background:#fff!important;display:block!important;margin:0!important;padding:0!important}
     body>*:not(#printArea){display:none!important}
-    #printArea{display:block!important}
-    body{background:#fff}
+    .no-print{display:none!important}
+    #printArea{display:block!important;width:100%;font-size:11px;color:#0f172a}
+    #printArea>div{padding:0!important;font-size:11px}
+    #printArea table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px}
+    #printArea th,#printArea td{overflow-wrap:anywhere;word-break:break-word;padding:4px 5px!important;vertical-align:middle}
+    #printArea thead{display:table-header-group}
+    #printArea tr,#printArea .avoid-break{page-break-inside:avoid;break-inside:avoid}
+    #printArea h3{page-break-after:avoid;break-after:avoid;font-size:12.5px;margin:12px 0 6px}
+    #printArea p{orphans:3;widows:3}
+    #printArea .pr-wide table,#printArea table.pr-wide{font-size:9.5px}
+    #printArea .pr-wide th,#printArea .pr-wide td{padding:3px 2px!important}
   }
 </style>
 </head>
@@ -530,10 +541,6 @@
         <span class="brand-mark">AK</span>
         <span class="brand-name">Ahmed Abdullah Ali Koura</span>
       </div>
-    </div>
-    <div class="flex flex-wrap gap-2 justify-center">
-      <a href="https://wa.me/201140535768" target="_blank" rel="noopener" dir="ltr" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold px-3.5 py-1.5 rounded-xl">WhatsApp: 01140535768</a>
-      <a href="mailto:akoura46@gmail.com" dir="ltr" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold px-3.5 py-1.5 rounded-xl">✉️ akoura46@gmail.com</a>
     </div>
   </footer>
 </main>
@@ -1561,7 +1568,7 @@ function printDischargeReport() {
   const td = (v, x = '') => `<td style="border:1px solid #94a3b8;padding:6px;text-align:center;${x}">${v}</td>`;
   $('printArea').innerHTML = wrapPrintDocument(`
     ${buildOfficialHeaderHtml('تقرير ملفات الخروج حسب القسم', `عدد الفترات: ${L.length}`)}
-    <table style="border-collapse:collapse;width:100%">
+    <table class="pr-wide" style="border-collapse:collapse;width:100%">
       <tr>${th('القسم')}${L.map(x => th(esc(x.e.label))).join('')}${th('الإجمالي')}</tr>
       ${depts.map(d => { const v = L.map(x => grid[d][x.key]); return `<tr>${td(esc(d), 'text-align:right;font-weight:bold')}${v.map(n => td(n ?? '—')).join('')}${td(v.reduce((s, n) => s + (n || 0), 0), 'font-weight:bold')}</tr>`; }).join('')}
       <tr>${td('الإجمالي', 'font-weight:bold')}${L.map(x => td(totals[x.key] || 0, 'font-weight:bold')).join('')}${td(L.reduce((s, x) => s + (x.st.totalDischarge || 0), 0), 'font-weight:bold')}</tr>
@@ -1740,6 +1747,18 @@ function exportAuditExcel() {
   }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'سجل تدقيق الملفات');
+  const ex = computeStats(list);
+  const sumRows = [
+    ['المؤشر', 'القيمة'],
+    ['إجمالي الملفات المدققة', ex.total], ['الملفات المكتملة', ex.done], ['الملفات غير المكتملة', ex.inc],
+    ['نسبة الاكتمال %', ex.compPct], ['إجمالي النواقص', ex.totalMissing],
+    ['متوسط النواقص لكل ملف غير مكتمل', Number(fmt(ex.avgMissing, 2))],
+    ['ملفات حرجة (8 نواقص فأكثر)', ex.criticalFiles], ['إجمالي ملفات الخروج', ex.totalDischarge],
+    ['نسبة التغطية %', ex.coveragePct]
+  ];
+  const wsSum = XLSX.utils.aoa_to_sheet(sumRows);
+  wsSum['!cols'] = [{ wch: 36 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, wsSum, 'الملخص');
   XLSX.writeFile(wb, `تصدير_تدقيق_الملفات_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
@@ -1768,7 +1787,7 @@ function printDoctorFollow() {
   const th = v => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:center">${v}</th>`;
   $('printArea').innerHTML = wrapPrintDocument(`
     ${buildOfficialHeaderHtml('كشف متابعة استكمال الملفات الطبية', `الطبيب المعالج: د. ${docName}`)}
-    <p style="margin:14px 0 8px;line-height:1.8">سعادة الدكتور / <b>${esc(docName)}</b> المحترم،،<br/>نرفق لسعادتكم بيان الملفات الطبية غير المكتملة والمطلوب استكمال نواقصها حسب تدقيق إدارة السجلات الصحية (${list.length} ملف):</p>
+    <p style="margin:14px 0 8px;line-height:1.8">سعادة الدكتور / <b>${esc(docName)}</b> المحترم،،<br/>نرفق لسعادتكم بيان الملفات الطبية غير المكتملة والمطلوب استكمال نواقصها حسب تدقيق إدارة السجلات الصحية (${list.length} ملف)، بمتوسط <b>${fmt(list.reduce((x, f) => x + f.missing.length, 0) / list.length, 2)}</b> نموذج ناقص لكل ملف:</p>
     <table style="border-collapse:collapse;width:100%">
       <tr>${th('م')}${th('رقم الملف')}${th('القسم')}${th('النماذج المطلوبة / الناقصة')}${th('ملاحظات')}${th('المراجع')}</tr>
       ${list.map((f, i) => `<tr>${td(i + 1)}${td(esc(f.no), 'font-weight:bold')}${td(esc(f.dept))}${td(esc(f.missing.join(' / ')), 'text-align:right;font-size:11px')}${td(esc(f.note || '/'))}${td(esc(f.reviewer))}</tr>`).join('')}
@@ -1778,6 +1797,7 @@ function printDoctorFollow() {
   window.print();
 }
 
+const printKpis = items => `<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:6px 0 4px">${[0, 4].map(st0 => `<tr>${items.slice(st0, st0 + 4).map(([l, v]) => `<td style="border:1px solid #94a3b8;padding:6px 4px;text-align:center"><div style="font-size:10px;color:#475569">${l}</div><div style="font-size:15px;font-weight:900;color:#0f2942;margin-top:2px">${v}</div></td>`).join('')}</tr>`).join('')}</table>`;
 function printOfficialReport() {
   const F = filteredAudit();
   if (!F.length) return toast('لا توجد بيانات لإصدار التقرير', false);
@@ -1807,10 +1827,16 @@ function printOfficialReport() {
   $('printArea').innerHTML = wrapPrintDocument(`
     ${buildOfficialHeaderHtml('التقرير الإحصائي الرسمي لتدقيق الملفات الطبية', `تاريخ التدقيق: ${S.auditHeaderMeta.dateLabel || ''}`)}
     <h3 style="margin:14px 0 6px;font-weight:900;color:#0f2942">أولاً: الملخص التنفيذي ومؤشرات الأداء</h3>
-    <table style="border-collapse:collapse;width:100%">
-      <tr>${th('إجمالي ملفات الخروج')}${th('الملفات المدققة')}${th('نسبة التغطية')}${th('المكتملة ✅')}${th('غير المكتملة ❌')}${th('نسبة الاكتمال')}${th('متوسط النواقص/ملف')}</tr>
-      <tr>${td(st.totalDischarge || '—')}${td(st.total, 'font-weight:bold')}${td(st.totalDischarge ? st.coveragePct + '%' : '—')}${td(st.done)}${td(st.inc)}${td(st.compPct + '%', 'font-weight:bold')}${td(fmt(st.avgMissing, 1))}</tr>
-    </table>
+    ${printKpis([
+      ['إجمالي ملفات الخروج', st.totalDischarge || '—'],
+      ['الملفات المدققة', st.total],
+      ['نسبة التغطية', st.totalDischarge ? st.coveragePct + '%' : '—'],
+      ['نسبة الاكتمال', st.compPct + '%'],
+      ['المكتملة ✅', st.done],
+      ['غير المكتملة ❌', st.inc],
+      ['إجمالي النواقص', st.totalMissing],
+      ['متوسط النواقص / ملف', fmt(st.avgMissing, 2)]
+    ])}
 
     <h3 style="margin:14px 0 6px;font-weight:900;color:#0f2942">ثانياً: توزيع التدقيق حسب الأقسام</h3>
     <table style="border-collapse:collapse;width:100%">
