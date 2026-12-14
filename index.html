@@ -11,8 +11,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
   body{font-family:'Cairo',sans-serif;background:#f1f5f9;color:#0f172a}
-  .side{background:linear-gradient(180deg,#071728,#0f2942 55%,#13385a)}
-  .nav-active{background:linear-gradient(90deg,#0096d6,#00b4f0);color:#fff;box-shadow:0 6px 18px rgba(0,168,232,.35)}
+  .side{background:linear-gradient(165deg,#123047 0%,#174b57 48%,#273d67 100%);box-shadow:8px 0 28px rgba(15,41,66,.16)}
+  .nav-btn{border:1px solid transparent;transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease}
+  .nav-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14);transform:translateX(-2px)}
+  .nav-active{background:linear-gradient(100deg,#0e7490,#0891b2 58%,#0f766e);color:#fff;box-shadow:0 7px 18px rgba(8,145,178,.28);border-color:rgba(255,255,255,.2)}
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1.25rem;box-shadow:0 4px 20px rgba(15,41,66,.06)}
   .kpi{border-right:4px solid}
   table{width:100%;border-collapse:collapse;font-size:.8rem}
@@ -50,7 +52,34 @@
   @media (prefers-reduced-motion:reduce){.hdr-anim,.hdr-orb,.hdr-shine,.hdr-line,.fade-up,.title-shine,.hdr-chips>span,.sync-dot::after,.brand-mark,.brand-mark::after,.brand-name{animation:none}}
   #printArea{display:none}
   .sig-checker{background-color:#fff;background-image:linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
-  @page{size:A4 landscape;margin:8mm}
+  @page{size:A4 landscape;margin:8mm 8mm 14mm}
+  .report-credit-print{display:none}
+  html[data-ui-lang="en"],html[data-ui-lang="en"] body{direction:ltr}
+  html[data-ui-lang="en"] #side{right:auto!important;left:0!important}
+  html[data-ui-lang="en"] #side.translate-x-full{transform:translateX(-100%)!important}
+  html[data-ui-lang="en"] .text-right{text-align:left!important}
+  html[data-ui-lang="en"] .text-left{text-align:right!important}
+  html[data-ui-lang="en"] .l{text-align:left!important}
+  button{transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+  button:not(:disabled):hover{filter:brightness(1.045);box-shadow:0 4px 12px rgba(15,41,66,.12)}
+  button.bg-indigo-600,button.bg-sky-600,button.bg-blue-600,button.bg-\[\#0f2942\]{background-color:#0e7490!important}
+  button.bg-indigo-600:hover,button.bg-sky-600:hover,button.bg-blue-600:hover,button.bg-\[\#0f2942\]:hover{background-color:#0c6477!important}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(8,145,178,.35);outline-offset:2px}
+  html[data-ui-theme="dark"] body{background:#0b1220!important;color:#e2e8f0!important;color-scheme:dark}
+  html[data-ui-theme="dark"] .card,html[data-ui-theme="dark"] .bg-white,html[data-ui-theme="dark"] .bg-slate-50,html[data-ui-theme="dark"] .bg-slate-100,html[data-ui-theme="dark"] .bg-gray-50,html[data-ui-theme="dark"] .bg-gray-100{background-color:#141f30!important;border-color:#334155!important;color:#e2e8f0}
+  html[data-ui-theme="dark"] .bg-sky-50,html[data-ui-theme="dark"] .bg-emerald-50,html[data-ui-theme="dark"] .bg-emerald-50\/60,html[data-ui-theme="dark"] .bg-amber-50,html[data-ui-theme="dark"] .bg-amber-50\/60,html[data-ui-theme="dark"] .bg-indigo-50,html[data-ui-theme="dark"] .bg-rose-50{background-color:#1b2939!important;border-color:#3b4b61!important}
+  html[data-ui-theme="dark"] .text-slate-900,html[data-ui-theme="dark"] .text-slate-800,html[data-ui-theme="dark"] .text-slate-700,html[data-ui-theme="dark"] .text-slate-600,html[data-ui-theme="dark"] .text-slate-500,html[data-ui-theme="dark"] .text-gray-900,html[data-ui-theme="dark"] .text-gray-800,html[data-ui-theme="dark"] .text-gray-700,html[data-ui-theme="dark"] .text-gray-600{color:#cbd5e1!important}
+  html[data-ui-theme="dark"] .text-\[\#0f2942\]{color:#bfdbfe!important}
+  html[data-ui-theme="dark"] .border-slate-100,html[data-ui-theme="dark"] .border-slate-200,html[data-ui-theme="dark"] .border-slate-300,html[data-ui-theme="dark"] .border-gray-200,html[data-ui-theme="dark"] .border-gray-300{border-color:#3b4b61!important}
+  html[data-ui-theme="dark"] th{background:#1e2b3d!important;color:#e2e8f0!important;border-color:#475569!important}
+  html[data-ui-theme="dark"] td{border-color:#334155!important;color:#dbeafe}
+  html[data-ui-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),html[data-ui-theme="dark"] select,html[data-ui-theme="dark"] textarea{background-color:#101a2a;color:#e2e8f0;border-color:#475569}
+  html[data-ui-theme="dark"] select option{background:#101a2a;color:#e2e8f0}
+  html[data-ui-theme="dark"] .title-shine{background-image:linear-gradient(90deg,#bae6fd,#67e8f9,#a7f3d0,#bae6fd)}
+  html[data-ui-theme="dark"] #modal>div{background:#141f30!important;color:#e2e8f0;border-color:#334155}
+  html[data-ui-theme="dark"] #printArea,html[data-ui-theme="dark"] #printArea *{color-adjust:exact}
+  html[data-ui-theme="dark"] #themeToggle{background:#fbbf24;color:#1e293b;border-color:#f59e0b}
+  #themeToggle{border:1px solid #cbd5e1;background:#e0f2fe;color:#0c4a6e;border-radius:9999px;padding:.32rem .7rem;font-size:.72rem;font-weight:900;white-space:nowrap}
   @media print{
     html,body,#printArea,#printArea *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
     html,body{background:#fff!important;display:block!important;margin:0!important;padding:0!important}
@@ -66,8 +95,12 @@
     #printArea tr,#printArea .avoid-break{page-break-inside:avoid;break-inside:avoid}
     #printArea h3{page-break-after:avoid;break-after:avoid;font-size:12.5px;margin:12px 0 6px}
     #printArea p{orphans:3;widows:3}
+    #printArea .report-credit-print{display:block!important;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid #cbd5e1;padding:4px;text-align:center;font-size:9px;color:#64748b}
     #printArea .pr-wide table,#printArea table.pr-wide{font-size:9.5px}
     #printArea .pr-wide th,#printArea .pr-wide td{padding:3px 2px!important}
+    html[data-ui-theme="dark"] #printArea{background:#fff!important;color:#0f172a!important}
+    html[data-ui-theme="dark"] #printArea th{background:#e2e8f0!important;color:#334155!important}
+    html[data-ui-theme="dark"] #printArea td{background:#fff!important;color:#0f172a}
   }
 </style>
 </head>
@@ -128,6 +161,8 @@
         <span id="liveDay" class="text-[#0f2942] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full"></span>
         <span id="liveDate" class="text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full"></span>
         <span id="liveTime" dir="ltr" class="text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full font-mono"></span>
+        <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1 rounded-full" title="لغة التطبيق"><span>🌐</span><select id="appLanguage" aria-label="Language" class="bg-transparent font-black text-xs cursor-pointer"><option value="ar">العربية</option><option value="en">English</option></select></label>
+        <button id="themeToggle" type="button" aria-label="تغيير الوضع اللوني" aria-pressed="false"><span id="themeToggleIcon">🌙</span> <span id="themeToggleLabel">الوضع الداكن</span></button>
         <label class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-3 py-1 rounded-full">
           <span>🔐</span>
           <select id="roleSelect" class="bg-slate-800 text-amber-300 font-black text-xs rounded-lg px-2 py-0.5 border border-slate-700 focus:outline-none cursor-pointer">
@@ -180,6 +215,7 @@
         </label>
       </div>
     </div>
+    <div class="flex justify-center border-t border-slate-200 pt-2 text-[11px] text-slate-500"><span>تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong> <span dir="ltr">• 0568039377</span></span></div>
   </header>
 
   <div id="emptyState" class="card text-center py-12 hidden no-print">
@@ -214,7 +250,6 @@
 
   <!-- 1. Overview & Smart KPIs -->
   <section id="v-overview" class="view space-y-6">
-    <div class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-center text-xs text-slate-600">تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong> <span dir="ltr">• 0568039377</span></div>
     <details class="card" open>
       <summary class="font-black cursor-pointer text-[#0f2942]">🧭 دليل سريع: أول خطوات</summary>
       <ol class="list-decimal pr-6 text-sm space-y-1.5 mt-3 text-slate-700">
@@ -256,7 +291,6 @@
       <div class="card overflow-x-auto"><h3 class="font-black mb-3">حِمل المراجعين</h3>
         <table><thead><tr><th class="l">المراجع</th><th>الملفات</th><th>مكتمل</th><th>غير مكتمل</th><th>النواقص</th></tr></thead><tbody id="revTable"></tbody></table></div>
     </div>
-    <div class="rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-center text-xs text-slate-500 shadow-sm">تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong> <span dir="ltr">• 0568039377</span></div>
   </section>
 
   <!-- 2. Audit Records Table -->
@@ -646,7 +680,7 @@
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">🚪 ملفات الخروج</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الجدول</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>عدد ملفات الخروج لكل قسم في كل فترة، مع الإجمالي وتغطية التدقيق (كم نسبة ملفات الخروج اللي اتدققت).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">تعديل أعداد الخروج</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>في بطاقة «تعديل أعداد الخروج للفترة الحالية» غيّر العدد لكل قسم واضغط «حفظ». ما يتعدلش على فترة من الأرشيف.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ملاحظة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>البرنامج بيعتبر عدد الخروج لكل قسم في الفترة كعدد مستقل للفترة نفسها، مش تراكمي.</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">📑 مركز التقارير</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الفلاتر</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>اختار الفترة: يوم محدد، آخر 7 أيام، شهر محدد، أو كل الفترات. والتاريخ المرجعي اللي تحسب منه. وبعدين التصنيف (قسم، طبيب، مراجع) والقيمة (الكل أو اسم معين).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">معاينة وطباعة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>«👁 معاينة» بيعرض التقرير في الصفحة. «🖨️ طباعة» بيطبعه. خليك على A4 عمودي.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">صفحة لكل تصنيف</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لو فعّلت «صفحة مستقلة لكل تصنيف»، كل قسم أو طبيب يبدأ في صفحة جديدة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">إزالة الرابط من الطباعة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>المتصفح بيضيف ترويسة فيها عنوان الموقع (الرابط) أثناء الطباعة، والبرنامج ما يقدرش يمنعها. حلين: <b>📄 حفظ كملف PDF</b> بيعمل ملف نظيف من غير أي رابط، أو في نافذة الطباعة اشيل علامة «الترويسات والتذييلات» (Headers and footers).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الفترة والبيانات</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>الملفات مش ليها تاريخ خاص بيها، فالفترة بتعتمد على تواريخ تحديث الشيت (الأرشيف). التقرير بيعرض آخر حالة داخل الفترة ويقارنها بالحالة اللي قبلها.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">تقارير أخرى</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>من نفس المركز: التقرير الإحصائي الرسمي، متابعة الأطباء، تقرير ملفات الخروج، المذكرة المخصصة (بنص وتوقيعات تحددها)، وتصدير Excel أو قائمة المتابعة.</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">⚙️ الإعدادات والصلاحيات</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">تصحيح الأسماء بالجملة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لو اسم طبيب أو مراجع أو قسم اتكتب غلط، اختره من القائمة واكتب الجديد. التغيير بيتطبق على كل السجلات. تأكد من الاسم قبل التطبيق، لأنه يغيّر كل السجلات.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الصلاحيات والـPIN</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>من المصفوفة تحدد اللي كل دور يقدر يعمله. وممكن تفعّل قفل PIN عشان تغيير الدور يتطلب رمز. الرمز ده بيتحفظ في المتصفح، فهو لمنع الأخطاء مش للحماية الكاملة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الهوية والترويسة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>اسم التجمع والمستشفى والإدارة، ورمز الوثيقة، والأسماء اللي في التوقيعات، والشعار، ونمط الترويسة، والعلامة المائية، وملاحظات التقرير. الحفظ بيتم بزر «حفظ الإعدادات».</p></div></details></div></details>
-    <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">🕒 سجل العمليات والباركود</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">سجل العمليات</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>كل عملية مهمة (رفع، حفظ، تعديل، حذف، تغيير صلاحية) بتتسجل هنا بالتاريخ والوقت. تقدر تمسحه من الشاشة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الباركود والمشاركة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>بيعرض باركود ثابت، لما يتصور يفتح محادثة واتساب مع الرقم <b>01140535768</b>، والاسم أسفله. تقدر تحمّل الباركود كصورة PNG أو تنسخ الرقم.</p></div></details></div></details>
+    <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">🕒 سجل العمليات والباركود</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">سجل العمليات</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>كل عملية مهمة (رفع، حفظ، تعديل، حذف، تغيير صلاحية) بتتسجل هنا بالتاريخ والوقت. تقدر تمسحه من الشاشة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الباركود والمشاركة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>بيعرض باركود ثابت، لما يتصور يفتح محادثة واتساب مع الرقم <b>0568039377</b>، والاسم أسفله. تقدر تحمّل الباركود كصورة PNG أو تنسخ الرقم.</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">❓ أسئلة شائعة</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ليه البيانات مش بتظهر على جهاز تاني؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>كل متصفح بيحفظ نسخته الخاصة. ارفع الإكسل على الجهاز الجديد، أو استورد الأرشيف، أو استخدم الحفظ المباشر على ملف مشترك.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ليه الحفظ المباشر مش شغال؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لازم Chrome أو Edge على الكمبيوتر. وتأكد إن ملف الإكسل مش مفتوح في Excel بتاعك لأن ده بيمنع الكتابة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">هل التعديل يرجع؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>زر «↶ تراجع» بيرجع آخر تعديل. والحذف من الأرشيف ما يرجعش، فصدّر نسخة قبل.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ليه التقرير فاضي؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>غالباً مفيش نسخة داخل الفترة اللي اخترتها. جرّب فترة تانية أو ارفع الشيت للتاريخ ده.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الطباعة طلعت مقطوعة أو الصفحة مش بالعرض الصح</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>في نافذة الطباعة: حجم الورقة A4، والاتجاه عمودي، والهوامش عادية، وشيل الترويسات والتذييلات.</p></div></details></div></details>
     <p id="guideEmpty" class="hidden card text-sm text-slate-500">لا توجد نتائج مطابقة للبحث.</p>
   </section>
@@ -669,8 +703,8 @@
   <div class="card max-w-md mx-auto text-center space-y-4">
     <h3 class="font-black text-lg text-[#0f2942]">رمز الواتساب</h3>
     <div id="qrBox" class="flex justify-center p-4 bg-white border-2 border-dashed border-sky-300 rounded-2xl"></div>
-    <p dir="ltr" class="text-2xl font-black tracking-wider text-[#0f2942]">01140535768</p>
-    <p class="font-bold text-slate-700">Ahmed Abdullah Ali Koura</p>
+    <p dir="ltr" class="text-2xl font-black tracking-wider text-[#0f2942]">0568039377</p>
+    <p class="font-bold text-slate-700">مهندس أحمد عبدالله قورة</p>
     <div class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-600">تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong><br/><span dir="ltr">هاتف: 0568039377</span></div>
     <div class="grid grid-cols-2 gap-2">
       <button id="qrDl" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl">⬇️ تحميل الباركود (PNG)</button>
@@ -684,7 +718,7 @@
       <span class="brand-tag">تصميم وتطوير</span>
       <div class="brand">
         <span class="brand-mark">AK</span>
-        <span class="brand-name">Ahmed Abdullah Ali Koura</span>
+        <span class="brand-name">مهندس أحمد عبدالله قورة • 0568039377</span>
       </div>
     </div>
   </footer>
@@ -703,6 +737,8 @@
 <script>
 // ===================== CONFIG =====================
 const WB_KEY = 'him_audit_wb_v10';
+let APP_LANG = localStorage.getItem('him_audit_ui_language') === 'en' ? 'en' : 'ar';
+let APP_THEME = localStorage.getItem('him_audit_ui_theme') === 'dark' ? 'dark' : 'light';
 const EMBED_NAME = 'سجل_تدقيق_ملفات_المرضى8-12-2026.xlsx';
 const EMBED_B64 = '';  // لا توجد بيانات مدمجة: كل مستخدم يرفع ملفه
 
@@ -783,13 +819,42 @@ const toast = (msg, ok = true) => {
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 3600);
 };
+function localizeConfigStrings(value){if(typeof value==='string')return appTranslateText(value);if(Array.isArray(value))return value.map(localizeConfigStrings);if(value&&typeof value==='object'){const out={};Object.keys(value).forEach(k=>out[k]=localizeConfigStrings(value[k]));return out;}return value;}
 const ch = (id, cfg) => {
   if (typeof Chart === 'undefined' || !$(id)) return;
   if (window._ch?.[id]) window._ch[id].destroy();
-  (window._ch = window._ch || {})[id] = new Chart($(id), cfg);
+  (window._ch = window._ch || {})[id] = new Chart($(id), APP_LANG==='en'?localizeConfigStrings(cfg):cfg);
 };
 const closeModal = () => $('modal').classList.replace('flex', 'hidden');
 const openModal = (title, html) => { $('mTitle').textContent = title; $('mBody').innerHTML = html; $('modal').classList.replace('hidden', 'flex'); };
+
+const APP_EN = new Map(Object.entries({
+  'لوحة مؤشرات تدقيق الملفات الطبية':'Medical Records Audit Dashboard','سجل تدقيق الملفات الطبية':'Medical Records Audit Log','متابعة الأطباء والمسؤولين':'Physician and Staff Follow-up','تحليل الأقسام والنماذج والمراجعين':'Departments, Forms and Reviewers','الإعدادات: الهوية والصلاحيات':'Settings: Identity and Permissions','الأرشيف والمقارنة عبر الفترات':'Archive and Period Comparison','ملفات الخروج حسب القسم والفترة':'Discharge Files by Department and Period','مركز التقارير':'Reports Center','دليل البرنامج الكامل':'Full User Guide','سجل العمليات والتعديلات':'Activity Log','الباركود والمشاركة':'QR Code and Sharing',
+  'لوحة المؤشرات والتحليل':'Dashboard and Analytics','سجل تدقيق الملفات':'Audit Log','متابعة الأطباء والمسؤولين':'Physician Follow-up','الأقسام والنماذج والمراجعين':'Departments, Forms and Reviewers','الأرشيف والمقارنة':'Archive and Comparison','ملفات الخروج':'Discharge Files','الإعدادات والصلاحيات':'Settings and Permissions','دليل البرنامج':'User Guide','سجل العمليات':'Activity Log','الباركود':'QR Code','الباركود والمشاركة':'QR Code and Sharing',
+  'إدارة المعلومات الصحية':'Health Information Management','مزامنة ثنائية':'Two-way sync','مدير النظام':'System Administrator','مدخل بيانات':'Data Entry','مراجع / منسق':'Reviewer / Coordinator','مشاهد فقط':'Read-only Viewer','تنفيذ وتصميم':'Designed and developed by','مهندس':'Engineer','هاتف:':'Phone:','لا يوجد':'None','المصدر':'Source','المزامنة المباشرة':'Live sync','آخر تحديث':'Last updated','تاريخ التدقيق':'Audit date','تاريخ الطباعة':'Print date','رمز الوثيقة':'Document code',
+  'الملف والمزامنة':'File and Sync','رفع Excel':'Upload Excel','ربط ملف حي':'Link Live Workbook','حفظ في الإكسل':'Save to Excel','إعادة ربط الملف المحفوظ':'Reconnect Saved Workbook','حفظ ومزامنة':'Save and Sync','إعادة تحميل':'Refresh','طباعة الشاشة':'Print Screen','مراقبة حية':'Live Watch','إيقاف المراقبة':'Stop Watching','مراقبة حية (3ث)':'Live Watch (3 sec)','مراقبة حية كل 3 ثوانٍ':'Live Watch Every 3 sec','الاستيراد والتصدير':'Import and Export','تصدير Excel':'Export Excel','حفظ الإعدادات':'Save Settings','إعادة ضبط الفلاتر':'Reset Filters','بحث':'Search','ابحث':'Search',
+  'دليل سريع: أول خطوات':'Quick Start Guide','ارفع ملف الإكسل':'Upload the Excel file','اربط الملف':'Link the workbook','ابحث وفلتر':'Search and filter','عدّل من البرنامج':'Edit in the app','اطبع التقارير':'Print reports','المؤشرات الرئيسية':'Key Metrics','الملخص والتنبيهات':'Summary and Alerts','الملخص التنفيذي الذكي':'Smart Executive Summary','مستخرج تلقائياً من الشيت':'Automatically generated from the worksheet','تنبيهات ومؤشرات حرجة':'Alerts and Critical Indicators','الرسوم البيانية':'Charts','التحليل التفصيلي':'Detailed Analysis','تغطية ملفات الخروج حسب القسم':'Discharge Coverage by Department','توفر النماذج المطلوبة':'Required Form Availability','حِمل المراجعين':'Reviewer Workload','أكثر النماذج الناقصة تكراراً في الملفات':'Most Frequently Missing Forms','أعلى الأطباء في عدد الملفات غير المكتملة':'Physicians with the Most Incomplete Files','توزيع الملفات المدققة وملفات الخروج حسب القسم':'Audited and Discharged Files by Department','توزيع الملاحظات والمسؤوليات المسجلة':'Recorded Notes and Responsibilities',
+  'الكل':'All','جميع الحالات':'All statuses','غير مكتمل فقط':'Incomplete only','مكتمل فقط':'Complete only','مكتمل':'Complete','غير مكتمل':'Incomplete','غير مكتملة':'Incomplete','غير المكتملة':'Incomplete','نواقص':'Missing items','النواقص':'Missing items','نقص':'Missing','ناقص':'Missing','القسم':'Department','الأقسام':'Departments','الطبيب':'Physician','الطبيب المسؤول':'Responsible physician','المراجع':'Reviewer','المراجعين':'Reviewers','رقم الملف':'File number','الملفات':'Files','إجمالي الملفات':'Total files','الملفات المدققة':'Audited files','ملفات الخروج':'Discharge files','مكتملة':'Complete','غير مكتملة':'Incomplete','نسبة الاكتمال':'Completion rate','نسبة التغطية':'Coverage rate','إجمالي النواقص':'Total missing items','متوسط النواقص / ملف':'Average missing per file','متوسط النواقص/ملف':'Avg. missing/file','عدد النواقص':'Missing count','عدد الملفات':'File count','النموذج':'Form','النموذج الناقص':'Missing form','النماذج المطلوبة / الناقصة':'Required / Missing Forms','ملاحظات':'Notes','الإجراء':'Action','التاريخ':'Date','الحالة':'Status','التصنيف':'Group by','القيمة':'Value','الفترة':'Period','تاريخ مرجعي':'Reference date','اسم المراجع':'Reviewer name','اسم الطبيب':'Physician name','تغيّر غير المكتمل خلال الفترة':'Change in Incomplete Files','ملفات حرجة':'Critical files','ملفات حرجة (8+)':'Critical files (8+)','إجمالي النواقص / ملف':'Missing items per file',
+  'فلاتر التقرير':'Report Filters','يوم محدد':'Specific day','آخر 7 أيام':'Last 7 days','شهر محدد':'Specific month','كل الفترات':'All periods','صفحة مستقلة لكل تصنيف':'Separate page for each group','حجم خط عمود النواقص/غير مكتمل':'Font size for missing/incomplete column','لون عمود النواقص/غير مكتمل في كل التقارير':'Missing/incomplete column color in all reports','تُطبق الإعدادات على العمود كاملًا في المعاينة والطباعة وPDF.':'These settings apply to the full column in preview, print, and PDF.','معاينة':'Preview','طباعة':'Print','حفظ PDF':'Save PDF','التقرير الإحصائي الرسمي':'Official Statistical Report','متابعة الأطباء والمسؤولين':'Physician Follow-up','تقرير ملفات الخروج':'Discharge Files Report','مذكرة مخصصة':'Custom Memo','تصدير سجل التدقيق إلى Excel':'Export Audit Log to Excel','تصدير قائمة المتابعة':'Export Follow-up List','النواقص حسب القسم':'Missing Items by Department','أداء المراجعين':'Reviewer Performance','النماذج الأكثر نقصًا':'Most Frequently Missing Forms','تكرار النقص بين الفترات':'Recurring Missing Items Across Periods','التقرير الرسمي':'Official Report','أولاً: ملخص حسب':'1. Summary by','ثانياً: تفاصيل الملفات غير المكتملة':'2. Incomplete File Details','عدد الفترات':'Number of periods','عدد المراجعين':'Number of reviewers','عدد مرات النقص':'Missing count','النسبة من ملفات القسم':'% of department files','الفترات':'Periods','النواقص بكل فترة':'Missing items by period',
+  'الهوية الرسمية وترويسة التقارير والمستندات':'Official Identity and Report Headers','تُستخدم هذه البيانات في ترويسة ملف الإكسل والتقارير الرسمية المطبوعة':'Used in Excel headers and official printed reports','التجمع الصحي / الجهة العليا':'Health Cluster / Parent Organization','اسم المستشفى / المنشأة':'Hospital / Facility Name','اسم الإدارة / القسم':'Department Name','رمز الوثيقة':'Document Code','المسمى الوظيفي للمسؤول':'Manager Title','اسم رئيس القسم / المدير':'Department Head / Manager','اسم المدقق (توقيع 1)':'Auditor Name (Signature 1)','المراجع المختص (توقيع 2)':'Reviewer Name (Signature 2)','توقيع مدير إدارة المعلومات الصحية والتوقيعات الإضافية':'Health Information Manager and Additional Signatures','توقيع مدير إدارة المعلومات الصحية (أساسي)':'Health Information Manager Signature (Primary)','توقيع المدقق':'Auditor Signature','توقيع المراجع':'Reviewer Signature','إظهار التوقيع في التقارير':'Show signatures in reports','حساسية عزل الخط':'Signature isolation sensitivity','لون خط التوقيع':'Signature ink color','ارفع صورة لمعاينتها':'Upload an image to preview','خلفية الشطرنج تعني شفافية.':'Checkerboard indicates transparency.','إذا بقي ظل رمادي زِد القيمة؛ وإذا خفّ التوقيع قلّلها.':'Increase to remove shadows; decrease if the signature fades.','اعتماد التوقيع':'Approve Signature','التوقيع المعتمد الحالي؛ ارفع صورة جديدة لتعديله.':'Current approved signature; upload a new image to replace it.','راجع التوقيع ثم اضغط اعتماد.':'Review the signature, then approve it.','جارٍ تجهيز المعاينة…':'Preparing preview…','تم اعتماد التوقيع؛ سيظهر في التقرير الرسمي.':'Signature approved; it will appear in official reports.','إزالة توقيع المدير':'Remove Manager Signature','إزالة توقيع المدقق':'Remove Auditor Signature','إزالة توقيع المراجع':'Remove Reviewer Signature','العرض:':'Width:','المحاذاة':'Alignment','يمين':'Right','وسط':'Center','يسار':'Left','لون عمود النواقص/غير مكتمل في كل التقارير':'Missing/incomplete column color in all reports','تصميم وتطوير':'Designed and developed by',
+  'الصلاحيات والأدوار':'Permissions and Roles','إدارة الصلاحيات والأدوار وحماية التعديل':'Manage Roles and Edit Protection','الدور الوظيفي':'Role','إضافة سجلات':'Add records','تعديل سجلات':'Edit records','حذف سجلات':'Delete records','اعتماد اكتمال':'Approve completion','تعديل الإعدادات':'Edit settings','حفظ ومزامنة الإكسل':'Save and sync Excel','تفعيل القفل بـ PIN':'Enable PIN lock','رمز PIN':'PIN','حفظ':'Save','إلغاء':'Cancel','إغلاق':'Close','حذف':'Delete','تعديل':'Edit','إضافة':'Add','تصدير':'Export','استيراد':'Import','تحميل':'Download','إزالة':'Remove','إعادة ضبط':'Reset','تأكيد':'Confirm','رجوع':'Back','العودة للنسخة الحالية':'Return to current version','عرض':'View','استرجاع':'Restore','مسح':'Clear','تم':'Done','نجاح':'Success','فشل':'Failed','لا توجد بيانات':'No data available','لا توجد ملفات':'No files','لا توجد نواقص':'No missing items','غير محدد':'Unspecified','غير مربوط':'Not linked','مربوط':'Linked','جاري':'In progress','تم الحفظ':'Saved','تم التحديث':'Updated','تعذر':'Unable to','تعذّر':'Unable to',
+  'نسخ الأرشيف':'Archive Backup','الأرشيف والمقارنة عبر الفترات':'Archive and Period Comparison','تصدير الأرشيف':'Export Archive','استيراد أرشيف':'Import Archive','كل الفترات المحفوظة':'All Saved Periods','الفترات المحفوظة':'Saved Periods','ملفات متكررة النقص':'Recurring Incomplete Files','غير مكتملة في نسختين أو أكثر':'Incomplete in at least two snapshots','ملفات متكررة النقص (غير مكتملة في نسختين أو أكثر)':'Recurring Missing Files (Incomplete in 2+ Snapshots)',
+  'سجل العمليات والتعديلات (Activity Log)':'Activity Log','يُوثّق كل إضافة أو تعديل أو اعتماد أو مزامنة تتم داخل البرنامج':'Tracks additions, edits, approvals, and syncs','مسح السجل':'Clear Log','رمز الواتساب':'WhatsApp QR Code','تحميل الباركود (PNG)':'Download QR Code (PNG)','نسخ الرقم':'Copy Number','تاريخ الطباعة:':'Printed:','طُبع في:':'Printed:','رقم الهاتف':'Phone number','الاسم والتوقيع':'Name and Signature','الاعتماد والتوقيع':'Approval and Signature','لا توجد صورة توقيع':'No signature image','صورة التوقيع محفوظة':'Signature image saved','تم استخراج':'Extracted','تم اعتماد':'Approved','الرؤوس والتذييلات':'Headers and footers','حفظ كملف PDF':'Save as PDF','اختر «حفظ كملف PDF» من نافذة الطباعة':'Choose “Save as PDF” in the print dialog',
+  'مكتمل فقط ✅':'Complete only','غير مكتمل فقط ❌':'Incomplete only','جميع الحالات':'All statuses','تاريخ التدقيق:':'Audit date:','من':'From','إلى':'To','كل الأقسام':'All departments','كل الأطباء':'All physicians','كل المراجعين':'All reviewers','مدير إدارة المعلومات الصحية':'Health Information Manager','إدارة السجلات الصحية':'Health Records Department','إدارة المعلومات الصحية':'Health Information Department',
+  'تم التنفيذ بواسطة':'Implemented by','مهندس أحمد عبدالله قورة':'Engineer Ahmed Abdullah Qura','تجمع عسير الصحي':'Aseer Health Cluster','مستشفى محايل العام':'Muhayil General Hospital','المملكة العربية السعودية':'Kingdom of Saudi Arabia','وزارة الصحة':'Ministry of Health','يوم':'Day','أسبوع':'Week','شهر':'Month','سنة':'Year','اليوم':'Today','هذا الشهر':'This month','هذا الأسبوع':'This week','السابق':'Previous','التالي':'Next','الكل':'All','الكلّ':'All',
+  'الملفات غير المكتملة':'Incomplete Files','إجمالي النواقص':'Total Missing Items','نسبة الاكتمال':'Completion Rate','مراجعة':'Review','إجراءات':'Actions','الملاحظات':'Notes','الاسم':'Name','القيمة':'Value','اختر':'Select','اختر القسم':'Select Department','اختر الطبيب':'Select Physician','اختر المراجع':'Select Reviewer','لا توجد نتائج':'No results','عرض الكل':'Show All','إظهار التفاصيل':'Show Details','إخفاء التفاصيل':'Hide Details','البيانات':'Data','المعلومات':'Information','حالة المزامنة':'Sync Status','حالة الاتصال':'Connection Status','عدد السجلات':'Record Count','آخر مزامنة':'Last Sync','رقم الهاتف':'Phone Number','نسخة احتياطية':'Backup','الإصدار':'Version','الإعدادات':'Settings','تفاصيل':'Details','ملخص':'Summary','التقارير':'Reports','المساعدة':'Help','إغلاق':'Close','التالي':'Next','السابق':'Previous','تنبيه':'Alert','تنبيهات':'Alerts','مؤشر':'Indicator','مؤشرات':'Indicators','إجمالي':'Total','متوسط':'Average','عدد':'Count','نعم':'Yes','لا':'No','تم بنجاح':'Completed successfully','جاري التحميل':'Loading','يرجى الانتظار':'Please wait','حدد الفترة':'Select period','حدد القسم':'Select department','حدد الطبيب':'Select physician'
+}));
+const APP_EN_ENTRIES=[...APP_EN.entries()].sort((a,b)=>b[0].length-a[0].length);
+function appTranslateText(value){let out=String(value??'');if(APP_LANG!=='en')return out;for(const [ar,en] of APP_EN_ENTRIES){const escaped=ar.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');out=out.replace(new RegExp('(^|[^\\p{L}\\p{N}])'+escaped+'(?=$|[^\\p{L}\\p{N}])','gu'),(_,prefix)=>prefix+en);}return out;}
+const _languageTextSource=new WeakMap(),_languageTextOutput=new WeakMap(),_languageAttrSource=new WeakMap(),_languageAttrOutput=new WeakMap();
+function localizeTextNode(node){const current=node.nodeValue;let source=_languageTextSource.get(node);if(source===undefined||current!==_languageTextOutput.get(node)){source=current;_languageTextSource.set(node,source);}const output=APP_LANG==='en'?appTranslateText(source):source;_languageTextOutput.set(node,output);if(node.nodeValue!==output)node.nodeValue=output;}
+function localizeElementAttributes(el){for(const name of ['title','placeholder','aria-label']){if(!el.hasAttribute?.(name))continue;let sources=_languageAttrSource.get(el);if(!sources){sources={};_languageAttrSource.set(el,sources);}let outputs=_languageAttrOutput.get(el);if(!outputs){outputs={};_languageAttrOutput.set(el,outputs);}const current=el.getAttribute(name);if(sources[name]===undefined||current!==outputs[name])sources[name]=current;const output=APP_LANG==='en'?appTranslateText(sources[name]):sources[name];outputs[name]=output;if(current!==output)el.setAttribute(name,output);}}
+function localizeSubtree(root){if(!root)return;if(root.nodeType===Node.TEXT_NODE){localizeTextNode(root);return;}if(root.nodeType!==Node.ELEMENT_NODE&&root!==document)return; if(root.nodeType===Node.ELEMENT_NODE){if(/^(SCRIPT|STYLE|NOSCRIPT)$/.test(root.tagName))return;localizeElementAttributes(root);}const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|NOSCRIPT)$/.test(n.parentElement?.tagName||'')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while((n=walker.nextNode()))localizeTextNode(n);if(root.querySelectorAll)root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(localizeElementAttributes);}
+function updateThemeToggle(){const dark=APP_THEME==='dark';document.documentElement.dataset.uiTheme=APP_THEME;if($('themeToggleIcon'))$('themeToggleIcon').textContent=dark?'☀️':'🌙';if($('themeToggleLabel'))$('themeToggleLabel').textContent=APP_LANG==='en'?(dark?'Light mode':'Dark mode'):(dark?'الوضع الفاتح':'الوضع الداكن');if($('themeToggle'))$('themeToggle').setAttribute('aria-pressed',String(dark));}
+function applyAppTheme(theme=APP_THEME){APP_THEME=theme==='dark'?'dark':'light';try{localStorage.setItem('him_audit_ui_theme',APP_THEME);}catch(_){}updateThemeToggle();}
+function applyAppLanguage(lang=APP_LANG){APP_LANG=lang==='en'?'en':'ar';try{localStorage.setItem('him_audit_ui_language',APP_LANG);}catch(_){}document.documentElement.lang=APP_LANG;document.documentElement.dir=APP_LANG==='en'?'ltr':'rtl';document.documentElement.dataset.uiLang=APP_LANG;if($('appLanguage'))$('appLanguage').value=APP_LANG;document.title=appTranslateText('لوحة مؤشرات تدقيق الملفات الطبية');updateThemeToggle();tick();if(typeof renderAll==='function')renderAll();if(typeof renderReports==='function')renderReports();localizeSubtree(document.body);}
+const _appLanguageObserver=new MutationObserver(records=>records.forEach(r=>{if(r.type==='characterData')localizeTextNode(r.target);else if(r.type==='attributes')localizeElementAttributes(r.target);else r.addedNodes.forEach(localizeSubtree);}));
+_appLanguageObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});
 
 // ===================== ACTIVITY LOG =====================
 const LOG_KEY = 'him_audit_logs_v10';
@@ -941,6 +1006,7 @@ function buildOfficialHeaderHtml(docTitle = 'تقرير تدقيق ومراجع�
   const l1 = S.org.logo || DEFAULT_LOGO_SRC;
   const l2 = S.org.logo2 || '';
   const nowStr = S.auditHeaderMeta.dateLabel || new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+  const printedAt = new Intl.DateTimeFormat(APP_LANG==='en'?'en-US':'ar-SA', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
   const code = S.org.docCode || 'HIM-AUD-01';
 
   const logosRight = `<img src="${l1}" alt="Logo" style="width:66px;height:66px;object-fit:contain;border-radius:10px;border:1px solid #cbd5e1;padding:4px;background:#fff"/>`;
@@ -959,6 +1025,7 @@ function buildOfficialHeaderHtml(docTitle = 'تقرير تدقيق ومراجع�
         <div style="background:rgba(255,255,255,.14);padding:6px 12px;border-radius:10px;font-size:14px;font-weight:900">${esc(docTitle)}</div>
         ${docSub ? `<div style="font-size:11px;color:#e2e8f0;margin-top:4px">${esc(docSub)}</div>` : ''}
         <div style="font-size:10px;color:#cbd5e1;margin-top:4px">${esc(code)} • ${esc(nowStr)}</div>
+        <div style="font-size:10px;color:#cbd5e1;margin-top:3px">تاريخ الطباعة: ${esc(printedAt)}</div>
       </div>
     </div>`;
   }
@@ -972,6 +1039,7 @@ function buildOfficialHeaderHtml(docTitle = 'تقرير تدقيق ومراجع�
       <div style="text-align:center">
         <div style="font-size:16px;font-weight:900;color:#0f2942;text-decoration:underline">${esc(docTitle)}</div>
         ${docSub ? `<div style="font-size:12px;color:#475569;margin-top:3px">${esc(docSub)}</div>` : ''}
+        <div style="font-size:10px;color:#64748b;margin-top:3px">تاريخ الطباعة: ${esc(printedAt)}</div>
       </div>
       ${logosLeft}
     </div>`;
@@ -986,8 +1054,8 @@ function buildOfficialHeaderHtml(docTitle = 'تقرير تدقيق ومراجع�
       ${logosLeft}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;font-size:12px">
-      <span style="font-weight:900;font-size:15px;color:#0f2942">📌 ${esc(docTitle)}</span>
-      <span style="color:#475569;font-weight:700">${esc(docSub || nowStr)}</span>
+      <span style="font-weight:900;font-size:15px;color:#0f2942">${esc(docTitle)}</span>
+      <span style="color:#475569;font-weight:700;text-align:left"><span>${esc(docSub || nowStr)}</span><span style="display:block;font-size:10px;color:#64748b;margin-top:3px">تاريخ الطباعة: ${esc(printedAt)}</span></span>
     </div>
   </div>`;
 }
@@ -1080,14 +1148,15 @@ function buildOfficialFooterHtml() {
       <div style="font-weight:900;color:#0f172a;margin-top:2px">${esc(S.org.mgrName || '')}</div>
       ${sigHtml()}<div style="margin-top:14px;border-top:1px solid #0f2942;padding-top:4px;color:#334155">الاعتماد والتوقيع</div>
     </div>
-  </div><div style="margin-top:10px;padding-top:6px;border-top:1px solid #e2e8f0;text-align:center;font-size:10px;color:#64748b">تنفيذ وتصميم: مهندس أحمد عبدالله قورة • هاتف: 0568039377</div>`;
+  </div>`;
 }
 
 function wrapPrintDocument(innerHtml) {
   const wm = S.org.showWatermark
     ? `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.06;font-size:54px;font-weight:900;color:#0f2942;transform:rotate(-24deg);z-index:0">${esc(S.org.watermarkText || S.org.deptTitle)}</div>`
     : '';
-  return `<div style="position:relative;width:100%;max-width:100%;box-sizing:border-box;font-family:Cairo,sans-serif;direction:ltr;padding:18px;color:#0f172a;font-size:12.5px">${wm}<div style="position:relative;z-index:1;width:100%;max-width:100%;box-sizing:border-box;direction:rtl;text-align:right">${innerHtml}</div></div>`;
+  const reportDir=APP_LANG==='en'?'ltr':'rtl', reportAlign=APP_LANG==='en'?'left':'right';
+  return `<div style="position:relative;width:100%;max-width:100%;box-sizing:border-box;font-family:Cairo,sans-serif;direction:ltr;padding:18px;color:#0f172a;font-size:12.5px"><div style="position:relative;z-index:1;width:100%;max-width:100%;box-sizing:border-box;direction:${reportDir};text-align:${reportAlign}">${wm}${innerHtml}</div><div class="report-credit-print" dir="${reportDir}">تنفيذ وتصميم: مهندس أحمد عبدالله قورة • هاتف: 0568039377</div></div>`;
 }
 
 // ===================== EXCEL PARSING & TWO-WAY SYNC =====================
@@ -2060,6 +2129,7 @@ window.print = () => {
   redIncompleteCols(document);
   const area = $('printArea');
   if (!area) return _nativePrint();
+  localizeSubtree(area);
   area.querySelectorAll('table').forEach(table => {
     if (table.tHead) return;
     const first=table.querySelector('tr');
@@ -2468,7 +2538,7 @@ function go(tab) {
   });
   document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
   $('v-' + tab).classList.remove('hidden');
-  $('pageTitle').textContent = TITLES[tab];
+  $('pageTitle').textContent = appTranslateText(TITLES[tab]);
   if (tab === 'archive') renderArchive();
   if (tab === 'discharge') renderDischarge();
   if (tab === 'reports') renderReports();
@@ -2542,6 +2612,8 @@ function setupSync() {
 }
 
 function bind() {
+  if ($('appLanguage')) $('appLanguage').onchange=e=>applyAppLanguage(e.target.value);
+  if ($('themeToggle')) $('themeToggle').onclick=()=>applyAppTheme(APP_THEME==='dark'?'light':'dark');
   [['sigAuditorInput','auditorImage','توقيع المدقق'],['sigReviewerInput','reviewerImage','توقيع المراجع']].forEach(([id,key,label]) => {
     if ($(id)) $(id).onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig[key]=await extractSignature(f,{sensitivity:$('sigSensitivity').value,color:$('sigInkColor').value}); S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),[key]:4}; await commitChanges(`تم تحديث ${label}`); renderSettingsSig(); toast(`تم استخراج ${label} من الصورة`); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
   });
@@ -2682,8 +2754,8 @@ function bind() {
   setupSync();
 }
 
-const QR_TEXT = 'https://wa.me/201140535768';
-const QR_NUMBER = '01140535768';
+const QR_TEXT = 'https://wa.me/966568039377';
+const QR_NUMBER = '0568039377';
 function makeQR(url) {
   const b = $('qrBox'); b.innerHTML = '';
   if (window.QRCode) new QRCode(b, { text: url, width: 210, height: 210, colorDark: '#0f2942', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
@@ -2691,8 +2763,9 @@ function makeQR(url) {
 
 function tick() {
   const now = new Date();
-  $('liveDay').textContent = '📅 ' + new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(now);
-  $('liveDate').textContent = '🗓️ ' + new Intl.DateTimeFormat('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }).format(now);
+  const locale=APP_LANG==='en'?'en-US':'ar-EG';
+  $('liveDay').textContent = '📅 ' + new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
+  $('liveDate').textContent = '🗓️ ' + new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' }).format(now);
   $('liveTime').textContent = '🕒 ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
 }
 
@@ -2704,6 +2777,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadPermPrefs();
   loadLogs();
   bind();
+  applyAppTheme(APP_THEME);
   tryReconnect();
   if (localStorage.getItem(WB_KEY)) {
     restoreSaved();
@@ -2712,8 +2786,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderActivity();
   go('overview');
   renderAll();
+  if (APP_LANG === 'en') applyAppLanguage('en');
 });
 </script>
 </body>
 </html>
+
 
