@@ -609,6 +609,10 @@
       <div class="card space-y-2"><h4 class="font-black">✨ مذكرة مخصصة</h4><p class="text-xs text-slate-500">مذكرة رسمية بنص وتوقيعات يحددها المستخدم.</p><button onclick="openOfficialDocBuilder()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 فتح المصمم</button></div>
       <div class="card space-y-2"><h4 class="font-black">📥 تصدير سجل التدقيق إلى Excel</h4><p class="text-xs text-slate-500">ملف إكسل بنفس هيكل الشيت الأصلي.</p><button onclick="exportAuditExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg">تصدير</button></div>
       <div class="card space-y-2"><h4 class="font-black">📋 تصدير قائمة المتابعة</h4><p class="text-xs text-slate-500">قائمة النواقص للمتابعة في ملف منفصل.</p><button onclick="exportFollow()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg">تصدير</button></div>
+      <div class="card space-y-2"><h4 class="font-black">🏥 النواقص حسب القسم</h4><p class="text-xs text-slate-500">ملفات كل قسم غير المكتملة، وأرقامها وأطباؤها والنواقص والمراجعين.</p><div class="flex gap-2"><button onclick="printDeptIncompleteReport()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button><button onclick="pdfFromPrint(printDeptIncompleteReport, 'النواقص_حسب_القسم_' + isoDay(new Date()))" class="bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 PDF</button></div></div>
+      <div class="card space-y-2"><h4 class="font-black">👥 أداء المراجعين</h4><p class="text-xs text-slate-500">عدد الملفات التي راجعها كل مراجع، المكتمل وغير المكتمل ونسبة الإنجاز.</p><div class="flex gap-2"><button onclick="printReviewerPerformanceReport()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button><button onclick="pdfFromPrint(printReviewerPerformanceReport, 'أداء_المراجعين_' + isoDay(new Date()))" class="bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 PDF</button></div></div>
+      <div class="card space-y-2"><h4 class="font-black">📄 النماذج الأكثر نقصًا</h4><p class="text-xs text-slate-500">ترتيب النماذج الناقصة مع القسم والطبيب وعدد الملفات.</p><div class="flex gap-2"><button onclick="printMissingFormsBreakdownReport()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button><button onclick="pdfFromPrint(printMissingFormsBreakdownReport, 'النماذج_الأكثر_نقصًا_' + isoDay(new Date()))" class="bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 PDF</button></div></div>
+      <div class="card space-y-2"><h4 class="font-black">🔁 تكرار النقص بين الفترات</h4><p class="text-xs text-slate-500">الملفات التي بقيت غير مكتملة في أكثر من نسخة أرشيفية، مع الفترات والنواقص.</p><div class="flex gap-2"><button onclick="printRecurringIncompleteReport()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button><button onclick="pdfFromPrint(printRecurringIncompleteReport, 'تكرار_النقص_' + isoDay(new Date()))" class="bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 PDF</button></div></div>
     </div>
     <div class="card flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -2076,8 +2080,19 @@ function savePdf(html, name, alreadyWrapped = false) {
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483000;overflow:auto';
   const inner = document.createElement('div');
-  inner.style.cssText = 'width:277mm;max-width:100%;margin:0 auto;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px';
+  inner.style.cssText = 'width:277mm;max-width:277mm;box-sizing:border-box;overflow:visible;margin:0 auto;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px;direction:rtl;overflow-wrap:anywhere;word-break:break-word';
   inner.innerHTML = alreadyWrapped ? html : wrapPrintDocument(html);
+  inner.querySelectorAll('*').forEach(el => {
+    el.style.boxSizing='border-box'; el.style.minWidth='0'; el.style.maxWidth='100%';
+    if (getComputedStyle(el).display==='flex') el.style.flexWrap='wrap';
+  });
+  inner.querySelectorAll('table').forEach(t => {
+    t.style.width='100%'; t.style.maxWidth='100%'; t.style.tableLayout='fixed'; t.style.borderCollapse='collapse';
+  });
+  inner.querySelectorAll('th,td').forEach(cell => {
+    cell.style.minWidth='0'; cell.style.maxWidth='100%'; cell.style.whiteSpace='normal';
+    cell.style.overflowWrap='anywhere'; cell.style.wordBreak='break-word'; cell.style.verticalAlign='middle';
+  });
   ov.appendChild(inner); document.body.appendChild(ov);
   redIncompleteCols(inner);
   toast('جاري تجهيز ملف PDF...');
@@ -2270,6 +2285,72 @@ function printDoctorFollow() {
     ${buildOfficialFooterHtml()}
   `);
   window.print();
+}
+
+function printAnalysisReport(title, subtitle, content) {
+  $('printArea').innerHTML=wrapPrintDocument(`${buildOfficialHeaderHtml(title,subtitle)}${content}${buildOfficialFooterHtml()}`);
+  redIncompleteCols($('printArea'));
+  window.print();
+}
+function printDeptIncompleteReport() {
+  const files=S.audit.filter(f=>!f.done);
+  if(!files.length) return toast('لا توجد ملفات غير مكتملة في النسخة المعروضة',false);
+  const byDept=group(files,f=>f.dept||'غير محدد');
+  const th=v=>`<th>${esc(v)}</th>`, td=(v,style='')=>`<td style="${style}">${v}</td>`;
+  const content=Object.keys(byDept).sort().map(dept=>{
+    const list=byDept[dept].sort((a,b)=>String(a.no).localeCompare(String(b.no),'ar'));
+    const rows=list.map((f,i)=>`<tr>${td(i+1)}${td(esc(f.no),'font-weight:800')}${td(esc(f.doc||'غير محدد'))}${td(esc((f.missing||[]).join(' / ')),'text-align:right;font-weight:700')}${td((f.missing||[]).length)}${td(esc(f.reviewer||'غير محدد'))}</tr>`).join('');
+    return `<h3 style="margin:16px 0 6px;color:#0f2942">${esc(dept)} <span style="font-size:12px;color:#dc2626">(${list.length} ملف غير مكتمل)</span></h3><table><thead><tr>${th('م')}${th('رقم الملف')}${th('الطبيب')}${th('النواقص')}${th('عدد النواقص')}${th('المراجع')}</tr></thead><tbody>${rows}</tbody></table>`;
+  }).join('');
+  printAnalysisReport('تقرير النواقص حسب القسم',`عدد الأقسام: ${Object.keys(byDept).length} • عدد الملفات غير المكتملة: ${files.length}`,`${printKpis([['الأقسام',Object.keys(byDept).length],['الملفات غير المكتملة',redNum(files.length)],['إجمالي النواقص',files.reduce((n,f)=>n+(f.missing||[]).length,0)]])}${content}`);
+}
+function printReviewerPerformanceReport() {
+  if(!S.audit.length) return toast('لا توجد بيانات لإصدار التقرير',false);
+  const rows=Object.entries(group(S.audit,f=>f.reviewer||'غير محدد')).map(([reviewer,list])=>{
+    const st=computeStats(list);
+    return {reviewer,list,st};
+  }).sort((a,b)=>b.list.length-a.list.length);
+  const th=v=>`<th>${esc(v)}</th>`;
+  const body=rows.map(r=>`<tr><td style="text-align:right;font-weight:800">${esc(r.reviewer)}</td><td>${r.st.total}</td><td>${r.st.done}</td><td>${r.st.inc}</td><td>${r.st.compPct}%</td><td>${r.st.totalMissing}</td><td>${fmt(r.st.avgMissing,2)}</td></tr>`).join('');
+  const total=computeStats(S.audit);
+  printAnalysisReport('تقرير أداء المراجعين',`تاريخ النسخة: ${S.auditHeaderMeta.dateLabel||'—'} • عدد المراجعين: ${rows.length}`,`${printKpis([['الملفات المدققة',total.total],['المراجعون',rows.length],['غير المكتملة',redNum(total.inc)],['إجمالي النواقص',total.totalMissing]])}<table><thead><tr>${th('المراجع')}${th('الملفات التي راجعها')}${th('مكتمل')}${th('غير مكتمل')}${th('نسبة الاكتمال')}${th('إجمالي النواقص')}${th('متوسط النواقص / ملف')}</tr></thead><tbody>${body}</tbody></table>`);
+}
+function printMissingFormsBreakdownReport() {
+  const files=S.audit.filter(f=>Array.isArray(f.missing)&&f.missing.length);
+  if(!files.length) return toast('لا توجد نماذج ناقصة في النسخة المعروضة',false);
+  const totalsByDept=count(S.audit.map(f=>f.dept||'غير محدد'));
+  const grouped={};
+  files.forEach(f=>(f.missing||[]).forEach(form=>{
+    const dept=f.dept||'غير محدد', doc=f.doc||'غير محدد', key=[dept,doc,form].join('\u0000');
+    const r=grouped[key]||(grouped[key]={dept,doc,form,count:0}); r.count++;
+  }));
+  const rows=Object.values(grouped).sort((a,b)=>a.dept.localeCompare(b.dept,'ar')||b.count-a.count||a.doc.localeCompare(b.doc,'ar'));
+  const th=v=>`<th>${esc(v)}</th>`;
+  const body=rows.map(r=>`<tr><td style="text-align:right">${esc(r.dept)}</td><td style="text-align:right">${esc(r.doc)}</td><td style="text-align:right;font-weight:700">${esc(r.form)}</td><td>${r.count}</td><td>${pct(r.count,totalsByDept[r.dept]||0)}%</td></tr>`).join('');
+  printAnalysisReport('تقرير النماذج الأكثر نقصًا حسب القسم والطبيب',`عدد الملفات التي تحتوي نواقص: ${files.length}`,`<table><thead><tr>${th('القسم')}${th('الطبيب')}${th('النموذج الناقص')}${th('عدد مرات النقص')}${th('النسبة من ملفات القسم')}</tr></thead><tbody>${body}</tbody></table>`);
+}
+function printRecurringIncompleteReport() {
+  const snapshots=snapList();
+  if(snapshots.length<2) return toast('يلزم وجود فترتين محفوظتين على الأقل في الأرشيف',false);
+  const byNo={};
+  snapshots.forEach(snap=>{
+    const onePeriod={};
+    snap.e.files.forEach(f=>{
+      if(f.done) return;
+      const no=String(f.no||'').trim(); if(!no) return;
+      const rec=onePeriod[no]||(onePeriod[no]={no,dept:f.dept||'غير محدد',doc:f.doc||'غير محدد',missing:new Set()});
+      (f.missing||[]).forEach(x=>rec.missing.add(x));
+    });
+    Object.values(onePeriod).forEach(r=>{
+      const all=byNo[r.no]||(byNo[r.no]={no:r.no,dept:r.dept,doc:r.doc,periods:[]});
+      all.dept=r.dept; all.doc=r.doc; all.periods.push({label:snap.e.label||snap.key,missing:[...r.missing]});
+    });
+  });
+  const rows=Object.values(byNo).filter(r=>r.periods.length>=2).sort((a,b)=>b.periods.length-a.periods.length);
+  if(!rows.length) return toast('لا توجد ملفات غير مكتملة في فترتين أو أكثر',false);
+  const th=v=>`<th>${esc(v)}</th>`;
+  const body=rows.map(r=>`<tr><td style="font-weight:800">${esc(r.no)}</td><td>${esc(r.dept)}</td><td>${esc(r.doc)}</td><td style="color:${S.org.incompleteColor||INC_RED};font-weight:900">${r.periods.length}</td><td style="text-align:right">${r.periods.map(p=>esc(p.label)).join('<br>')}</td><td style="text-align:right">${r.periods.map(p=>`${esc(p.label)}: ${esc(p.missing.join(' / ')||'غير محدد')}`).join('<br>')}</td></tr>`).join('');
+  printAnalysisReport('تقرير الملفات المتكررة النقص بين الفترات',`عدد الفترات المحفوظة: ${snapshots.length} • الملفات المتكررة: ${rows.length}`,`<table><thead><tr>${th('رقم الملف')}${th('القسم')}${th('الطبيب')}${th('عدد الفترات غير المكتملة')}${th('الفترات')}${th('النواقص بكل فترة')}</tr></thead><tbody>${body}</tbody></table>`);
 }
 
 const ORG_KEY = 'him_audit_org_v1';
