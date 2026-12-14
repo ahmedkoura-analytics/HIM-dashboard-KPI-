@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
   body{font-family:'Cairo',sans-serif;background:#f1f5f9;color:#0f172a}
   .side{background:linear-gradient(180deg,#071728,#0f2942 55%,#13385a)}
@@ -571,6 +572,7 @@
       <div class="flex flex-wrap gap-2">
         <button id="repPreviewBtn" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg">👁 معاينة</button>
         <button id="repPrintBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg">🖨️ طباعة</button>
+        <button id="repPdfBtn" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-lg">📄 حفظ كملف PDF (بدون رابط المتصفح)</button>
       </div>
       <div id="repPreview" class="bg-white border rounded-xl p-2 overflow-x-auto"></div>
     </div>
@@ -610,7 +612,7 @@
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">🏥 الأقسام والنماذج والمراجعين</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الغرض</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>تحليل على مستوى الأقسام: الحِمل، ومتوسط النواقص لكل ملف، والنماذج الأكثر نقصاً في كل قسم، وأداء كل مراجع.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">قراءة الجداول</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لو الرقم في عمود «متوسط النواقص/ملف» عالي، القسم محتاج متابعة أكثر. والمراجع اللي عنده ملفات كتير غير مكتملة محتاج يتعامل معاه أول.</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">🗄️ الأرشيف والمقارنة عبر الفترات</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">كيف يتكوّن الأرشيف</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>كل مرة تحفظ أو تحمّل الشيت، البرنامج يحفظ نسخة باسم «تاريخ التدقيق» المكتوب في الشيت. لو الشيت بنفس التاريخ يتحدّث مكان القديم. الأرشيف محدد بـ60 فترة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">عرض فترة سابقة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>زر «👁 عرض» بيفتح الفترة للقراءة فقط. زر «⬅ العودة للنسخة الحالية» يرجعك. الفترة المعروضة بتظهر في عنوان الصفحة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">استرجاع فترة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>«↩ استرجاع» بيجعل الفترة هي النسخة الحالية وبيكتبها في الإكسل. ده بيستبدل البيانات الحالية، فاحفظ نسخة أول.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الحذف من الأرشيف</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>«🗑 حذف» بيشيل الفترة من الأرشيف نهائياً. ما يتراجعش.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">المؤشرات المقارنة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>نسبة الاكتمال عبر الفترات، تغيّر عدد غير المكتمل، «ملفات متكررة النقص» (ملف غير مكتمل في نسختين أو أكثر)، و«أطباء لديهم نواقص عبر الفترات».</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">نسخ الأرشيف</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>الأرشيف محفوظ في المتصفح. استخدم «📤 تصدير الأرشيف» بشكل دوري، وعلى جهاز تاني استخدم «📥 استيراد أرشيف».</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">🚪 ملفات الخروج</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الجدول</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>عدد ملفات الخروج لكل قسم في كل فترة، مع الإجمالي وتغطية التدقيق (كم نسبة ملفات الخروج اللي اتدققت).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">تعديل أعداد الخروج</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>في بطاقة «تعديل أعداد الخروج للفترة الحالية» غيّر العدد لكل قسم واضغط «حفظ». ما يتعدلش على فترة من الأرشيف.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ملاحظة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>البرنامج بيعتبر عدد الخروج لكل قسم في الفترة كعدد مستقل للفترة نفسها، مش تراكمي.</p></div></details></div></details>
-    <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">📑 مركز التقارير</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الفلاتر</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>اختار الفترة: يوم محدد، آخر 7 أيام، شهر محدد، أو كل الفترات. والتاريخ المرجعي اللي تحسب منه. وبعدين التصنيف (قسم، طبيب، مراجع) والقيمة (الكل أو اسم معين).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">معاينة وطباعة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>«👁 معاينة» بيعرض التقرير في الصفحة. «🖨️ طباعة» بيطبعه. خليك على A4 عمودي.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">صفحة لكل تصنيف</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لو فعّلت «صفحة مستقلة لكل تصنيف»، كل قسم أو طبيب يبدأ في صفحة جديدة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">إزالة الرابط من الطباعة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>البرنامج بيفرّغ عنوان الصفحة أثناء الطباعة، لكن عنوان الموقع بيظهر في ترويسة المتصفح. عشان تشيله، في نافذة الطباعة اشيل علامة «الترويسات والتذييلات» (Headers and footers).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الفترة والبيانات</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>الملفات مش ليها تاريخ خاص بيها، فالفترة بتعتمد على تواريخ تحديث الشيت (الأرشيف). التقرير بيعرض آخر حالة داخل الفترة ويقارنها بالحالة اللي قبلها.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">تقارير أخرى</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>من نفس المركز: التقرير الإحصائي الرسمي، متابعة الأطباء، تقرير ملفات الخروج، المذكرة المخصصة (بنص وتوقيعات تحددها)، وتصدير Excel أو قائمة المتابعة.</p></div></details></div></details>
+    <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">📑 مركز التقارير</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الفلاتر</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>اختار الفترة: يوم محدد، آخر 7 أيام، شهر محدد، أو كل الفترات. والتاريخ المرجعي اللي تحسب منه. وبعدين التصنيف (قسم، طبيب، مراجع) والقيمة (الكل أو اسم معين).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">معاينة وطباعة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>«👁 معاينة» بيعرض التقرير في الصفحة. «🖨️ طباعة» بيطبعه. خليك على A4 عمودي.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">صفحة لكل تصنيف</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لو فعّلت «صفحة مستقلة لكل تصنيف»، كل قسم أو طبيب يبدأ في صفحة جديدة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">إزالة الرابط من الطباعة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>المتصفح بيضيف ترويسة فيها عنوان الموقع (الرابط) أثناء الطباعة، والبرنامج ما يقدرش يمنعها. حلين: <b>📄 حفظ كملف PDF</b> بيعمل ملف نظيف من غير أي رابط، أو في نافذة الطباعة اشيل علامة «الترويسات والتذييلات» (Headers and footers).</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الفترة والبيانات</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>الملفات مش ليها تاريخ خاص بيها، فالفترة بتعتمد على تواريخ تحديث الشيت (الأرشيف). التقرير بيعرض آخر حالة داخل الفترة ويقارنها بالحالة اللي قبلها.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">تقارير أخرى</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>من نفس المركز: التقرير الإحصائي الرسمي، متابعة الأطباء، تقرير ملفات الخروج، المذكرة المخصصة (بنص وتوقيعات تحددها)، وتصدير Excel أو قائمة المتابعة.</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">⚙️ الإعدادات والصلاحيات</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">تصحيح الأسماء بالجملة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لو اسم طبيب أو مراجع أو قسم اتكتب غلط، اختره من القائمة واكتب الجديد. التغيير بيتطبق على كل السجلات. تأكد من الاسم قبل التطبيق، لأنه يغيّر كل السجلات.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الصلاحيات والـPIN</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>من المصفوفة تحدد اللي كل دور يقدر يعمله. وممكن تفعّل قفل PIN عشان تغيير الدور يتطلب رمز. الرمز ده بيتحفظ في المتصفح، فهو لمنع الأخطاء مش للحماية الكاملة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الهوية والترويسة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>اسم التجمع والمستشفى والإدارة، ورمز الوثيقة، والأسماء اللي في التوقيعات، والشعار، ونمط الترويسة، والعلامة المائية، وملاحظات التقرير. الحفظ بيتم بزر «حفظ الإعدادات».</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">🕒 سجل العمليات والباركود</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">سجل العمليات</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>كل عملية مهمة (رفع، حفظ، تعديل، حذف، تغيير صلاحية) بتتسجل هنا بالتاريخ والوقت. تقدر تمسحه من الشاشة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الباركود والمشاركة</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>بيعرض باركود ثابت، لما يتصور يفتح محادثة واتساب مع الرقم <b>01140535768</b>، والاسم أسفله. تقدر تحمّل الباركود كصورة PNG أو تنسخ الرقم.</p></div></details></div></details>
     <details class="guide-sec card" open><summary class="font-black text-base cursor-pointer text-[#0f2942]">❓ أسئلة شائعة</summary><div class="space-y-2 mt-3"><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ليه البيانات مش بتظهر على جهاز تاني؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>كل متصفح بيحفظ نسخته الخاصة. ارفع الإكسل على الجهاز الجديد، أو استورد الأرشيف، أو استخدم الحفظ المباشر على ملف مشترك.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ليه الحفظ المباشر مش شغال؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>لازم Chrome أو Edge على الكمبيوتر. وتأكد إن ملف الإكسل مش مفتوح في Excel بتاعك لأن ده بيمنع الكتابة.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">هل التعديل يرجع؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>زر «↶ تراجع» بيرجع آخر تعديل. والحذف من الأرشيف ما يرجعش، فصدّر نسخة قبل.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">ليه التقرير فاضي؟</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>غالباً مفيش نسخة داخل الفترة اللي اخترتها. جرّب فترة تانية أو ارفع الشيت للتاريخ ده.</p></div></details><details class="guide-item border rounded-xl p-3 bg-white"><summary class="font-black cursor-pointer text-[#0f2942]">الطباعة طلعت مقطوعة أو الصفحة مش بالعرض الصح</summary><div class="text-sm text-slate-700 leading-7 mt-2 space-y-2"><p>في نافذة الطباعة: حجم الورقة A4، والاتجاه عمودي، والهوامش عادية، وشيل الترويسات والتذييلات.</p></div></details></div></details>
@@ -1902,6 +1904,64 @@ function applyRename() {
   commitChanges(`تم تغيير الاسم في ${n} سجل`).then(() => renderNameTools());
 }
 
+// ===================== INCOMPLETE = RED (everywhere in tables) =====================
+const INC_RED = '#dc2626';
+const INC_HEAD = /غير\s*المكتمل|غير\s*مكتمل/;
+function redIncompleteCols(root) {
+  root.querySelectorAll('table').forEach(t => {
+    const head = t.querySelector('tr'); if (!head) return;
+    [...head.children].forEach((th, idx) => {
+      const txt = th.textContent;
+      if (!INC_HEAD.test(txt) || /تغيّر|تغير/.test(txt)) return;
+      const cellOnly = /الحالة/.test(txt); // عمود الحالة: نلوّن الخلية غير المكتملة فقط
+      th.style.color = INC_RED; th.style.fontWeight = '900';
+      t.querySelectorAll('tr').forEach(tr => {
+        const c = tr.children[idx];
+        if (!c || c.tagName !== 'TD') return;
+        if (cellOnly && !INC_HEAD.test(c.textContent)) return;
+        c.style.color = INC_RED; c.style.fontWeight = '900';
+      });
+    });
+  });
+  // أي وسم داخل الجداول يحمل «غير مكتمل» كنص حالة يتلوّن أيضاً
+  root.querySelectorAll('td span, td button, td b').forEach(el => {
+    if (INC_HEAD.test(el.textContent) && !el.closest('th')) el.style.color = INC_RED;
+  });
+}
+// قبل أي طباعة نطبّق التلوين فوراً حتى يظهر في الورقة
+const _nativePrint = window.print.bind(window);
+window.print = () => { redIncompleteCols(document); _nativePrint(); };
+let _incRaf = 0;
+function scheduleRedCols() {
+  if (_incRaf) return;
+  _incRaf = requestAnimationFrame(() => { _incRaf = 0; redIncompleteCols(document); });
+}
+
+// ===================== PDF (بدون ترويسة المتصفح ورابطه) =====================
+function savePdf(html, name) {
+  if (typeof html2pdf === 'undefined') return toast('مكتبة PDF ما اتحملتش. تأكد من الإنترنت وجرّب تاني', false);
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:-10000px;top:0;width:190mm;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px';
+  box.innerHTML = wrapPrintDocument(html);
+  document.body.appendChild(box);
+  redIncompleteCols(box);
+  toast('جاري تجهيز ملف PDF...');
+  const clean = () => box.remove();
+  html2pdf().set({
+    margin: [10, 10, 12, 10],
+    filename: name + '.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'] }
+  }).from(box).save().then(clean, clean);
+}
+function pdfPeriodReport() {
+  const html = previewPeriodReport();
+  if (!html) return toast('لا توجد بيانات لهذه الفترة', false);
+  savePdf(html, 'تقرير_التدقيق_' + isoDay(new Date()));
+}
+
 function renderAll() {
   $('emptyState').classList.toggle('hidden', S.audit.length > 0);
   applyOrgHeader();
@@ -2261,6 +2321,8 @@ function setupSync() {
 }
 
 function bind() {
+  new MutationObserver(scheduleRedCols).observe(document.body, { childList: true, subtree: true });
+  scheduleRedCols();
   if ($('guideSearch')) $('guideSearch').oninput = e => {
     const q = e.target.value.trim().toLowerCase();
     let hits = 0;
@@ -2279,6 +2341,7 @@ function bind() {
   if ($('repBy')) $('repBy').onchange = populateRepVal;
   if ($('repPreviewBtn')) $('repPreviewBtn').onclick = previewPeriodReport;
   if ($('repPrintBtn')) $('repPrintBtn').onclick = printPeriodReport;
+  if ($('repPdfBtn')) $('repPdfBtn').onclick = pdfPeriodReport;
   if ($('repRef') && !$('repRef').value) $('repRef').value = isoDay(new Date());
   $('clearSavedBtn').onclick = () => {
     if (!requirePerm('syncWrite', 'مسح النسخة المحفوظة')) return;
