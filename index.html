@@ -1774,7 +1774,7 @@ function buildPeriodReport(sc, val, split) {
   const th = v => `<th style="border:1px solid #94a3b8;padding:5px;background:#e2e8f0;text-align:center">${v}</th>`;
   const summary = sel.map(k => {
     const G = scoped.filter(f => sc.keyFn(f) === k), g = computeStats(G);
-    return `<tr>${td(esc(k), 'text-align:right;font-weight:bold')}${td(g.total)}${td(g.done)}${td(g.inc)}${td(g.compPct + '%')}${td(g.totalMissing)}${td(fmt(g.avgMissing, 2))}</tr>`;
+    return `<tr>${td(esc(k), 'text-align:right;font-weight:bold')}${td(g.total)}${td(g.done)}${td(g.inc, g.inc ? RED_TXT : '')}${td(g.compPct + '%')}${td(g.totalMissing)}${td(fmt(g.avgMissing, 2))}</tr>`;
   }).join('');
   const detail = sel.map((k, i) => {
     const inc = scoped.filter(f => sc.keyFn(f) === k && !f.done);
@@ -1787,7 +1787,7 @@ function buildPeriodReport(sc, val, split) {
   }).join('');
   return `${buildOfficialHeaderHtml(`تقرير التدقيق ${sc.P.label}`, `الفترة: ${sc.P.label} • التصنيف: ${byLabel} • ${val === 'ALL' ? 'الكل' : esc(val)}`)}
     ${printKpis([
-      ['الملفات المدققة', st.total], ['مكتملة', st.done], ['غير مكتملة', st.inc], ['نسبة الاكتمال', st.compPct + '%'],
+      ['الملفات المدققة', st.total], ['مكتملة', st.done], ['غير مكتملة', redNum(st.inc)], ['نسبة الاكتمال', st.compPct + '%'],
       ['إجمالي النواقص', st.totalMissing], ['متوسط النواقص / ملف', fmt(st.avgMissing, 2)],
       ['تغيّر غير المكتمل خلال الفترة', delta === null ? '—' : (delta > 0 ? '+' : '') + delta], ['ملفات حرجة (8+)', st.criticalFiles]
     ])}
@@ -2070,6 +2070,8 @@ function printDoctorFollow() {
   window.print();
 }
 
+const RED_TXT = 'color:#dc2626;font-weight:bold';
+const redNum = v => `<span style="color:#dc2626;font-weight:900">${v}</span>`;
 const printKpis = items => `<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:6px 0 4px">${[0, 4].map(st0 => `<tr>${items.slice(st0, st0 + 4).map(([l, v]) => `<td style="border:1px solid #94a3b8;padding:6px 4px;text-align:center"><div style="font-size:10px;color:#475569">${l}</div><div style="font-size:15px;font-weight:900;color:#0f2942;margin-top:2px">${v}</div></td>`).join('')}</tr>`).join('')}</table>`;
 function printOfficialReport() {
   const F = filteredAudit();
@@ -2084,7 +2086,7 @@ function printOfficialReport() {
     const dc = arr.reduce((m, x) => Math.max(m, x.dischargeCount || 0), 0);
     const doneCnt = arr.filter(x => x.done).length;
     const incCnt = arr.length - doneCnt;
-    return `<tr>${td(esc(d), 'text-align:right;font-weight:bold')}${td(dc || '—')}${td(arr.length)}${td(doneCnt)}${td(incCnt)}${td(pct(doneCnt, arr.length) + '%')}</tr>`;
+    return `<tr>${td(esc(d), 'text-align:right;font-weight:bold')}${td(dc || '—')}${td(arr.length)}${td(doneCnt)}${td(incCnt, incCnt ? RED_TXT : '')}${td(pct(doneCnt, arr.length) + '%')}</tr>`;
   }).join('');
 
   const fc = count(F.flatMap(f => f.missing));
@@ -2094,7 +2096,7 @@ function printOfficialReport() {
 
   const byDoc = group(F.filter(f => !f.done), f => f.doc);
   const docRows = Object.entries(byDoc).sort((a, b) => b[1].length - a[1].length).slice(0, 12).map(([d, arr]) =>
-    `<tr>${td('د. ' + esc(d), 'text-align:right;font-weight:bold')}${td(arr.length)}${td(arr.reduce((s, x) => s + x.missing.length, 0))}</tr>`
+    `<tr>${td('د. ' + esc(d), 'text-align:right;font-weight:bold')}${td(arr.length, RED_TXT)}${td(arr.reduce((s, x) => s + x.missing.length, 0))}</tr>`
   ).join('');
 
   $('printArea').innerHTML = wrapPrintDocument(`
@@ -2106,7 +2108,7 @@ function printOfficialReport() {
       ['نسبة التغطية', st.totalDischarge ? st.coveragePct + '%' : '—'],
       ['نسبة الاكتمال', st.compPct + '%'],
       ['المكتملة ✅', st.done],
-      ['غير المكتملة ❌', st.inc],
+      ['غير المكتملة ❌', redNum(st.inc)],
       ['إجمالي النواقص', st.totalMissing],
       ['متوسط النواقص / ملف', fmt(st.avgMissing, 2)]
     ])}
@@ -2167,7 +2169,7 @@ function openOfficialDocBuilder() {
        <div style="margin-top:10px;white-space:pre-line;line-height:1.9">${esc($('od-body').value.trim())}</div>
        <table style="border-collapse:collapse;width:100%;margin-top:14px">
          <tr>${th('إجمالي الملفات المدققة')}${th('المكتملة')}${th('غير المكتملة')}${th('نسبة الاكتمال')}${th('إجمالي النواقص')}</tr>
-         <tr>${td(st.total)}${td(st.done)}${td(st.inc)}${td(st.compPct + '%')}${td(st.totalMissing)}</tr>
+         <tr>${td(st.total)}${td(st.done)}${td(st.inc, st.inc ? RED_TXT : '')}${td(st.compPct + '%')}${td(st.totalMissing)}</tr>
        </table>` +
       buildOfficialFooterHtml()
     );
