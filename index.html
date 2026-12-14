@@ -53,6 +53,7 @@
   .sig-checker{background-color:#fff;background-image:linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
   @page{size:A4 landscape;margin:8mm}
   @media print{
+    html,body,#printArea,#printArea *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
     html,body{background:#fff!important;display:block!important;margin:0!important;padding:0!important}
     body>*:not(#printArea){display:none!important}
     .no-print{display:none!important}
@@ -600,10 +601,13 @@
         <button id="repPreviewBtn" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg">👁 معاينة</button>
         <button id="repPrintBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg">🖨️ طباعة</button>
         <button id="repPdfBtn" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-lg">📄 حفظ كملف PDF (بدون رابط المتصفح)</button>
+        <button id="repPdfBtn" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-lg">📄 حفظ PDF</button>
       </div>
+      <p class="text-[11px] text-slate-500">للحصول على PDF واضح ومضبوط، اختر «حفظ كملف PDF» من نافذة الطباعة، وأوقف «الرؤوس والتذييلات» إذا ظهرت روابط المتصفح.</p>
       <div id="repPreview" class="bg-white border rounded-xl p-2 overflow-x-auto"></div>
     </div>
     <p class="text-xs text-slate-500 px-1">التقارير تطبع البيانات المعروضة الآن (مع الفلاتر، أو الفترة المعروضة من الأرشيف).</p>
+    <p class="text-xs text-slate-500 px-1">التقارير تستخدم بيانات النسخة المعروضة. زر PDF يفتح نافذة الطباعة الأصلية؛ اختر «حفظ كملف PDF» للحصول على ملف واضح غير مقصوص. ويمكن إلغاء «الرؤوس والتذييلات» لإخفاء رابط المتصفح.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       <div class="card space-y-2"><h4 class="font-black">📊 التقرير الإحصائي الرسمي</h4><p class="text-xs text-slate-500">الملخص والتغطية والأقسام وأكثر النماذج والأطباء.</p><div class="flex gap-2"><button onclick="printOfficialReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button><button onclick="pdfFromPrint(printOfficialReport, 'التقرير_الإحصائي_' + isoDay(new Date()))" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 PDF</button></div></div>
       <div class="card space-y-2"><h4 class="font-black">🩺 متابعة الأطباء والمسؤولين</h4><p class="text-xs text-slate-500">قائمة النواقص لكل طبيب لإرسالها للمتابعة.</p><button onclick="printDoctorFollow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button></div>
@@ -946,6 +950,7 @@ function buildOfficialHeaderHtml(docTitle = 'تقرير تدقيق ومراجع�
   const logosLeft = l2
     ? `<img src="${l2}" alt="Logo 2" style="width:66px;height:66px;object-fit:contain;border-radius:10px;border:1px solid #cbd5e1;padding:4px;background:#fff"/>`
     : `<div style="text-align:left;font-size:11px;color:#475569;line-height:1.7"><div><b>رمز الوثيقة:</b> <span style="font-family:monospace">${esc(code)}</span></div><div><b>تاريخ التدقيق:</b> ${esc(nowStr)}</div></div>`;
+    : `<div style="width:150px;min-width:150px;flex:0 0 150px;box-sizing:border-box;text-align:left;direction:rtl;font-size:11px;color:#475569;line-height:1.7;overflow-wrap:anywhere"><div><b>رمز الوثيقة:</b> <span style="font-family:monospace">${esc(code)}</span></div><div><b>تاريخ التدقيق:</b> ${esc(nowStr)}</div></div>`;
 
   if (style === 'modern') {
     return `<div style="background:linear-gradient(90deg,#0f2942,#164e7a);color:#fff;border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px">
@@ -978,6 +983,8 @@ function buildOfficialHeaderHtml(docTitle = 'تقرير تدقيق ومراجع�
   return `<div style="border:2px solid #0f2942;border-radius:14px;padding:14px 18px;background:#f8fafc">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #cbd5e1;padding-bottom:10px">
       <div style="display:flex;align-items:center;gap:12px">${logosRight}<div>
+     <div style="display:flex;width:100%;max-width:100%;box-sizing:border-box;min-width:0;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #cbd5e1;padding-bottom:10px">
+       <div style="display:flex;flex:1;min-width:0;align-items:center;gap:12px">${logosRight}<div>
         <div style="font-size:12px;font-weight:800;color:#0369a1">${esc(S.org.cluster)}</div>
         <div style="font-size:18px;font-weight:900;color:#0f2942">${esc(S.org.hospital)}</div>
         <div style="font-size:13px;font-weight:800;color:#334155">${esc(S.org.deptTitle)}</div>
@@ -1954,6 +1961,9 @@ function printPeriodReport() {
 let _savedTitle = '';
 window.addEventListener('beforeprint', () => { _savedTitle = document.title; document.title = ' '; });
 window.addEventListener('afterprint', () => { document.title = _savedTitle; });
+let _savedTitle = '', _nativePdfTitle = '', _printRequestCount = 0;
+window.addEventListener('beforeprint', () => { _savedTitle = document.title; document.title = _nativePdfTitle || ' '; });
+window.addEventListener('afterprint', () => { document.title = _savedTitle; _nativePdfTitle=''; });
 
 function renderReports() {
   populateRepVal();
@@ -2056,9 +2066,18 @@ function redIncompleteCols(root) {
 // قبل أي طباعة نطبّق التلوين فوراً حتى يظهر في الورقة
 const _nativePrint = window.print.bind(window);
 window.print = () => {
+  _printRequestCount++;
   redIncompleteCols(document);
   const area = $('printArea');
   if (!area) return _nativePrint();
+  area.querySelectorAll('table').forEach(table => {
+    if (table.tHead) return;
+    const first=table.querySelector('tr');
+    if (!first || ![...first.cells].some(cell=>cell.tagName==='TH')) return;
+    const section=document.createElement('thead');
+    table.insertBefore(section,first.closest('tbody')||first);
+    section.appendChild(first);
+  });
   const oldStyle = area.getAttribute('style');
   // أظهر منطقة الطباعة خارج الشاشة مؤقتًا كي يكتمل تحميل صور التوقيع قبل التقاط صفحة الطباعة.
   area.style.cssText = 'display:block;position:fixed;left:-10000px;top:0;width:277mm;background:#fff';
@@ -2085,7 +2104,6 @@ function savePdf(html, name, alreadyWrapped = false) {
   ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483000;overflow:auto';
   const inner = document.createElement('div');
   inner.style.cssText = 'width:277mm;max-width:277mm;box-sizing:border-box;overflow:visible;margin:0 auto;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px;direction:rtl;overflow-wrap:anywhere;word-break:break-word';
-  inner.style.cssText = 'width:277mm;max-width:277mm;box-sizing:border-box;overflow:visible;margin:0 auto;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px;direction:ltr;overflow-wrap:anywhere;word-break:break-word';
   inner.innerHTML = alreadyWrapped ? html : wrapPrintDocument(html);
   inner.querySelectorAll('*').forEach(el => {
     el.style.boxSizing='border-box'; el.style.minWidth='0'; el.style.maxWidth='100%';
@@ -2098,8 +2116,6 @@ function savePdf(html, name, alreadyWrapped = false) {
     cell.style.minWidth='0'; cell.style.maxWidth='100%'; cell.style.whiteSpace='normal';
     cell.style.overflowWrap='anywhere'; cell.style.wordBreak='break-word'; cell.style.verticalAlign='middle';
   });
-  inner.querySelectorAll('tr').forEach(row => { row.style.breakInside='avoid'; row.style.pageBreakInside='avoid'; });
-  inner.querySelectorAll('h1,h2,h3,h4').forEach(heading => { heading.style.breakAfter='avoid'; heading.style.pageBreakAfter='avoid'; });
   ov.appendChild(inner); document.body.appendChild(ov);
   redIncompleteCols(inner);
   toast('جاري تجهيز ملف PDF...');
@@ -2114,16 +2130,22 @@ function savePdf(html, name, alreadyWrapped = false) {
   }).from(inner).save().then(done, () => { done(); toast('تعذّر إنشاء ملف PDF', false); });
 }
 // يحوّل أي تقرير مطبوع (يكتب في printArea ثم يستدعي الطباعة) إلى PDF بدون طباعة فعلية
+// زر PDF يستخدم إخراج المتصفح الأصلي ليبقى النص حادًا وتُحترم حدود الصفحة والجداول.
 function pdfFromPrint(fn, name) {
   const orig = window.print; let html = null;
   window.print = () => { html = $('printArea').innerHTML; };
   try { fn(); } finally { window.print = orig; }
   if (html) savePdf(html, name, true); else toast('لا يوجد تقرير لتحويله', false);
+  const before=_printRequestCount;
+  _nativePdfTitle=String(name||'تقرير');
+  try { fn(); }
+  finally { if(_printRequestCount===before) _nativePdfTitle=''; }
 }
 function pdfPeriodReport() {
   const html = previewPeriodReport();
   if (!html) return toast('لا توجد بيانات لهذه الفترة', false);
   savePdf(html, 'تقرير_التدقيق_' + isoDay(new Date()));
+  pdfFromPrint(printPeriodReport,'تقرير_التدقيق_'+isoDay(new Date()));
 }
 
 function renderAll() {
