@@ -435,7 +435,18 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
-        <div class="font-black text-xs text-[#0f2942]">🖼️ إعدادات الشعار ونمط الترويسة</div>
+         <div class="font-black text-xs text-[#0f2942]">✍️ توقيع مدير إدارة المعلومات الصحية والتوقيعات الإضافية</div>
+          <p class="text-[11px] text-slate-500">ارفع توقيع المدير أولًا، ويمكنك إضافة توقيع المدقق والمراجع أيضًا. تُزال الخلفية البيضاء ويُقص التوقيع تلقائيًا، ويمكن استبدال كل صورة أو حذفها.</p>
+         <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end text-xs font-bold">
+          <label class="space-y-1"><span class="block text-slate-600">إظهار التوقيع في التقارير</span><input type="checkbox" id="sigShow" class="w-4 h-4"/></label>
+           <label class="space-y-1"><span class="block text-slate-600">توقيع مدير إدارة المعلومات الصحية (أساسي)</span><input type="file" accept="image/*" id="sigInput" class="text-xs"/><span id="sigState" class="block text-[10px] text-slate-500"></span></label>
+          <label class="space-y-1"><span class="block text-slate-600">توقيع المدقق</span><input type="file" accept="image/*" id="sigAuditorInput" class="text-xs"/><span id="sigAuditorState" class="block text-[10px] text-slate-500"></span></label>
+          <label class="space-y-1"><span class="block text-slate-600">توقيع المراجع</span><input type="file" accept="image/*" id="sigReviewerInput" class="text-xs"/><span id="sigReviewerState" class="block text-[10px] text-slate-500"></span></label>
+          <label class="space-y-1"><span class="block text-slate-600">العرض: <span id="sigWidthVal"></span> px</span><input type="range" min="60" max="260" step="5" id="sigWidth" class="w-full"/></label>
+          <label class="space-y-1"><span class="block text-slate-600">المحاذاة</span><select id="sigAlign" class="w-full border rounded-xl px-3 py-2"><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label>
+        </div>
+         <div class="flex flex-wrap items-center gap-2 text-xs"><button type="button" id="sigRemove" class="bg-white border text-xs font-bold px-3 py-1.5 rounded-lg">🗑 إزالة توقيع المدير</button><button type="button" id="sigAuditorRemove" class="bg-white border text-xs font-bold px-3 py-1.5 rounded-lg">🗑 إزالة توقيع المدقق</button><button type="button" id="sigReviewerRemove" class="bg-white border text-xs font-bold px-3 py-1.5 rounded-lg">🗑 إزالة توقيع المراجع</button></div>
+        <div class="font-black text-xs text-[#0f2942] pt-2">🖼️ إعدادات الشعار ونمط الترويسة</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
           <div class="bg-white border rounded-xl p-3 flex items-center justify-between gap-2">
             <div class="space-y-1">
@@ -568,6 +579,7 @@
           <select id="repVal" class="w-full border rounded-xl px-3 py-2"><option value="ALL">الكل</option></select></label>
         <label class="flex items-end gap-2 pb-2"><input type="checkbox" id="repSplit" class="w-4 h-4"/><span>صفحة مستقلة لكل تصنيف</span></label>
       </div>
+      <label class="block max-w-xl space-y-1 text-xs font-bold"><span class="block text-slate-600">حجم خط تفاصيل الملفات غير المكتملة: <b id="repIncFontVal">14</b> px</span><input type="range" id="repIncFont" min="11" max="20" step="1" value="14" class="w-full"/><span class="block text-[11px] text-slate-500">يكبر نص جدول النواقص في معاينة التقرير والطباعة وملف PDF.</span></label>
       <p class="text-[11px] text-slate-500">الملفات لا تحمل تاريخاً خاصاً بها، فالفترة تعتمد على تاريخ كل تحديث للشيت (النسخ المحفوظة في الأرشيف). التقرير يعرض آخر حالة داخل الفترة، ويقارنها بالحالة قبل بدايتها.</p>
       <div class="flex flex-wrap gap-2">
         <button id="repPreviewBtn" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg">👁 معاينة</button>
@@ -578,9 +590,9 @@
     </div>
     <p class="text-xs text-slate-500 px-1">التقارير تطبع البيانات المعروضة الآن (مع الفلاتر، أو الفترة المعروضة من الأرشيف).</p>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      <div class="card space-y-2"><h4 class="font-black">📊 التقرير الإحصائي الرسمي</h4><p class="text-xs text-slate-500">الملخص والتغطية والأقسام وأكثر النماذج والأطباء.</p><button onclick="printOfficialReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button></div>
+      <div class="card space-y-2"><h4 class="font-black">📊 التقرير الإحصائي الرسمي</h4><p class="text-xs text-slate-500">الملخص والتغطية والأقسام وأكثر النماذج والأطباء.</p><div class="flex gap-2"><button onclick="printOfficialReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button><button onclick="pdfFromPrint(printOfficialReport, 'التقرير_الإحصائي_' + isoDay(new Date()))" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 PDF</button></div></div>
       <div class="card space-y-2"><h4 class="font-black">🩺 متابعة الأطباء والمسؤولين</h4><p class="text-xs text-slate-500">قائمة النواقص لكل طبيب لإرسالها للمتابعة.</p><button onclick="printDoctorFollow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button></div>
-      <div class="card space-y-2"><h4 class="font-black">🚪 تقرير ملفات الخروج</h4><p class="text-xs text-slate-500">عدد الخروج لكل قسم عبر جميع الفترات المحفوظة.</p><button onclick="printDischargeReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button></div>
+      <div class="card space-y-2"><h4 class="font-black">🚪 تقرير ملفات الخروج</h4><p class="text-xs text-slate-500">عدد الخروج لكل قسم عبر جميع الفترات المحفوظة.</p><div class="flex gap-2"><button onclick="printDischargeReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🖨️ طباعة</button><button onclick="pdfFromPrint(printDischargeReport, 'تقرير_الخروج_' + isoDay(new Date()))" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 PDF</button></div></div>
       <div class="card space-y-2"><h4 class="font-black">✨ مذكرة مخصصة</h4><p class="text-xs text-slate-500">مذكرة رسمية بنص وتوقيعات يحددها المستخدم.</p><button onclick="openOfficialDocBuilder()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📄 فتح المصمم</button></div>
       <div class="card space-y-2"><h4 class="font-black">📥 تصدير سجل التدقيق إلى Excel</h4><p class="text-xs text-slate-500">ملف إكسل بنفس هيكل الشيت الأصلي.</p><button onclick="exportAuditExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg">تصدير</button></div>
       <div class="card space-y-2"><h4 class="font-black">📋 تصدير قائمة المتابعة</h4><p class="text-xs text-slate-500">قائمة النواقص للمتابعة في ملف منفصل.</p><button onclick="exportFollow()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg">تصدير</button></div>
@@ -718,7 +730,9 @@ const S = {
     watermarkText: 'إدارة المعلومات الصحية',
     monthlyNote: '',
     logo: '',
-    logo2: ''
+    logo2: '',
+    sig: { show: true, image: '', auditorImage: '', reviewerImage: '', width: 140, align: 'center' },
+    incompleteFontSize: 14
   },
   logs: [],
   source: '',
@@ -956,20 +970,62 @@ function buildOfficialHeaderHtml(docTitle = 'تقرير تدقيق ومراجع�
   </div>`;
 }
 
+function sigHtml() {
+  const g = S.org.sig || {};
+  if (g.show === false || !g.image) return '';
+  return `<div style="text-align:${g.align || 'center'};margin-top:6px"><img src="${g.image}" alt="توقيع المدير" style="display:inline-block;max-width:${g.width || 140}px;max-height:80px"/></div>`;
+}
+function extractSignature(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const image = ctx.getImageData(0, 0, canvas.width, canvas.height), px = image.data;
+        let minX=canvas.width, minY=canvas.height, maxX=-1, maxY=-1;
+        for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
+          const i=(y*canvas.width+x)*4, r=px[i], g=px[i+1], b=px[i+2];
+          if (r>246 && g>246 && b>246) { px[i+3]=0; continue; }
+          if (px[i+3]) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
+        }
+        if (maxX < minX || maxY < minY) throw new Error('لم يتم العثور على توقيع واضح في الصورة');
+        ctx.putImageData(image,0,0);
+        const pad=12, x=Math.max(0,minX-pad), y=Math.max(0,minY-pad);
+        const w=Math.min(canvas.width-x,maxX-minX+pad*2), h=Math.min(canvas.height-y,maxY-minY+pad*2);
+        const crop=document.createElement('canvas'); crop.width=w; crop.height=h;
+        crop.getContext('2d').drawImage(canvas,x,y,w,h,0,0,w,h);
+        resolve(crop.toDataURL('image/png'));
+      } catch(err) { reject(err); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error('تعذّر قراءة الصورة')); };
+    img.src=url;
+  });
+}
+function staffSigHtml(key, alt) {
+  const g = S.org.sig || {}, image = g[key];
+  if (g.show === false || !image) return '';
+  return `<div style="margin:4px auto 0;text-align:center"><img src="${image}" alt="${alt}" style="display:inline-block;max-width:${g.width || 140}px;max-height:80px"/></div>`;
+}
 function buildOfficialFooterHtml() {
   return `<div style="display:flex;justify-content:space-between;gap:16px;margin-top:32px;padding-top:12px;border-top:1px solid #cbd5e1;text-align:center;font-size:12px">
     <div style="width:32%">
       <div style="font-weight:800;color:#334155">${esc(S.org.preparedBy || 'مدقق السجلات الصحية')}</div>
-      <div style="margin-top:30px;border-top:1px dashed #64748b;padding-top:4px;color:#64748b">الاسم والتوقيع</div>
+      ${staffSigHtml('auditorImage', 'توقيع المدقق')}<div style="margin-top:8px;border-top:1px dashed #64748b;padding-top:4px;color:#64748b">الاسم والتوقيع</div>
     </div>
     <div style="width:32%">
       <div style="font-weight:800;color:#334155">${esc(S.org.reviewedBy || 'المراجع المختص')}</div>
-      <div style="margin-top:30px;border-top:1px dashed #64748b;padding-top:4px;color:#64748b">الاسم والتوقيع</div>
+      ${staffSigHtml('reviewerImage', 'توقيع المراجع')}<div style="margin-top:8px;border-top:1px dashed #64748b;padding-top:4px;color:#64748b">الاسم والتوقيع</div>
     </div>
     <div style="width:34%">
       <div style="font-weight:800;color:#0f2942">${esc(S.org.mgrTitle || 'مدير إدارة المعلومات الصحية')}</div>
       <div style="font-weight:900;color:#0f172a;margin-top:2px">${esc(S.org.mgrName || '')}</div>
-      <div style="margin-top:14px;border-top:1px solid #0f2942;padding-top:4px;color:#334155">الاعتماد والتوقيع</div>
+      ${sigHtml()}<div style="margin-top:14px;border-top:1px solid #0f2942;padding-top:4px;color:#334155">الاعتماد والتوقيع</div>
     </div>
   </div>`;
 }
@@ -1149,6 +1205,7 @@ function buildWorkbook() {
 }
 
 async function commitChanges(msg = 'تم الحفظ وتحديث البيانات') {
+  saveOrgPrefs();
   if (!requirePerm('syncWrite', 'حفظ ومزامنة الشيت')) { renderAll(); return; }
   const wb = buildWorkbook();
   const u8 = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -1580,6 +1637,13 @@ function renderSettings() {
   $('setDeptTitle').value = S.org.deptTitle;
   $('setMgrTitle').value = S.org.mgrTitle;
   $('setMgrName').value = S.org.mgrName;
+  if ($('repIncFont')) { $('repIncFont').value = S.org.incompleteFontSize || 14; $('repIncFontVal').textContent = $('repIncFont').value; }
+  if ($('sigShow')) {
+    $('sigShow').checked = S.org.sig.show !== false;
+    $('sigWidth').value = S.org.sig.width || 140; $('sigWidthVal').textContent = $('sigWidth').value;
+    $('sigAlign').value = S.org.sig.align || 'center';
+    $('sigState').textContent = S.org.sig.image ? 'صورة التوقيع محفوظة ✓' : 'لا توجد صورة توقيع';
+  }
   $('setPreparedBy').value = S.org.preparedBy || 'مدقق السجلات الصحية';
   $('setReviewedBy').value = S.org.reviewedBy || 'المراجع المختص';
   $('setDocCode').value = S.org.docCode || 'HIM-AUD-01';
@@ -1780,10 +1844,10 @@ function buildPeriodReport(sc, val, split) {
   }).join('');
   const detail = sel.map((k, i) => {
     const inc = scoped.filter(f => sc.keyFn(f) === k && !f.done);
-    const rows = inc.map((f, j) => `<tr>${td(j + 1)}${td(esc(f.no), 'font-weight:bold')}${td(esc(f.dept))}${td(esc(f.doc))}${td(esc(f.missing.join(' / ')), 'text-align:right;font-size:10px')}${td(esc(f.reviewer))}</tr>`).join('');
+    const rows = inc.map((f, j) => `<tr>${td(j + 1)}${td(esc(f.no), 'font-weight:bold')}${td(esc(f.dept))}${td(esc(f.doc))}${td(esc(f.missing.join(' / ')), 'text-align:right;font-weight:700')}${td(esc(f.reviewer))}</tr>`).join('');
     return `<div style="${split && i ? 'page-break-before:always;' : ''}margin-top:10px">
       <h3 style="margin:12px 0 6px;font-weight:900;color:#0f2942">${byLabel}: ${esc(k)} <span style="font-size:11px;color:#64748b">(${inc.length} ملف غير مكتمل)</span></h3>
-      ${inc.length ? `<table style="border-collapse:collapse;width:100%;table-layout:fixed">
+      ${inc.length ? `<table style="border-collapse:collapse;width:100%;table-layout:fixed;font-size:${Math.max(11,Math.min(20,Number(S.org.incompleteFontSize)||14))}px">
         <tr>${th('م')}${th('رقم الملف')}${th('القسم')}${th('الطبيب')}${th('النواقص')}${th('المراجع')}</tr>${rows}</table>` : '<p style="font-size:11px;color:#047857">لا توجد نواقص في هذا التصنيف ✅</p>'}
     </div>`;
   }).join('');
@@ -1882,6 +1946,7 @@ function goAlert(i) {
   if (h.includes('نموذج') || h.includes('ملفات غير') || h.includes('حرج') || h.includes('عالية')) { $('f-status').value = 'INC'; return go('audit'); }
   go('audit');
 }
+function renderSettingsSig() { if ($('sigState')) $('sigState').textContent = S.org.sig.image ? 'توقيع المدير محفوظ ✓' : 'لا توجد صورة توقيع مدير'; if ($('sigAuditorState')) $('sigAuditorState').textContent = S.org.sig.auditorImage ? 'التوقيع محفوظ ✓' : 'لم تُرفع صورة'; if ($('sigReviewerState')) $('sigReviewerState').textContent = S.org.sig.reviewerImage ? 'التوقيع محفوظ ✓' : 'لم تُرفع صورة'; }
 function renderNameTools() {
   const fld = { doc: 'doc', rev: 'reviewer', dept: 'dept' }[$('ntType').value];
   const vals = [...new Set(S.audit.map(f => f[fld]))].filter(Boolean).sort();
@@ -1930,7 +1995,23 @@ function redIncompleteCols(root) {
 }
 // قبل أي طباعة نطبّق التلوين فوراً حتى يظهر في الورقة
 const _nativePrint = window.print.bind(window);
-window.print = () => { redIncompleteCols(document); _nativePrint(); };
+window.print = () => {
+  redIncompleteCols(document);
+  const area = $('printArea');
+  if (!area) return _nativePrint();
+  const oldStyle = area.getAttribute('style');
+  // أظهر منطقة الطباعة خارج الشاشة مؤقتًا كي يكتمل تحميل صور التوقيع قبل التقاط صفحة الطباعة.
+  area.style.cssText = 'display:block;position:fixed;left:-10000px;top:0;width:190mm;background:#fff';
+  const images = [...area.querySelectorAll('img')];
+  const ready = Promise.all(images.map(img => {
+    if (img.complete && img.naturalWidth) return Promise.resolve();
+    if (img.decode) return img.decode().catch(() => {});
+    return new Promise(resolve => { img.onload = img.onerror = resolve; });
+  }));
+  const restore = () => { if (oldStyle === null) area.removeAttribute('style'); else area.setAttribute('style', oldStyle); };
+  window.addEventListener('afterprint', restore, { once: true });
+  ready.then(() => _nativePrint()).catch(() => _nativePrint());
+};
 let _incRaf = 0;
 function scheduleRedCols() {
   if (_incRaf) return;
@@ -1938,23 +2019,32 @@ function scheduleRedCols() {
 }
 
 // ===================== PDF (بدون ترويسة المتصفح ورابطه) =====================
-function savePdf(html, name) {
+function savePdf(html, name, alreadyWrapped = false) {
   if (typeof html2pdf === 'undefined') return toast('مكتبة PDF ما اتحملتش. تأكد من الإنترنت وجرّب تاني', false);
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:-10000px;top:0;width:190mm;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px';
-  box.innerHTML = wrapPrintDocument(html);
-  document.body.appendChild(box);
-  redIncompleteCols(box);
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483000;overflow:auto';
+  const inner = document.createElement('div');
+  inner.style.cssText = 'width:190mm;margin:0 auto;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px';
+  inner.innerHTML = alreadyWrapped ? html : wrapPrintDocument(html);
+  ov.appendChild(inner); document.body.appendChild(ov);
+  redIncompleteCols(inner);
   toast('جاري تجهيز ملف PDF...');
-  const clean = () => box.remove();
+  const done = () => ov.remove();
   html2pdf().set({
     margin: [10, 10, 12, 10],
     filename: name + '.pdf',
     image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 800 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
     pagebreak: { mode: ['css', 'legacy'] }
-  }).from(box).save().then(clean, clean);
+  }).from(inner).save().then(done, () => { done(); toast('تعذّر إنشاء ملف PDF', false); });
+}
+// يحوّل أي تقرير مطبوع (يكتب في printArea ثم يستدعي الطباعة) إلى PDF بدون طباعة فعلية
+function pdfFromPrint(fn, name) {
+  const orig = window.print; let html = null;
+  window.print = () => { html = $('printArea').innerHTML; };
+  try { fn(); } finally { window.print = orig; }
+  if (html) savePdf(html, name, true); else toast('لا يوجد تقرير لتحويله', false);
 }
 function pdfPeriodReport() {
   const html = previewPeriodReport();
@@ -2130,6 +2220,11 @@ function printDoctorFollow() {
   window.print();
 }
 
+const ORG_KEY = 'him_audit_org_v1';
+function saveOrgPrefs() { try { localStorage.setItem(ORG_KEY, JSON.stringify(S.org)); } catch (_) { toast('تعذّر حفظ الإعدادات (المساحة ممتلئة). قلّل حجم الشعار أو التوقيع', false); } }
+function loadOrgPrefs() {
+  try { const saved = JSON.parse(localStorage.getItem(ORG_KEY) || 'null'); if (saved) S.org = { ...S.org, ...saved, sig: { ...S.org.sig, ...(saved.sig || {}) }, incompleteFontSize: saved.incompleteFontSize || S.org.incompleteFontSize }; } catch (_) {}
+}
 const RED_TXT = 'color:#dc2626;font-weight:bold';
 const redNum = v => `<span style="color:#dc2626;font-weight:900">${v}</span>`;
 const printKpis = items => `<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:6px 0 4px">${[0, 4].map(st0 => `<tr>${items.slice(st0, st0 + 4).map(([l, v]) => `<td style="border:1px solid #94a3b8;padding:6px 4px;text-align:center"><div style="font-size:10px;color:#475569">${l}</div><div style="font-size:15px;font-weight:900;color:#0f2942;margin-top:2px">${v}</div></td>`).join('')}</tr>`).join('')}</table>`;
@@ -2321,6 +2416,17 @@ function setupSync() {
 }
 
 function bind() {
+  [['sigAuditorInput','auditorImage','توقيع المدقق'],['sigReviewerInput','reviewerImage','توقيع المراجع']].forEach(([id,key,label]) => {
+    if ($(id)) $(id).onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig[key]=await extractSignature(f); await commitChanges(`تم تحديث ${label}`); renderSettingsSig(); toast(`تم استخراج ${label} من الصورة`); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
+  });
+  if ($('repIncFont')) { $('repIncFont').oninput=e=>{ $('repIncFontVal').textContent=e.target.value; }; $('repIncFont').onchange=async e=>{ S.org.incompleteFontSize=Number(e.target.value); await commitChanges('تم تحديث حجم خط الملفات غير المكتملة'); previewPeriodReport(); }; }
+   if ($('sigInput')) $('sigInput').onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig.image=await extractSignature(f); await commitChanges('تم تحديث توقيع المدير'); renderSettingsSig(); toast('تم استخراج توقيع المدير من الصورة'); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
+  if ($('sigShow')) $('sigShow').onchange = async e => { S.org.sig.show = e.target.checked; await commitChanges('تم تحديث إظهار التوقيع'); };
+  if ($('sigWidth')) $('sigWidth').oninput = e => { $('sigWidthVal').textContent = e.target.value; };
+  if ($('sigWidth')) $('sigWidth').onchange = async e => { S.org.sig.width = Number(e.target.value); await commitChanges('تم تحديث حجم التوقيع'); };
+  if ($('sigAlign')) $('sigAlign').onchange = async e => { S.org.sig.align = e.target.value; await commitChanges('تم تحديث محاذاة التوقيع'); };
+  if ($('sigRemove')) $('sigRemove').onclick = async () => { S.org.sig.image = ''; await commitChanges('تم إزالة صورة التوقيع'); renderSettingsSig(); };
+  [['sigAuditorRemove','auditorImage','توقيع المدقق'],['sigReviewerRemove','reviewerImage','توقيع المراجع']].forEach(([id,key,label])=>{ if($(id)) $(id).onclick=async()=>{ S.org.sig[key]=''; await commitChanges(`تم إزالة ${label}`); renderSettingsSig(); }; });
   new MutationObserver(scheduleRedCols).observe(document.body, { childList: true, subtree: true });
   scheduleRedCols();
   if ($('guideSearch')) $('guideSearch').oninput = e => {
@@ -2461,6 +2567,7 @@ function tick() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  loadOrgPrefs();
   tick(); setInterval(tick, 1000);
   makeQR(QR_TEXT);
   loadPermPrefs();
@@ -2478,3 +2585,4 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
