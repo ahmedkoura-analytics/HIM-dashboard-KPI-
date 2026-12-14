@@ -449,7 +449,7 @@
           <label class="space-y-1"><span class="block text-slate-600">المحاذاة</span><select id="sigAlign" class="w-full border rounded-xl px-3 py-2"><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label>
           </div>
          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end text-xs font-bold rounded-xl border bg-white p-3">
-           <label class="space-y-1"><span class="block text-slate-600">حساسية عزل الخط: <b id="sigSensitivityVal">242</b></span><input type="range" id="sigSensitivity" min="220" max="252" step="1" value="242" class="w-full"/><span class="block text-[10px] text-slate-500">ارفع الحساسية لإزالة درجات الورق الفاتحة أكثر.</span></label>
+           <label class="space-y-1"><span class="block text-slate-600">حساسية عزل الخط: <b id="sigSensitivityVal">18</b></span><input type="range" id="sigSensitivity" min="4" max="40" step="1" value="18" class="w-full"/><span class="block text-[10px] text-slate-500">إذا بقي ظل رمادي زِد القيمة؛ وإذا خفّ التوقيع قلّلها.</span></label>
            <label class="space-y-1"><span class="block text-slate-600">لون خط التوقيع</span><input type="color" id="sigInkColor" value="#172554" class="h-9 w-20 border rounded"/></label>
            <div class="flex items-center gap-3"><div id="sigPreview" class="sig-checker h-20 w-48 rounded-lg border grid place-items-center overflow-hidden"><span id="sigPreviewHint" class="text-[10px] text-slate-500">ارفع صورة لمعاينتها</span><img id="sigPreviewImg" alt="معاينة التوقيع بعد عزل الخلفية" class="hidden max-h-full max-w-full object-contain"/></div><span class="text-[10px] text-slate-500">خلفية الشطرنج تعني شفافية.</span></div>
          </div>
@@ -744,7 +744,7 @@ const S = {
     monthlyNote: '',
     logo: '',
     logo2: '',
-    sig: { show: true, image: '', auditorImage: '', reviewerImage: '', width: 140, align: 'center', sensitivity: 242, color: '#172554' },
+    sig: { show: true, image: '', auditorImage: '', reviewerImage: '', width: 140, align: 'center', sensitivity: 18, color: '#172554' },
     incompleteFontSize: 14,
     incompleteColor: '#dc2626'
   },
@@ -1002,8 +1002,12 @@ function extractSignature(file, options={}) {
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height), px = image.data;
-        const sensitivity=Math.max(220,Math.min(252,Number(options.sensitivity)||242));
-        const cutoff=472-sensitivity; // القيمة الأعلى تعزل درجات أفتح من الورق.
+        const sensitivity=Math.max(4,Math.min(40,Number(options.sensitivity)||18));
+        // قارن كل بكسل بخلفيته المحلية: ظل الورق الواسع يتغير ببطء، بينما خط التوقيع رفيع وعالي التباين.
+        const bgCanvas=document.createElement('canvas'); bgCanvas.width=canvas.width; bgCanvas.height=canvas.height;
+        const bgCtx=bgCanvas.getContext('2d'); bgCtx.filter=`blur(${Math.max(5,Math.min(18,Math.round(Math.min(canvas.width,canvas.height)*0.06)))}px)`;
+        bgCtx.drawImage(canvas,0,0); bgCtx.filter='none';
+        const bg=bgCtx.getImageData(0,0,canvas.width,canvas.height).data;
         const color=String(options.color||'#172554').match(/[0-9a-f]{2}/gi)||['17','25','54'];
         const ink=[parseInt(color[0],16),parseInt(color[1],16),parseInt(color[2],16)];
         let minX=canvas.width, minY=canvas.height, maxX=-1, maxY=-1;
@@ -1011,11 +1015,13 @@ function extractSignature(file, options={}) {
           const i=(y*canvas.width+x)*4;
           if (px[i+3]===0) continue;
           const brightness=(px[i]+px[i+1]+px[i+2])/3;
-          // الحساسية تحدد عند أي درجة سطوع يبدأ حذف الورق؛ الحبر الناتج يُلون حسب اختيار المستخدم.
-          if (brightness >= cutoff) { px[i+3]=0; continue; }
-          px[i+3]=Math.round(px[i+3]*Math.max(0,Math.min(1,(cutoff+6-brightness)/22)));
+          const localBrightness=(bg[i]+bg[i+1]+bg[i+2])/3;
+          const contrast=localBrightness-brightness;
+          // الحساسية الأعلى تطلب تباينًا أقوى، فتزيل الظلال والملمس أكثر.
+          if (contrast < sensitivity) { px[i+3]=0; continue; }
+          px[i+3]=Math.round(px[i+3]*Math.max(0,Math.min(1,(contrast-sensitivity+10)/30)));
           px[i]=ink[0]; px[i+1]=ink[1]; px[i+2]=ink[2];
-          if (brightness < Math.min(220,cutoff-10) && px[i+3] > 20) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
+          if (contrast > sensitivity+5 && px[i+3] > 35) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
         }
         if (maxX < minX || maxY < minY) throw new Error('لم يتم العثور على توقيع واضح في الصورة');
         ctx.putImageData(image,0,0);
@@ -1683,7 +1689,7 @@ function renderSettings() {
     $('sigWidth').value = S.org.sig.width || 140; $('sigWidthVal').textContent = $('sigWidth').value;
     $('sigAlign').value = S.org.sig.align || 'center';
     $('sigState').textContent = S.org.sig.image ? 'صورة التوقيع محفوظة ✓' : 'لا توجد صورة توقيع';
-    $('sigSensitivity').value=S.org.sig.sensitivity||242; $('sigSensitivityVal').textContent=$('sigSensitivity').value;
+    $('sigSensitivity').value=Math.min(40,Math.max(4,Number(S.org.sig.sensitivity)||18)); $('sigSensitivityVal').textContent=$('sigSensitivity').value;
     $('sigInkColor').value=S.org.sig.color||'#172554';
     if (S.org.sig.image) { $('sigPreviewImg').src=S.org.sig.image; $('sigPreviewImg').classList.remove('hidden'); $('sigPreviewHint').classList.add('hidden'); $('sigApprovalState').textContent='التوقيع المعتمد الحالي؛ ارفع صورة جديدة لتعديله.'; }
     else { $('sigPreviewImg').classList.add('hidden'); $('sigPreviewHint').classList.remove('hidden'); }
@@ -2273,13 +2279,14 @@ function loadOrgPrefs() {
 }
 async function reprocessSavedSignatures() {
   const g=S.org.sig || (S.org.sig={}), version=g.processedVersions || (g.processedVersions={});
+  if (!Number(g.sensitivity) || Number(g.sensitivity)>40) g.sensitivity=18;
   let changed=false;
   for (const key of ['image','auditorImage','reviewerImage']) {
-    if (!g[key] || version[key] >= 3) continue;
+    if (!g[key] || version[key] >= 4) continue;
     try {
       const blob=await (await fetch(g[key])).blob();
       g[key]=await extractSignature(blob,{sensitivity:g.sensitivity,color:g.color});
-      version[key]=3; changed=true;
+      version[key]=4; changed=true;
     } catch (_) { /* سيب الصورة المحفوظة كما هي إذا تعذرت معالجتها */ }
   }
   if (changed) saveOrgPrefs();
@@ -2476,14 +2483,14 @@ function setupSync() {
 
 function bind() {
   [['sigAuditorInput','auditorImage','توقيع المدقق'],['sigReviewerInput','reviewerImage','توقيع المراجع']].forEach(([id,key,label]) => {
-    if ($(id)) $(id).onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig[key]=await extractSignature(f,{sensitivity:$('sigSensitivity').value,color:$('sigInkColor').value}); S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),[key]:3}; await commitChanges(`تم تحديث ${label}`); renderSettingsSig(); toast(`تم استخراج ${label} من الصورة`); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
+    if ($(id)) $(id).onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig[key]=await extractSignature(f,{sensitivity:$('sigSensitivity').value,color:$('sigInkColor').value}); S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),[key]:4}; await commitChanges(`تم تحديث ${label}`); renderSettingsSig(); toast(`تم استخراج ${label} من الصورة`); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
   });
   if ($('repIncFont')) { $('repIncFont').oninput=e=>{ $('repIncFontVal').textContent=e.target.value; }; $('repIncFont').onchange=async e=>{ S.org.incompleteFontSize=Number(e.target.value); await commitChanges('تم تحديث حجم خط الملفات غير المكتملة'); previewPeriodReport(); redIncompleteCols(document); }; }
   if ($('repIncColor')) $('repIncColor').onchange=async e=>{ S.org.incompleteColor=e.target.value; await commitChanges('تم تحديث لون عمود النواقص'); redIncompleteCols(document); };
   if ($('sigInput')) $('sigInput').onchange = e => { pendingSignatureFile=e.target.files[0]||null; pendingSignatureData=''; $('sigPreviewImg').classList.add('hidden'); $('sigPreviewHint').classList.remove('hidden'); $('sigApprove').disabled=true; if(pendingSignatureFile) updateSignaturePreview(); e.target.value=''; };
   if ($('sigSensitivity')) $('sigSensitivity').oninput=e=>{ $('sigSensitivityVal').textContent=e.target.value; updateSignaturePreview(); };
   if ($('sigInkColor')) $('sigInkColor').oninput=()=>updateSignaturePreview();
-  if ($('sigApprove')) $('sigApprove').onclick=async()=>{ if(!pendingSignatureData) return; S.org.sig.image=pendingSignatureData; S.org.sig.sensitivity=Number($('sigSensitivity').value); S.org.sig.color=$('sigInkColor').value; S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),image:3}; await commitChanges('تم اعتماد توقيع مدير إدارة المعلومات الصحية'); renderSettingsSig(); $('sigApprovalState').textContent='تم اعتماد التوقيع؛ سيظهر في التقرير الرسمي.'; toast('تم اعتماد التوقيع'); };
+  if ($('sigApprove')) $('sigApprove').onclick=async()=>{ if(!pendingSignatureData) return; S.org.sig.image=pendingSignatureData; S.org.sig.sensitivity=Number($('sigSensitivity').value); S.org.sig.color=$('sigInkColor').value; S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),image:4}; await commitChanges('تم اعتماد توقيع مدير إدارة المعلومات الصحية'); renderSettingsSig(); $('sigApprovalState').textContent='تم اعتماد التوقيع؛ سيظهر في التقرير الرسمي.'; toast('تم اعتماد التوقيع'); };
   if ($('sigShow')) $('sigShow').onchange = async e => { S.org.sig.show = e.target.checked; await commitChanges('تم تحديث إظهار التوقيع'); };
   if ($('sigWidth')) $('sigWidth').oninput = e => { $('sigWidthVal').textContent = e.target.value; };
   if ($('sigWidth')) $('sigWidth').onchange = async e => { S.org.sig.width = Number(e.target.value); await commitChanges('تم تحديث حجم التوقيع'); };
