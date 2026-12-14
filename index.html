@@ -214,6 +214,7 @@
 
   <!-- 1. Overview & Smart KPIs -->
   <section id="v-overview" class="view space-y-6">
+    <div class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-center text-xs text-slate-600">تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong> <span dir="ltr">• 0568039377</span></div>
     <details class="card" open>
       <summary class="font-black cursor-pointer text-[#0f2942]">🧭 دليل سريع: أول خطوات</summary>
       <ol class="list-decimal pr-6 text-sm space-y-1.5 mt-3 text-slate-700">
@@ -669,6 +670,7 @@
     <div id="qrBox" class="flex justify-center p-4 bg-white border-2 border-dashed border-sky-300 rounded-2xl"></div>
     <p dir="ltr" class="text-2xl font-black tracking-wider text-[#0f2942]">01140535768</p>
     <p class="font-bold text-slate-700">Ahmed Abdullah Ali Koura</p>
+    <div class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-600">تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong><br/><span dir="ltr">هاتف: 0568039377</span></div>
     <div class="grid grid-cols-2 gap-2">
       <button id="qrDl" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl">⬇️ تحميل الباركود (PNG)</button>
       <button id="qrCopy" class="bg-slate-100 hover:bg-slate-200 text-xs font-bold py-2 rounded-xl">📋 نسخ الرقم</button>
@@ -1085,6 +1087,7 @@ function wrapPrintDocument(innerHtml) {
     ? `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.06;font-size:54px;font-weight:900;color:#0f2942;transform:rotate(-24deg);z-index:0">${esc(S.org.watermarkText || S.org.deptTitle)}</div>`
     : '';
   return `<div style="position:relative;font-family:Cairo,sans-serif;direction:rtl;padding:18px;color:#0f172a;font-size:12.5px">${wm}<div style="position:relative;z-index:1">${innerHtml}</div></div>`;
+  return `<div style="position:relative;width:100%;max-width:100%;box-sizing:border-box;font-family:Cairo,sans-serif;direction:ltr;padding:18px;color:#0f172a;font-size:12.5px">${wm}<div style="position:relative;z-index:1;width:100%;max-width:100%;box-sizing:border-box;direction:rtl;text-align:right">${innerHtml}</div></div>`;
 }
 
 // ===================== EXCEL PARSING & TWO-WAY SYNC =====================
@@ -2082,6 +2085,7 @@ function savePdf(html, name, alreadyWrapped = false) {
   ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483000;overflow:auto';
   const inner = document.createElement('div');
   inner.style.cssText = 'width:277mm;max-width:277mm;box-sizing:border-box;overflow:visible;margin:0 auto;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px;direction:rtl;overflow-wrap:anywhere;word-break:break-word';
+  inner.style.cssText = 'width:277mm;max-width:277mm;box-sizing:border-box;overflow:visible;margin:0 auto;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;font-size:11px;direction:ltr;overflow-wrap:anywhere;word-break:break-word';
   inner.innerHTML = alreadyWrapped ? html : wrapPrintDocument(html);
   inner.querySelectorAll('*').forEach(el => {
     el.style.boxSizing='border-box'; el.style.minWidth='0'; el.style.maxWidth='100%';
@@ -2094,6 +2098,8 @@ function savePdf(html, name, alreadyWrapped = false) {
     cell.style.minWidth='0'; cell.style.maxWidth='100%'; cell.style.whiteSpace='normal';
     cell.style.overflowWrap='anywhere'; cell.style.wordBreak='break-word'; cell.style.verticalAlign='middle';
   });
+  inner.querySelectorAll('tr').forEach(row => { row.style.breakInside='avoid'; row.style.pageBreakInside='avoid'; });
+  inner.querySelectorAll('h1,h2,h3,h4').forEach(heading => { heading.style.breakAfter='avoid'; heading.style.pageBreakAfter='avoid'; });
   ov.appendChild(inner); document.body.appendChild(ov);
   redIncompleteCols(inner);
   toast('جاري تجهيز ملف PDF...');
@@ -2738,4 +2744,3 @@ document.addEventListener('DOMContentLoaded', async () => {
 </script>
 </body>
 </html>
-
