@@ -989,7 +989,9 @@ function extractSignature(file) {
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height), px = image.data;
         let minX=canvas.width, minY=canvas.height, maxX=-1, maxY=-1;
         for (let y=0; y<canvas.height; y++) for (let x=0; x<canvas.width; x++) {
-          const i=(y*canvas.width+x)*4, brightness=(px[i]+px[i+1]+px[i+2])/3;
+          const i=(y*canvas.width+x)*4;
+          if (px[i+3]===0) continue;
+          const brightness=(px[i]+px[i+1]+px[i+2])/3;
           // اجعل الورق الأبيض والرمادي الفاتح شفافًا، مع حواف ناعمة للحبر.
           if (brightness >= 242) { px[i+3]=0; continue; }
           px[i+3]=Math.round(px[i+3]*Math.max(0,Math.min(1,(250-brightness)/35)));
@@ -2228,6 +2230,19 @@ function saveOrgPrefs() { try { localStorage.setItem(ORG_KEY, JSON.stringify(S.o
 function loadOrgPrefs() {
   try { const saved = JSON.parse(localStorage.getItem(ORG_KEY) || 'null'); if (saved) S.org = { ...S.org, ...saved, sig: { ...S.org.sig, ...(saved.sig || {}) }, incompleteFontSize: saved.incompleteFontSize || S.org.incompleteFontSize }; } catch (_) {}
 }
+async function reprocessSavedSignatures() {
+  const g=S.org.sig || (S.org.sig={}), version=g.processedVersions || (g.processedVersions={});
+  let changed=false;
+  for (const key of ['image','auditorImage','reviewerImage']) {
+    if (!g[key] || version[key] >= 2) continue;
+    try {
+      const blob=await (await fetch(g[key])).blob();
+      g[key]=await extractSignature(blob);
+      version[key]=2; changed=true;
+    } catch (_) { /* سيب الصورة المحفوظة كما هي إذا تعذرت معالجتها */ }
+  }
+  if (changed) saveOrgPrefs();
+}
 const RED_TXT = 'color:#dc2626;font-weight:bold';
 const redNum = v => `<span style="color:#dc2626;font-weight:900">${v}</span>`;
 const printKpis = items => `<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:6px 0 4px">${[0, 4].map(st0 => `<tr>${items.slice(st0, st0 + 4).map(([l, v]) => `<td style="border:1px solid #94a3b8;padding:6px 4px;text-align:center"><div style="font-size:10px;color:#475569">${l}</div><div style="font-size:15px;font-weight:900;color:#0f2942;margin-top:2px">${v}</div></td>`).join('')}</tr>`).join('')}</table>`;
@@ -2420,10 +2435,10 @@ function setupSync() {
 
 function bind() {
   [['sigAuditorInput','auditorImage','توقيع المدقق'],['sigReviewerInput','reviewerImage','توقيع المراجع']].forEach(([id,key,label]) => {
-    if ($(id)) $(id).onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig[key]=await extractSignature(f); await commitChanges(`تم تحديث ${label}`); renderSettingsSig(); toast(`تم استخراج ${label} من الصورة`); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
+    if ($(id)) $(id).onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig[key]=await extractSignature(f); S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),[key]:2}; await commitChanges(`تم تحديث ${label}`); renderSettingsSig(); toast(`تم استخراج ${label} من الصورة`); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
   });
   if ($('repIncFont')) { $('repIncFont').oninput=e=>{ $('repIncFontVal').textContent=e.target.value; }; $('repIncFont').onchange=async e=>{ S.org.incompleteFontSize=Number(e.target.value); await commitChanges('تم تحديث حجم خط الملفات غير المكتملة'); previewPeriodReport(); }; }
-   if ($('sigInput')) $('sigInput').onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig.image=await extractSignature(f); await commitChanges('تم تحديث توقيع المدير'); renderSettingsSig(); toast('تم استخراج توقيع المدير من الصورة'); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
+    if ($('sigInput')) $('sigInput').onchange = async e => { const f=e.target.files[0]; if(!f) return; try { S.org.sig.image=await extractSignature(f); S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),image:2}; await commitChanges('تم تحديث توقيع المدير'); renderSettingsSig(); toast('تم استخراج توقيع المدير من الصورة'); } catch(err) { toast(err.message || 'تعذّر تجهيز التوقيع',false); } finally { e.target.value=''; } };
   if ($('sigShow')) $('sigShow').onchange = async e => { S.org.sig.show = e.target.checked; await commitChanges('تم تحديث إظهار التوقيع'); };
   if ($('sigWidth')) $('sigWidth').oninput = e => { $('sigWidthVal').textContent = e.target.value; };
   if ($('sigWidth')) $('sigWidth').onchange = async e => { S.org.sig.width = Number(e.target.value); await commitChanges('تم تحديث حجم التوقيع'); };
@@ -2569,8 +2584,9 @@ function tick() {
   $('liveTime').textContent = '🕒 ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   loadOrgPrefs();
+  await reprocessSavedSignatures();
   tick(); setInterval(tick, 1000);
   makeQR(QR_TEXT);
   loadPermPrefs();
