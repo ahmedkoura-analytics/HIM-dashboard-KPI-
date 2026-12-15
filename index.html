@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <style>
   body{font-family:'Cairo',sans-serif;background:#f1f5f9;color:#0f172a}
   .side{background:linear-gradient(165deg,#123047 0%,#174b57 48%,#273d67 100%);box-shadow:8px 0 28px rgba(15,41,66,.16)}
@@ -475,21 +476,21 @@
 
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
          <div class="font-black text-xs text-[#0f2942]">✍️ توقيع مدير إدارة المعلومات الصحية والتوقيعات الإضافية</div>
-          <p class="text-[11px] text-slate-500">ارفع توقيع المدير أولًا، ويمكنك إضافة توقيع المدقق والمراجع أيضًا. تُزال الخلفية البيضاء ويُقص التوقيع تلقائيًا، ويمكن استبدال كل صورة أو حذفها.</p>
+          <p class="text-[11px] text-slate-500">ارفع صورة أو ملف PDF من صفحة واحدة لتوقيع المدير، ويمكنك إضافة توقيع المدقق والمراجع أيضًا. تُزال الخلفية البيضاء ويُقص التوقيع تلقائيًا، ويمكن استبدال كل توقيع أو حذفه.</p>
          <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end text-xs font-bold">
           <label class="space-y-1"><span class="block text-slate-600">إظهار التوقيع في التقارير</span><input type="checkbox" id="sigShow" class="w-4 h-4"/></label>
-           <label class="space-y-1"><span class="block text-slate-600">توقيع مدير إدارة المعلومات الصحية (أساسي)</span><input type="file" accept="image/*" id="sigInput" class="text-xs"/><span id="sigState" class="block text-[10px] text-slate-500"></span></label>
-          <label class="space-y-1"><span class="block text-slate-600">توقيع المدقق</span><input type="file" accept="image/*" id="sigAuditorInput" class="text-xs"/><span id="sigAuditorState" class="block text-[10px] text-slate-500"></span></label>
-          <label class="space-y-1"><span class="block text-slate-600">توقيع المراجع</span><input type="file" accept="image/*" id="sigReviewerInput" class="text-xs"/><span id="sigReviewerState" class="block text-[10px] text-slate-500"></span></label>
+           <label class="space-y-1"><span class="block text-slate-600">توقيع مدير إدارة المعلومات الصحية (أساسي)</span><input type="file" accept="image/*,.pdf,application/pdf" id="sigInput" class="text-xs"/><span id="sigState" class="block text-[10px] text-slate-500"></span></label>
+          <label class="space-y-1"><span class="block text-slate-600">توقيع المدقق</span><input type="file" accept="image/*,.pdf,application/pdf" id="sigAuditorInput" class="text-xs"/><span id="sigAuditorState" class="block text-[10px] text-slate-500"></span></label>
+          <label class="space-y-1"><span class="block text-slate-600">توقيع المراجع</span><input type="file" accept="image/*,.pdf,application/pdf" id="sigReviewerInput" class="text-xs"/><span id="sigReviewerState" class="block text-[10px] text-slate-500"></span></label>
           <label class="space-y-1"><span class="block text-slate-600">العرض: <span id="sigWidthVal"></span> px</span><input type="range" min="60" max="260" step="5" id="sigWidth" class="w-full"/></label>
           <label class="space-y-1"><span class="block text-slate-600">المحاذاة</span><select id="sigAlign" class="w-full border rounded-xl px-3 py-2"><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label>
           </div>
          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end text-xs font-bold rounded-xl border bg-white p-3">
-           <label class="space-y-1"><span class="block text-slate-600">حساسية عزل الخط: <b id="sigSensitivityVal">18</b></span><input type="range" id="sigSensitivity" min="4" max="40" step="1" value="18" class="w-full"/><span class="block text-[10px] text-slate-500">إذا بقي ظل رمادي زِد القيمة؛ وإذا خفّ التوقيع قلّلها.</span></label>
+           <label class="space-y-1"><span class="block text-slate-600">حساسية عزل الخط: <b id="sigSensitivityVal">18</b></span><input type="range" id="sigSensitivity" min="4" max="40" step="1" value="18" class="w-full"/><span class="block text-[10px] text-slate-500">لإزالة النقاط والظلال ارفع القيمة تدريجيًا؛ وإذا اختفى جزء من الخط قلّلها.</span></label>
            <label class="space-y-1"><span class="block text-slate-600">لون خط التوقيع</span><input type="color" id="sigInkColor" value="#172554" class="h-9 w-20 border rounded"/></label>
-           <div class="flex items-center gap-3"><div id="sigPreview" class="sig-checker h-20 w-48 rounded-lg border grid place-items-center overflow-hidden"><span id="sigPreviewHint" class="text-[10px] text-slate-500">ارفع صورة لمعاينتها</span><img id="sigPreviewImg" alt="معاينة التوقيع بعد عزل الخلفية" class="hidden max-h-full max-w-full object-contain"/></div><span class="text-[10px] text-slate-500">خلفية الشطرنج تعني شفافية.</span></div>
+           <div class="flex items-center gap-3"><div id="sigPreview" class="sig-checker h-20 w-48 rounded-lg border grid place-items-center overflow-hidden"><span id="sigPreviewHint" class="text-[10px] text-slate-500">ارفع صورة أو PDF من صفحة واحدة للمعاينة</span><img id="sigPreviewImg" alt="معاينة التوقيع بعد عزل الخلفية" class="hidden max-h-full max-w-full object-contain"/></div><span class="text-[10px] text-slate-500">خلفية الشطرنج تعني شفافية.</span></div>
          </div>
-         <div class="flex flex-wrap items-center gap-2"><button type="button" id="sigApprove" disabled class="bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold px-4 py-2 rounded-lg">✔ اعتماد التوقيع</button><span id="sigApprovalState" class="text-xs text-slate-500"></span></div>
+         <div class="flex flex-wrap items-center gap-2"><button type="button" id="sigReprocessSaved" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-2 rounded-lg">🔄 إعادة معالجة التوقيع المحفوظ</button><button type="button" id="sigApprove" disabled class="bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold px-4 py-2 rounded-lg">✔ اعتماد التوقيع</button><span id="sigApprovalState" class="text-xs text-slate-500"></span></div>
           <div class="flex flex-wrap items-center gap-2 text-xs"><button type="button" id="sigRemove" class="bg-white border text-xs font-bold px-3 py-1.5 rounded-lg">🗑 إزالة توقيع المدير</button><button type="button" id="sigAuditorRemove" class="bg-white border text-xs font-bold px-3 py-1.5 rounded-lg">🗑 إزالة توقيع المدقق</button><button type="button" id="sigReviewerRemove" class="bg-white border text-xs font-bold px-3 py-1.5 rounded-lg">🗑 إزالة توقيع المراجع</button></div>
         <div class="font-black text-xs text-[#0f2942] pt-2">🖼️ إعدادات الشعار ونمط الترويسة</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
@@ -626,7 +627,7 @@
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl rounded-xl border bg-slate-50 p-3">
         <label class="space-y-1 text-xs font-bold"><span class="block text-slate-600">حجم خط عمود النواقص/غير مكتمل: <b id="repIncFontVal">14</b> px</span><input type="range" id="repIncFont" min="11" max="20" step="1" value="14" class="w-full"/></label>
-        <label class="space-y-1 text-xs font-bold"><span class="block text-slate-600">لون عمود النواقص/غير مكتمل في كل التقارير</span><input type="color" id="repIncColor" value="#dc2626" class="h-9 w-20 border rounded"/></label>
+        <label class="space-y-1 text-xs font-bold"><span class="block text-slate-600">لون عمود النواقص/غير مكتمل في كل التقارير</span><input type="color" id="repIncColor" value="#991b1b" class="h-9 w-20 border rounded"/></label>
         <span class="md:col-span-2 text-[11px] text-slate-500">تُطبق الإعدادات على العمود كاملًا في المعاينة والطباعة وPDF.</span>
       </div>
       <p class="text-[11px] text-slate-500">الملفات لا تحمل تاريخاً خاصاً بها، فالفترة تعتمد على تاريخ كل تحديث للشيت (النسخ المحفوظة في الأرشيف). التقرير يعرض آخر حالة داخل الفترة، ويقارنها بالحالة قبل بدايتها.</p>
@@ -790,7 +791,7 @@ const S = {
     logo2: '',
     sig: { show: true, image: '', auditorImage: '', reviewerImage: '', width: 140, align: 'center', sensitivity: 18, color: '#172554' },
     incompleteFontSize: 14,
-    incompleteColor: '#dc2626'
+    incompleteColor: '#991b1b'
   },
   logs: [],
   source: '',
@@ -836,7 +837,7 @@ const APP_EN = new Map(Object.entries({
   'دليل سريع: أول خطوات':'Quick Start Guide','ارفع ملف الإكسل':'Upload the Excel file','اربط الملف':'Link the workbook','ابحث وفلتر':'Search and filter','عدّل من البرنامج':'Edit in the app','اطبع التقارير':'Print reports','المؤشرات الرئيسية':'Key Metrics','الملخص والتنبيهات':'Summary and Alerts','الملخص التنفيذي الذكي':'Smart Executive Summary','مستخرج تلقائياً من الشيت':'Automatically generated from the worksheet','تنبيهات ومؤشرات حرجة':'Alerts and Critical Indicators','الرسوم البيانية':'Charts','التحليل التفصيلي':'Detailed Analysis','تغطية ملفات الخروج حسب القسم':'Discharge Coverage by Department','توفر النماذج المطلوبة':'Required Form Availability','حِمل المراجعين':'Reviewer Workload','أكثر النماذج الناقصة تكراراً في الملفات':'Most Frequently Missing Forms','أعلى الأطباء في عدد الملفات غير المكتملة':'Physicians with the Most Incomplete Files','توزيع الملفات المدققة وملفات الخروج حسب القسم':'Audited and Discharged Files by Department','توزيع الملاحظات والمسؤوليات المسجلة':'Recorded Notes and Responsibilities',
   'الكل':'All','جميع الحالات':'All statuses','غير مكتمل فقط':'Incomplete only','مكتمل فقط':'Complete only','مكتمل':'Complete','غير مكتمل':'Incomplete','غير مكتملة':'Incomplete','غير المكتملة':'Incomplete','نواقص':'Missing items','النواقص':'Missing items','نقص':'Missing','ناقص':'Missing','القسم':'Department','الأقسام':'Departments','الطبيب':'Physician','الطبيب المسؤول':'Responsible physician','المراجع':'Reviewer','المراجعين':'Reviewers','رقم الملف':'File number','الملفات':'Files','إجمالي الملفات':'Total files','الملفات المدققة':'Audited files','ملفات الخروج':'Discharge files','مكتملة':'Complete','غير مكتملة':'Incomplete','نسبة الاكتمال':'Completion rate','نسبة التغطية':'Coverage rate','إجمالي النواقص':'Total missing items','متوسط النواقص / ملف':'Average missing per file','متوسط النواقص/ملف':'Avg. missing/file','عدد النواقص':'Missing count','عدد الملفات':'File count','النموذج':'Form','النموذج الناقص':'Missing form','النماذج المطلوبة / الناقصة':'Required / Missing Forms','ملاحظات':'Notes','الإجراء':'Action','التاريخ':'Date','الحالة':'Status','التصنيف':'Group by','القيمة':'Value','الفترة':'Period','تاريخ مرجعي':'Reference date','اسم المراجع':'Reviewer name','اسم الطبيب':'Physician name','تغيّر غير المكتمل خلال الفترة':'Change in Incomplete Files','ملفات حرجة':'Critical files','ملفات حرجة (8+)':'Critical files (8+)','إجمالي النواقص / ملف':'Missing items per file',
   'فلاتر التقرير':'Report Filters','يوم محدد':'Specific day','آخر 7 أيام':'Last 7 days','شهر محدد':'Specific month','كل الفترات':'All periods','صفحة مستقلة لكل تصنيف':'Separate page for each group','حجم خط عمود النواقص/غير مكتمل':'Font size for missing/incomplete column','لون عمود النواقص/غير مكتمل في كل التقارير':'Missing/incomplete column color in all reports','تُطبق الإعدادات على العمود كاملًا في المعاينة والطباعة وPDF.':'These settings apply to the full column in preview, print, and PDF.','معاينة':'Preview','طباعة':'Print','حفظ PDF':'Save PDF','التقرير الإحصائي الرسمي':'Official Statistical Report','متابعة الأطباء والمسؤولين':'Physician Follow-up','تقرير ملفات الخروج':'Discharge Files Report','مذكرة مخصصة':'Custom Memo','تصدير سجل التدقيق إلى Excel':'Export Audit Log to Excel','تصدير قائمة المتابعة':'Export Follow-up List','النواقص حسب القسم':'Missing Items by Department','أداء المراجعين':'Reviewer Performance','النماذج الأكثر نقصًا':'Most Frequently Missing Forms','تكرار النقص بين الفترات':'Recurring Missing Items Across Periods','التقرير الرسمي':'Official Report','أولاً: ملخص حسب':'1. Summary by','ثانياً: تفاصيل الملفات غير المكتملة':'2. Incomplete File Details','عدد الفترات':'Number of periods','عدد المراجعين':'Number of reviewers','عدد مرات النقص':'Missing count','النسبة من ملفات القسم':'% of department files','الفترات':'Periods','النواقص بكل فترة':'Missing items by period',
-  'الهوية الرسمية وترويسة التقارير والمستندات':'Official Identity and Report Headers','تُستخدم هذه البيانات في ترويسة ملف الإكسل والتقارير الرسمية المطبوعة':'Used in Excel headers and official printed reports','التجمع الصحي / الجهة العليا':'Health Cluster / Parent Organization','اسم المستشفى / المنشأة':'Hospital / Facility Name','اسم الإدارة / القسم':'Department Name','رمز الوثيقة':'Document Code','المسمى الوظيفي للمسؤول':'Manager Title','اسم رئيس القسم / المدير':'Department Head / Manager','اسم المدقق (توقيع 1)':'Auditor Name (Signature 1)','المراجع المختص (توقيع 2)':'Reviewer Name (Signature 2)','توقيع مدير إدارة المعلومات الصحية والتوقيعات الإضافية':'Health Information Manager and Additional Signatures','توقيع مدير إدارة المعلومات الصحية (أساسي)':'Health Information Manager Signature (Primary)','توقيع المدقق':'Auditor Signature','توقيع المراجع':'Reviewer Signature','إظهار التوقيع في التقارير':'Show signatures in reports','حساسية عزل الخط':'Signature isolation sensitivity','لون خط التوقيع':'Signature ink color','ارفع صورة لمعاينتها':'Upload an image to preview','خلفية الشطرنج تعني شفافية.':'Checkerboard indicates transparency.','إذا بقي ظل رمادي زِد القيمة؛ وإذا خفّ التوقيع قلّلها.':'Increase to remove shadows; decrease if the signature fades.','اعتماد التوقيع':'Approve Signature','التوقيع المعتمد الحالي؛ ارفع صورة جديدة لتعديله.':'Current approved signature; upload a new image to replace it.','راجع التوقيع ثم اضغط اعتماد.':'Review the signature, then approve it.','جارٍ تجهيز المعاينة…':'Preparing preview…','تم اعتماد التوقيع؛ سيظهر في التقرير الرسمي.':'Signature approved; it will appear in official reports.','إزالة توقيع المدير':'Remove Manager Signature','إزالة توقيع المدقق':'Remove Auditor Signature','إزالة توقيع المراجع':'Remove Reviewer Signature','العرض:':'Width:','المحاذاة':'Alignment','يمين':'Right','وسط':'Center','يسار':'Left','لون عمود النواقص/غير مكتمل في كل التقارير':'Missing/incomplete column color in all reports','تصميم وتطوير':'Designed and developed by',
+  'الهوية الرسمية وترويسة التقارير والمستندات':'Official Identity and Report Headers','تُستخدم هذه البيانات في ترويسة ملف الإكسل والتقارير الرسمية المطبوعة':'Used in Excel headers and official printed reports','التجمع الصحي / الجهة العليا':'Health Cluster / Parent Organization','اسم المستشفى / المنشأة':'Hospital / Facility Name','اسم الإدارة / القسم':'Department Name','رمز الوثيقة':'Document Code','المسمى الوظيفي للمسؤول':'Manager Title','اسم رئيس القسم / المدير':'Department Head / Manager','اسم المدقق (توقيع 1)':'Auditor Name (Signature 1)','المراجع المختص (توقيع 2)':'Reviewer Name (Signature 2)','توقيع مدير إدارة المعلومات الصحية والتوقيعات الإضافية':'Health Information Manager and Additional Signatures','توقيع مدير إدارة المعلومات الصحية (أساسي)':'Health Information Manager Signature (Primary)','توقيع المدقق':'Auditor Signature','توقيع المراجع':'Reviewer Signature','إظهار التوقيع في التقارير':'Show signatures in reports','حساسية عزل الخط':'Signature isolation sensitivity','لون خط التوقيع':'Signature ink color','ارفع صورة أو ملف PDF من صفحة واحدة لتوقيع المدير، ويمكنك إضافة توقيع المدقق والمراجع أيضًا. تُزال الخلفية البيضاء ويُقص التوقيع تلقائيًا، ويمكن استبدال كل توقيع أو حذفه.':'Upload an image or a single-page PDF for the manager signature. You can also add the auditor and reviewer signatures. White background is removed and the signature is cropped automatically.','ارفع صورة أو PDF من صفحة واحدة للمعاينة':'Upload an image or single-page PDF to preview','خلفية الشطرنج تعني شفافية.':'Checkerboard indicates transparency.','لإزالة النقاط والظلال ارفع القيمة تدريجيًا؛ وإذا اختفى جزء من الخط قلّلها.':'Increase gradually to remove specks and shadows; lower it if part of the stroke disappears.','إعادة معالجة التوقيع المحفوظ':'Reprocess saved signature','اعتماد التوقيع':'Approve Signature','التوقيع المعتمد الحالي؛ ارفع صورة جديدة لتعديله.':'Current approved signature; upload a new image to replace it.','راجع التوقيع ثم اضغط اعتماد.':'Review the signature, then approve it.','جارٍ تجهيز المعاينة…':'Preparing preview…','تم اعتماد التوقيع؛ سيظهر في التقرير الرسمي.':'Signature approved; it will appear in official reports.','إزالة توقيع المدير':'Remove Manager Signature','إزالة توقيع المدقق':'Remove Auditor Signature','إزالة توقيع المراجع':'Remove Reviewer Signature','العرض:':'Width:','المحاذاة':'Alignment','يمين':'Right','وسط':'Center','يسار':'Left','لون عمود النواقص/غير مكتمل في كل التقارير':'Missing/incomplete column color in all reports','تصميم وتطوير':'Designed and developed by',
   'الصلاحيات والأدوار':'Permissions and Roles','إدارة الصلاحيات والأدوار وحماية التعديل':'Manage Roles and Edit Protection','الدور الوظيفي':'Role','إضافة سجلات':'Add records','تعديل سجلات':'Edit records','حذف سجلات':'Delete records','اعتماد اكتمال':'Approve completion','تعديل الإعدادات':'Edit settings','حفظ ومزامنة الإكسل':'Save and sync Excel','تفعيل القفل بـ PIN':'Enable PIN lock','رمز PIN':'PIN','حفظ':'Save','إلغاء':'Cancel','إغلاق':'Close','حذف':'Delete','تعديل':'Edit','إضافة':'Add','تصدير':'Export','استيراد':'Import','تحميل':'Download','إزالة':'Remove','إعادة ضبط':'Reset','تأكيد':'Confirm','رجوع':'Back','العودة للنسخة الحالية':'Return to current version','عرض':'View','استرجاع':'Restore','مسح':'Clear','تم':'Done','نجاح':'Success','فشل':'Failed','لا توجد بيانات':'No data available','لا توجد ملفات':'No files','لا توجد نواقص':'No missing items','غير محدد':'Unspecified','غير مربوط':'Not linked','مربوط':'Linked','جاري':'In progress','تم الحفظ':'Saved','تم التحديث':'Updated','تعذر':'Unable to','تعذّر':'Unable to',
   'نسخ الأرشيف':'Archive Backup','الأرشيف والمقارنة عبر الفترات':'Archive and Period Comparison','تصدير الأرشيف':'Export Archive','استيراد أرشيف':'Import Archive','كل الفترات المحفوظة':'All Saved Periods','الفترات المحفوظة':'Saved Periods','ملفات متكررة النقص':'Recurring Incomplete Files','غير مكتملة في نسختين أو أكثر':'Incomplete in at least two snapshots','ملفات متكررة النقص (غير مكتملة في نسختين أو أكثر)':'Recurring Missing Files (Incomplete in 2+ Snapshots)',
   'سجل العمليات والتعديلات (Activity Log)':'Activity Log','يُوثّق كل إضافة أو تعديل أو اعتماد أو مزامنة تتم داخل البرنامج':'Tracks additions, edits, approvals, and syncs','مسح السجل':'Clear Log','رمز الواتساب':'WhatsApp QR Code','تحميل الباركود (PNG)':'Download QR Code (PNG)','نسخ الرقم':'Copy Number','تاريخ الطباعة:':'Printed:','طُبع في:':'Printed:','رقم الهاتف':'Phone number','الاسم والتوقيع':'Name and Signature','الاعتماد والتوقيع':'Approval and Signature','لا توجد صورة توقيع':'No signature image','صورة التوقيع محفوظة':'Signature image saved','تم استخراج':'Extracted','تم اعتماد':'Approved','الرؤوس والتذييلات':'Headers and footers','حفظ كملف PDF':'Save as PDF','اختر «حفظ كملف PDF» من نافذة الطباعة':'Choose “Save as PDF” in the print dialog',
@@ -1066,9 +1067,27 @@ function sigHtml() {
   return `<div style="text-align:${g.align || 'center'};margin-top:6px"><img src="${g.image}" alt="توقيع المدير" style="display:inline-block;max-width:${g.width || 140}px;max-height:80px"/></div>`;
 }
 let pendingSignatureFile=null, pendingSignatureData='', signaturePreviewRun=0;
+async function renderSinglePagePdf(file) {
+  if (!window.pdfjsLib) throw new Error('مكتبة قراءة PDF غير جاهزة؛ تأكد من اتصال الإنترنت ثم أعد المحاولة.');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const task=window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())});
+  const pdf=await task.promise;
+  if(pdf.numPages!==1){await pdf.destroy();throw new Error('ارفع ملف PDF من صفحة واحدة فقط.');}
+  try {
+    const page=await pdf.getPage(1), base=page.getViewport({scale:1});
+    const scale=Math.min(2.2,1600/Math.max(base.width,base.height));
+    const viewport=page.getViewport({scale}), canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    await page.render({canvasContext:ctx,viewport}).promise;
+    return canvas.toDataURL('image/png');
+  } finally { await pdf.destroy(); }
+}
 function extractSignature(file, options={}) {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file), img = new Image();
+    let url=null;
+    const releaseUrl=()=>{if(url){URL.revokeObjectURL(url);url=null;}};
+    const img = new Image();
     img.onload = () => {
       try {
         const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -1076,6 +1095,8 @@ function extractSignature(file, options={}) {
         canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height), px = image.data;
         const sensitivity=Math.max(4,Math.min(40,Number(options.sensitivity)||18));
@@ -1099,6 +1120,23 @@ function extractSignature(file, options={}) {
           px[i]=ink[0]; px[i+1]=ink[1]; px[i+2]=ink[2];
           if (contrast > sensitivity+5 && px[i+3] > 35) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
         }
+        // Remove isolated one- or two-pixel dust specks while preserving connected pen strokes.
+        const pixelCount=canvas.width*canvas.height, mask=new Uint8Array(pixelCount), queue=new Int32Array(pixelCount);
+        for(let p=0;p<pixelCount;p++) if(px[p*4+3]>35) mask[p]=1;
+        for(let start=0;start<pixelCount;start++) if(mask[start]===1) {
+          let head=0,tail=0;queue[tail++]=start;mask[start]=2;
+          while(head<tail) {
+            const pos=queue[head++], x=pos%canvas.width, y=(pos/canvas.width)|0;
+            for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) {
+              if(!dx&&!dy) continue;
+              const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=canvas.width||ny>=canvas.height) continue;
+              const next=ny*canvas.width+nx;if(mask[next]===1){mask[next]=2;queue[tail++]=next;}
+            }
+          }
+          if(tail<=2) for(let q=0;q<tail;q++) px[queue[q]*4+3]=0;
+        }
+        minX=canvas.width;minY=canvas.height;maxX=-1;maxY=-1;
+        for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) if(px[(y*canvas.width+x)*4+3]>35){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
         if (maxX < minX || maxY < minY) throw new Error('لم يتم العثور على توقيع واضح في الصورة');
         ctx.putImageData(image,0,0);
         const pad=12, x=Math.max(0,minX-pad), y=Math.max(0,minY-pad);
@@ -1107,10 +1145,15 @@ function extractSignature(file, options={}) {
         crop.getContext('2d').drawImage(canvas,x,y,w,h,0,0,w,h);
         resolve(crop.toDataURL('image/png'));
       } catch(err) { reject(err); }
-      finally { URL.revokeObjectURL(url); }
+      finally { releaseUrl(); }
     };
-    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error('تعذّر قراءة الصورة')); };
-    img.src=url;
+    img.onerror=()=>{ releaseUrl(); reject(new Error('تعذّر قراءة الصورة أو صفحة PDF')); };
+    if(file.type==='application/pdf'||/\.pdf$/i.test(file.name||'')) {
+      renderSinglePagePdf(file).then(src=>{img.src=src;}).catch(err=>reject(err));
+    } else {
+      url=URL.createObjectURL(file);
+      img.src=url;
+    }
   });
 }
 async function updateSignaturePreview() {
@@ -1126,6 +1169,28 @@ async function updateSignaturePreview() {
     if(run!==signaturePreviewRun) return;
     pendingSignatureData=''; $('sigPreviewImg').classList.add('hidden'); $('sigPreviewHint').classList.remove('hidden');
     $('sigApprovalState').textContent=err.message||'تعذّر استخراج خطوط التوقيع.';
+  }
+}
+async function reprocessSavedManagerSignature() {
+  if (!S.org.sig?.image) { toast('لا يوجد توقيع محفوظ لإعادة معالجته', false); return; }
+  const run=++signaturePreviewRun;
+  $('sigApprove').disabled=true;
+  $('sigApprovalState').textContent='جارٍ إعادة معالجة التوقيع بالإعدادات الحالية…';
+  try {
+    const blob=await (await fetch(S.org.sig.image)).blob();
+    const data=await extractSignature(blob,{sensitivity:$('sigSensitivity').value,color:$('sigInkColor').value});
+    if(run!==signaturePreviewRun) return;
+    pendingSignatureFile=blob;
+    pendingSignatureData=data;
+    $('sigPreviewImg').src=data;
+    $('sigPreviewImg').classList.remove('hidden');
+    $('sigPreviewHint').classList.add('hidden');
+    $('sigApprove').disabled=false;
+    $('sigApprovalState').textContent='راجع النتيجة ثم اضغط اعتماد التوقيع لحفظها.';
+  } catch(err) {
+    if(run!==signaturePreviewRun) return;
+    $('sigApprovalState').textContent=err.message||'تعذرت إعادة معالجة التوقيع.';
+    toast('تعذرت إعادة معالجة التوقيع؛ جرّب رفع الصورة الأصلية',false);
   }
 }
 function staffSigHtml(key, alt) {
@@ -1760,7 +1825,7 @@ function renderSettings() {
   $('setMgrTitle').value = S.org.mgrTitle;
   $('setMgrName').value = S.org.mgrName;
   if ($('repIncFont')) { $('repIncFont').value = S.org.incompleteFontSize || 14; $('repIncFontVal').textContent = $('repIncFont').value; }
-  if ($('repIncColor')) $('repIncColor').value = S.org.incompleteColor || '#dc2626';
+  if ($('repIncColor')) $('repIncColor').value = S.org.incompleteColor || '#991b1b';
   if ($('sigShow')) {
     $('sigShow').checked = S.org.sig.show !== false;
     $('sigWidth').value = S.org.sig.width || 140; $('sigWidthVal').textContent = $('sigWidth').value;
@@ -2097,7 +2162,7 @@ function applyRename() {
 }
 
 // ===================== INCOMPLETE = RED (everywhere in tables) =====================
-const INC_RED = '#dc2626';
+const INC_RED = '#991b1b';
 const INC_HEAD = /غير\s*المكتمل|غير\s*مكتمل|نواقص?|نقص|ناقص/;
 function redIncompleteCols(root) {
   const incColor=S.org?.incompleteColor||INC_RED;
@@ -2349,7 +2414,7 @@ function printDeptIncompleteReport() {
   const content=Object.keys(byDept).sort().map(dept=>{
     const list=byDept[dept].sort((a,b)=>String(a.no).localeCompare(String(b.no),'ar'));
     const rows=list.map((f,i)=>`<tr>${td(i+1)}${td(esc(f.no),'font-weight:800')}${td(esc(f.doc||'غير محدد'))}${td(esc((f.missing||[]).join(' / ')),'text-align:right;font-weight:700')}${td((f.missing||[]).length)}${td(esc(f.reviewer||'غير محدد'))}</tr>`).join('');
-    return `<h3 style="margin:16px 0 6px;color:#0f2942">${esc(dept)} <span style="font-size:12px;color:#dc2626">(${list.length} ملف غير مكتمل)</span></h3><table><thead><tr>${th('م')}${th('رقم الملف')}${th('الطبيب')}${th('النواقص')}${th('عدد النواقص')}${th('المراجع')}</tr></thead><tbody>${rows}</tbody></table>`;
+    return `<h3 style="margin:16px 0 6px;color:#0f2942">${esc(dept)} <span style="font-size:12px;color:#991b1b">(${list.length} ملف غير مكتمل)</span></h3><table><thead><tr>${th('م')}${th('رقم الملف')}${th('الطبيب')}${th('النواقص')}${th('عدد النواقص')}${th('المراجع')}</tr></thead><tbody>${rows}</tbody></table>`;
   }).join('');
   printAnalysisReport('تقرير النواقص حسب القسم',`عدد الأقسام: ${Object.keys(byDept).length} • عدد الملفات غير المكتملة: ${files.length}`,`${printKpis([['الأقسام',Object.keys(byDept).length],['الملفات غير المكتملة',redNum(files.length)],['إجمالي النواقص',files.reduce((n,f)=>n+(f.missing||[]).length,0)]])}${content}`);
 }
@@ -2406,6 +2471,7 @@ const ORG_KEY = 'him_audit_org_v1';
 function saveOrgPrefs() { try { localStorage.setItem(ORG_KEY, JSON.stringify(S.org)); } catch (_) { toast('تعذّر حفظ الإعدادات (المساحة ممتلئة). قلّل حجم الشعار أو التوقيع', false); } }
 function loadOrgPrefs() {
   try { const saved = JSON.parse(localStorage.getItem(ORG_KEY) || 'null'); if (saved) S.org = { ...S.org, ...saved, sig: { ...S.org.sig, ...(saved.sig || {}) }, incompleteFontSize: saved.incompleteFontSize || S.org.incompleteFontSize, incompleteColor: saved.incompleteColor || S.org.incompleteColor }; } catch (_) {}
+  if (S.org.incompleteColor === '#dc2626') { S.org.incompleteColor = '#991b1b'; saveOrgPrefs(); }
 }
 async function reprocessSavedSignatures() {
   const g=S.org.sig || (S.org.sig={}), version=g.processedVersions || (g.processedVersions={});
@@ -2421,8 +2487,8 @@ async function reprocessSavedSignatures() {
   }
   if (changed) saveOrgPrefs();
 }
-const RED_TXT = 'color:#dc2626;font-weight:bold';
-const redNum = v => `<span style="color:#dc2626;font-weight:900">${v}</span>`;
+const RED_TXT = 'color:#991b1b;font-weight:bold';
+const redNum = v => `<span style="color:#991b1b;font-weight:900">${v}</span>`;
 const printKpis = items => `<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:6px 0 4px">${[0, 4].map(st0 => `<tr>${items.slice(st0, st0 + 4).map(([l, v]) => `<td style="border:1px solid #94a3b8;padding:6px 4px;text-align:center"><div style="font-size:10px;color:#475569">${l}</div><div style="font-size:15px;font-weight:900;color:#0f2942;margin-top:2px">${v}</div></td>`).join('')}</tr>`).join('')}</table>`;
 function printOfficialReport() {
   const F = filteredAudit();
@@ -2620,6 +2686,7 @@ function bind() {
   if ($('repIncFont')) { $('repIncFont').oninput=e=>{ $('repIncFontVal').textContent=e.target.value; }; $('repIncFont').onchange=async e=>{ S.org.incompleteFontSize=Number(e.target.value); await commitChanges('تم تحديث حجم خط الملفات غير المكتملة'); previewPeriodReport(); redIncompleteCols(document); }; }
   if ($('repIncColor')) $('repIncColor').onchange=async e=>{ S.org.incompleteColor=e.target.value; await commitChanges('تم تحديث لون عمود النواقص'); redIncompleteCols(document); };
   if ($('sigInput')) $('sigInput').onchange = e => { pendingSignatureFile=e.target.files[0]||null; pendingSignatureData=''; $('sigPreviewImg').classList.add('hidden'); $('sigPreviewHint').classList.remove('hidden'); $('sigApprove').disabled=true; if(pendingSignatureFile) updateSignaturePreview(); e.target.value=''; };
+  if ($('sigReprocessSaved')) $('sigReprocessSaved').onclick=reprocessSavedManagerSignature;
   if ($('sigSensitivity')) $('sigSensitivity').oninput=e=>{ $('sigSensitivityVal').textContent=e.target.value; updateSignaturePreview(); };
   if ($('sigInkColor')) $('sigInkColor').oninput=()=>updateSignaturePreview();
   if ($('sigApprove')) $('sigApprove').onclick=async()=>{ if(!pendingSignatureData) return; S.org.sig.image=pendingSignatureData; S.org.sig.sensitivity=Number($('sigSensitivity').value); S.org.sig.color=$('sigInkColor').value; S.org.sig.processedVersions={...(S.org.sig.processedVersions||{}),image:4}; await commitChanges('تم اعتماد توقيع مدير إدارة المعلومات الصحية'); renderSettingsSig(); $('sigApprovalState').textContent='تم اعتماد التوقيع؛ سيظهر في التقرير الرسمي.'; toast('تم اعتماد التوقيع'); };
@@ -2791,5 +2858,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 </script>
 </body>
 </html>
+
 
 
