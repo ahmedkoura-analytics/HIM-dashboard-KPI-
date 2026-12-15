@@ -828,6 +828,32 @@ const ch = (id, cfg) => {
 };
 const closeModal = () => $('modal').classList.replace('flex', 'hidden');
 const openModal = (title, html) => { $('mTitle').textContent = title; $('mBody').innerHTML = html; $('modal').classList.replace('hidden', 'flex'); };
+function askConfirm(msg){
+  return new Promise(resolve=>{
+    let settled=false;
+    const modal=$('modal'), closeBtn=$('mClose');
+    const finish=value=>{if(settled)return;settled=true;closeBtn.removeEventListener('click',cancel);modal.removeEventListener('click',backdrop);closeModal();resolve(value);};
+    const cancel=()=>finish(false),backdrop=e=>{if(e.target===modal)cancel();};
+    openModal('تأكيد',`<p class="text-sm font-bold">${esc(msg)}</p><div class="flex justify-end gap-2 pt-3"><button id="cfNo" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button><button id="cfYes" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl">تأكيد</button></div>`);
+    closeBtn.addEventListener('click',cancel);
+    modal.addEventListener('click',backdrop);
+    $('cfNo').onclick=cancel;
+    $('cfYes').onclick=()=>finish(true);
+  });
+}
+function askPin(msg){
+  return new Promise(resolve=>{
+    let settled=false;
+    const modal=$('modal'),closeBtn=$('mClose');
+    const finish=value=>{if(settled)return;settled=true;closeBtn.removeEventListener('click',cancel);modal.removeEventListener('click',backdrop);closeModal();resolve(value);};
+    const cancel=()=>finish(null),backdrop=e=>{if(e.target===modal)cancel();};
+    openModal('رمز PIN',`<p class="text-sm font-bold">${esc(msg)}</p><input id="pinIn" type="password" class="w-full border rounded-xl px-3 py-2 text-sm font-mono" dir="ltr"/><div class="flex justify-end gap-2 pt-3"><button id="pinNo" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button><button id="pinYes" class="bg-[#0f2942] text-white text-xs font-bold px-4 py-2 rounded-xl">دخول</button></div>`);
+    closeBtn.addEventListener('click',cancel);modal.addEventListener('click',backdrop);
+    $('pinNo').onclick=cancel;$('pinYes').onclick=()=>finish($('pinIn').value);
+    $('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinYes').click();if(e.key==='Escape')cancel();});
+    $('pinIn').focus();
+  });
+}
 
 const APP_EN = new Map(Object.entries({
   'لوحة مؤشرات تدقيق الملفات الطبية':'Medical Records Audit Dashboard','سجل تدقيق الملفات الطبية':'Medical Records Audit Log','متابعة الأطباء والمسؤولين':'Physician and Staff Follow-up','تحليل الأقسام والنماذج والمراجعين':'Departments, Forms and Reviewers','الإعدادات: الهوية والصلاحيات':'Settings: Identity and Permissions','الأرشيف والمقارنة عبر الفترات':'Archive and Period Comparison','ملفات الخروج حسب القسم والفترة':'Discharge Files by Department and Period','مركز التقارير':'Reports Center','دليل البرنامج الكامل':'Full User Guide','سجل العمليات والتعديلات':'Activity Log','الباركود والمشاركة':'QR Code and Sharing',
@@ -943,14 +969,14 @@ function requirePerm(action, label = 'هذا الإجراء') {
   toast(`⛔ صلاحية «${ROLE_LABELS[S.role]}» لا تسمح بـ (${label})`, false);
   return false;
 }
-function togglePinLock() {
+async function togglePinLock() {
   const val = ($('setPinInput')?.value || '').trim();
   if (!S.pinCode) {
     if (!val || val.length < 3) return toast('أدخل رمز PIN من 3 أحرف أو أرقام على الأقل', false);
     S.pinCode = val; S.pinUnlocked = true; savePermPrefs(); updatePermUI();
     toast('تم حفظ رمز PIN وتفعيل الحماية');
   } else {
-    const cur = prompt('أدخل رمز PIN الحالي لإلغاء القفل أو تغييره:');
+    const cur = await askPin('أدخل رمز PIN الحالي لإلغاء القفل أو تغييره:');
     if (cur !== S.pinCode) return toast('رمز PIN غير صحيح', false);
     S.pinCode = val; S.pinUnlocked = true; savePermPrefs(); updatePermUI();
     toast(val ? 'تم تحديث رمز PIN' : 'تم إلغاء قفل PIN');
@@ -1067,6 +1093,17 @@ function sigHtml() {
   return `<div style="text-align:${g.align || 'center'};margin-top:6px"><img src="${g.image}" alt="توقيع المدير" style="display:inline-block;max-width:${g.width || 140}px;max-height:80px"/></div>`;
 }
 let pendingSignatureFile=null, pendingSignatureData='', signaturePreviewRun=0;
+function estimateBackground(src){
+  const w=src.width,h=src.height;
+  const f=Math.max(5,Math.min(18,Math.round(Math.min(w,h)*0.06)));
+  const sw=Math.max(1,Math.round(w/f)),sh=Math.max(1,Math.round(h/f));
+  const small=document.createElement('canvas');small.width=sw;small.height=sh;
+  small.getContext('2d').drawImage(src,0,0,sw,sh);
+  const out=document.createElement('canvas');out.width=w;out.height=h;
+  const octx=out.getContext('2d');octx.imageSmoothingEnabled=true;octx.imageSmoothingQuality='high';
+  octx.drawImage(small,0,0,w,h);
+  return octx.getImageData(0,0,w,h).data;
+}
 async function renderSinglePagePdf(file) {
   if (!window.pdfjsLib) throw new Error('مكتبة قراءة PDF غير جاهزة؛ تأكد من اتصال الإنترنت ثم أعد المحاولة.');
   window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1101,10 +1138,7 @@ function extractSignature(file, options={}) {
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height), px = image.data;
         const sensitivity=Math.max(4,Math.min(40,Number(options.sensitivity)||18));
         // قارن كل بكسل بخلفيته المحلية: ظل الورق الواسع يتغير ببطء، بينما خط التوقيع رفيع وعالي التباين.
-        const bgCanvas=document.createElement('canvas'); bgCanvas.width=canvas.width; bgCanvas.height=canvas.height;
-        const bgCtx=bgCanvas.getContext('2d'); bgCtx.filter=`blur(${Math.max(5,Math.min(18,Math.round(Math.min(canvas.width,canvas.height)*0.06)))}px)`;
-        bgCtx.drawImage(canvas,0,0); bgCtx.filter='none';
-        const bg=bgCtx.getImageData(0,0,canvas.width,canvas.height).data;
+        const bg=estimateBackground(canvas);
         const color=String(options.color||'#172554').match(/[0-9a-f]{2}/gi)||['17','25','54'];
         const ink=[parseInt(color[0],16),parseInt(color[1],16),parseInt(color[2],16)];
         let minX=canvas.width, minY=canvas.height, maxX=-1, maxY=-1;
@@ -1116,7 +1150,7 @@ function extractSignature(file, options={}) {
           const contrast=localBrightness-brightness;
           // الحساسية الأعلى تطلب تباينًا أقوى، فتزيل الظلال والملمس أكثر.
           if (contrast < sensitivity) { px[i+3]=0; continue; }
-          px[i+3]=Math.round(px[i+3]*Math.max(0,Math.min(1,(contrast-sensitivity+10)/30)));
+          px[i+3]=Math.round(255*Math.min(1,0.45+(contrast-sensitivity)/25));
           px[i]=ink[0]; px[i+1]=ink[1]; px[i+2]=ink[2];
           if (contrast > sensitivity+5 && px[i+3] > 35) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
         }
@@ -1152,7 +1186,7 @@ function extractSignature(file, options={}) {
         }
         minX=canvas.width;minY=canvas.height;maxX=-1;maxY=-1;
         for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) if(px[(y*canvas.width+x)*4+3]>35){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
-        if (maxX < minX || maxY < minY) throw new Error('لم يتم العثور على توقيع واضح في الصورة');
+        if (maxX < minX || maxY < minY) throw new Error('لم يتم العثور على توقيع واضح. جرّب تقليل «حساسية عزل الخط» أو رفع صورة بإضاءة أوضح');
         ctx.putImageData(image,0,0);
         const pad=12, x=Math.max(0,minX-pad), y=Math.max(0,minY-pad);
         const w=Math.min(canvas.width-x,maxX-minX+pad*2), h=Math.min(canvas.height-y,maxY-minY+pad*2);
@@ -1567,7 +1601,7 @@ function renderOverview() {
   $('exec').innerHTML = [
     `تم تدقيق <b>${st.total}</b> ملفاً طبياً${st.totalDischarge ? ` (تغطية <b>${st.coveragePct}%</b> من أصل <b>${st.totalDischarge}</b> ملف خروج)` : ''}، واكتمل منها <b>${st.done}</b> ملف بنسبة <b>${st.compPct}%</b>.`,
     `أكثر نموذج ناقص تكراراً هو <b>${esc(topForm[0])}</b> (${topForm[1]} ملف)، وأكثر قسم تسجيلاً للنواقص هو <b>${esc(topDept[0])}</b> (${topDept[1]} ملف).`,
-    `أكثر طبيب لديه ملفات غير مكتملة: <b>د. ${esc(topDoc[0])}</b> (${topDoc[1]} ملف)، ويوجد <b>${st.criticalFiles}</b> ملف حرج يحتوي على 8 نواقص فأكثر.`
+    `أكثر طبيب لديه ملفات غير مكتملة: <b>${topDoc[1] ? 'د. ' + esc(topDoc[0]) : '—'}</b>${topDoc[1] ? ` (${topDoc[1]} ملف)` : ''}، ويوجد <b>${st.criticalFiles}</b> ملف حرج يحتوي على 8 نواقص فأكثر.`
   ].map(t => `<p class="bg-white/10 rounded-xl p-3">${t}</p>`).join('');
 
   const alertList = [];
@@ -2334,8 +2368,9 @@ async function toggleAuditDone(idx) {
 async function deleteAudit(idx) {
   if (!requirePerm('del', 'حذف سجل تدقيق')) return;
   const item = S.audit[idx];
-  if (!item || !confirm(`حذف سجل تدقيق الملف رقم #${item.no}؟`)) return;
+  if (!item || !(await askConfirm(`حذف سجل تدقيق الملف رقم #${item.no}؟`))) return;
   S.audit.splice(idx, 1);
+  clearAuSelection();
   await commitChanges(`تم حذف سجل التدقيق #${item.no}`);
 }
 
@@ -2585,7 +2620,7 @@ function openOfficialDocBuilder() {
 وتفضلوا بقبول فائق الاحترام والتقدير.</textarea>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إغاء</button>
+        <button type="button" onclick="closeModal()" class="bg-slate-100 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
         <button type="submit" class="bg-[#0f2942] text-white text-xs font-bold px-5 py-2 rounded-xl">🖨️ طباعة المذكرة</button>
       </div>
     </form>
