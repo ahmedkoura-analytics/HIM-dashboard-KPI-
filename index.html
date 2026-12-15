@@ -1135,6 +1135,21 @@ function extractSignature(file, options={}) {
           }
           if(tail<=2) for(let q=0;q<tail;q++) px[queue[q]*4+3]=0;
         }
+        // Fill tiny transparent pinholes enclosed inside the ink so the checkerboard cannot show through pen strokes.
+        mask.fill(0);
+        for(let p=0;p<pixelCount;p++) if(px[p*4+3]<=70) mask[p]=1;
+        for(let start=0;start<pixelCount;start++) if(mask[start]===1) {
+          let head=0,tail=0,touchesEdge=false;queue[tail++]=start;mask[start]=2;
+          while(head<tail) {
+            const pos=queue[head++],x=pos%canvas.width,y=(pos/canvas.width)|0;
+            if(x===0||y===0||x===canvas.width-1||y===canvas.height-1) touchesEdge=true;
+            if(x>0){const n=pos-1;if(mask[n]===1){mask[n]=2;queue[tail++]=n;}}
+            if(x+1<canvas.width){const n=pos+1;if(mask[n]===1){mask[n]=2;queue[tail++]=n;}}
+            if(y>0){const n=pos-canvas.width;if(mask[n]===1){mask[n]=2;queue[tail++]=n;}}
+            if(y+1<canvas.height){const n=pos+canvas.width;if(mask[n]===1){mask[n]=2;queue[tail++]=n;}}
+          }
+          if(!touchesEdge&&tail<=64) for(let q=0;q<tail;q++){const i=queue[q]*4;px[i]=ink[0];px[i+1]=ink[1];px[i+2]=ink[2];px[i+3]=255;}
+        }
         minX=canvas.width;minY=canvas.height;maxX=-1;maxY=-1;
         for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) if(px[(y*canvas.width+x)*4+3]>35){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
         if (maxX < minX || maxY < minY) throw new Error('لم يتم العثور على توقيع واضح في الصورة');
