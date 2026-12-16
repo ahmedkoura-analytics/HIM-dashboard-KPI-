@@ -96,7 +96,7 @@
     #printArea tr,#printArea .avoid-break{page-break-inside:avoid;break-inside:avoid}
     #printArea h3{page-break-after:avoid;break-after:avoid;font-size:12.5px;margin:12px 0 6px}
     #printArea p{orphans:3;widows:3}
-    #printArea .report-credit-print{display:block!important;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid #cbd5e1;padding:4px;text-align:center;font-size:9px;color:#64748b}
+    #printArea .report-credit-print{display:block!important;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid #cbd5e1;padding:3px 4px;text-align:center;font-size:7px;line-height:1.3;color:#64748b}
     #printArea .pr-wide table,#printArea table.pr-wide{font-size:9.5px}
     #printArea .pr-wide th,#printArea .pr-wide td{padding:3px 2px!important}
     html[data-ui-theme="dark"] #printArea{background:#fff!important;color:#0f172a!important}
@@ -216,7 +216,13 @@
         </label>
       </div>
     </div>
-    <div class="flex justify-center border-t border-slate-200 pt-2 text-[11px] text-slate-500"><span>تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong> <span dir="ltr">• 0568039377</span></span></div>
+    <div class="flex flex-wrap justify-center items-center gap-x-3 gap-y-1 border-t border-slate-200 pt-2 text-[11px] text-slate-500">
+      <span>تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong></span>
+      <span dir="ltr" class="text-sky-700">🔗 LinkedIn: ahmed-koura-577235236</span>
+      <span dir="ltr" class="text-sky-700">✉️ Gmail: akoura46@gmail.com</span>
+      <span dir="ltr" class="text-sky-700">☎️ +966 56 803 9377</span>
+      <span class="text-emerald-700">🟢 WhatsApp: +966 56 803 9377</span>
+    </div>
   </header>
 
   <div id="emptyState" class="card text-center py-12 hidden no-print">
@@ -706,7 +712,13 @@
     <div id="qrBox" class="flex justify-center p-4 bg-white border-2 border-dashed border-sky-300 rounded-2xl"></div>
     <p dir="ltr" class="text-2xl font-black tracking-wider text-[#0f2942]">0568039377</p>
     <p class="font-bold text-slate-700">مهندس أحمد عبدالله قورة</p>
-    <div class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-600">تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong><br/><span dir="ltr">هاتف: 0568039377</span></div>
+    <div class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-3 text-xs text-slate-600 space-y-1.5">
+      <div>تنفيذ وتصميم: <strong class="text-[#0f2942]">مهندس أحمد عبدالله قورة</strong></div>
+      <div dir="ltr" class="text-sky-700">🔗 LinkedIn: ahmed-koura-577235236</div>
+      <div dir="ltr" class="text-sky-700">✉️ Gmail: akoura46@gmail.com</div>
+      <div dir="ltr" class="text-sky-700">☎️ +966 56 803 9377</div>
+      <div class="text-emerald-700">🟢 WhatsApp: +966 56 803 9377</div>
+    </div>
     <div class="grid grid-cols-2 gap-2">
       <button id="qrDl" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl">⬇️ تحميل الباركود (PNG)</button>
       <button id="qrCopy" class="bg-slate-100 hover:bg-slate-200 text-xs font-bold py-2 rounded-xl">📋 نسخ الرقم</button>
@@ -1272,7 +1284,7 @@ function wrapPrintDocument(innerHtml) {
     ? `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.06;font-size:54px;font-weight:900;color:#0f2942;transform:rotate(-24deg);z-index:0">${esc(S.org.watermarkText || S.org.deptTitle)}</div>`
     : '';
   const reportDir=APP_LANG==='en'?'ltr':'rtl', reportAlign=APP_LANG==='en'?'left':'right';
-  return `<div style="position:relative;width:100%;max-width:100%;box-sizing:border-box;font-family:Cairo,sans-serif;direction:ltr;padding:18px;color:#0f172a;font-size:12.5px"><div style="position:relative;z-index:1;width:100%;max-width:100%;box-sizing:border-box;direction:${reportDir};text-align:${reportAlign}">${wm}${innerHtml}</div><div class="report-credit-print" dir="${reportDir}">تنفيذ وتصميم: مهندس أحمد عبدالله قورة • هاتف: 0568039377</div></div>`;
+  return `<div style="position:relative;width:100%;max-width:100%;box-sizing:border-box;font-family:Cairo,sans-serif;direction:ltr;padding:18px;color:#0f172a;font-size:12.5px"><div style="position:relative;z-index:1;width:100%;max-width:100%;box-sizing:border-box;direction:${reportDir};text-align:${reportAlign}">${wm}${innerHtml}</div><div class="report-credit-print" dir="${reportDir}"><div>تنفيذ وتصميم: مهندس أحمد عبدالله قورة</div><div dir="ltr">🔗 LinkedIn: ahmed-koura-577235236 &nbsp;•&nbsp; ✉ Gmail: akoura46@gmail.com &nbsp;•&nbsp; ☎ +966 56 803 9377 &nbsp;•&nbsp; WhatsApp: +966 56 803 9377</div></div></div>`;
 }
 
 // ===================== EXCEL PARSING & TWO-WAY SYNC =====================
