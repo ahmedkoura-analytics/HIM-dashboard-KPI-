@@ -2337,6 +2337,16 @@ function renderAll() {
   renderDepts();
   renderSettings();
   updatePermUI();
+  const renderStep = (label, fn) => { try { fn(); } catch (err) { console.error(`تعذر تحديث ${label}`, err); } };
+  renderStep('حالة البيانات', () => $('emptyState')?.classList.toggle('hidden', S.audit.length > 0));
+  renderStep('هوية الجهة', applyOrgHeader);
+  renderStep('الفلاتر', populateFilters);
+  renderStep('لوحة المؤشرات', renderOverview);
+  renderStep('سجل التدقيق', renderAudit);
+  renderStep('متابعة الأطباء', renderDoctors);
+  renderStep('ملخص الأقسام', renderDepts);
+  renderStep('الإعدادات', renderSettings);
+  renderStep('الصلاحيات', updatePermUI);
 }
 
 // ===================== CRUD & ACTIONS =====================
@@ -2949,6 +2959,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   go('overview');
   renderAll();
   if (APP_LANG === 'en') applyAppLanguage('en');
+  const startStep = (label, fn) => { try { const result = fn(); if (result?.catch) result.catch(err => console.error(`تعذر تشغيل ${label}`, err)); } catch (err) { console.error(`تعذر تشغيل ${label}`, err); } };
+  // اربط الأزرار فورًا حتى لا تمنع خطوة تحميل اختيارية تشغيل الواجهة.
+  startStep('ربط عناصر التحكم', bind);
+  startStep('تحميل إعدادات الجهة', loadOrgPrefs);
+  startStep('معالجة التوقيع المحفوظ', () => reprocessSavedSignatures());
+  startStep('التاريخ والوقت', () => { tick(); setInterval(() => { try { tick(); } catch (err) { console.error('تعذر تحديث الساعة', err); } }, 1000); });
+  startStep('رمز المشاركة', () => makeQR(QR_TEXT));
+  startStep('الصلاحيات', loadPermPrefs);
+  startStep('سجل العمليات', loadLogs);
+  startStep('المظهر', () => applyAppTheme(APP_THEME));
+  startStep('إعادة ربط ملف Excel', tryReconnect);
+  startStep('استعادة الملف المحفوظ', () => {
+    if (localStorage.getItem(WB_KEY)) {
+      restoreSaved();
+      setStatus('✅ تم تحميل آخر ملف محفوظ في هذا المتصفح، ولا تحتاج لرفعه من جديد. المتصفح الجديد يبدأ فاضي.');
+    }
+  });
+  startStep('سجل العمليات', renderActivity);
+  startStep('فتح لوحة المؤشرات', () => go('overview'));
+  startStep('تحديث بيانات الشاشة', renderAll);
+  if (APP_LANG === 'en') startStep('اللغة', () => applyAppLanguage('en'));
 });
 </script>
 </body>
